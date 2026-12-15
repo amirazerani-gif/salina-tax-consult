@@ -4,7 +4,27 @@
  */
 
 export interface paths {
-    "/v1/auth/login": {
+    "/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Meta (emirates, currencies, VAT, units, roles...)
+         * @description Public. Reference lists the app needs before or after sign-in: emirates, currencies, phone countries, password rules, document types, invoice/transmission statuses, VAT categories (rate, whether an exemption reason is needed), unit codes, roles with their permissions, and whether the live e-invoicing network is connected.
+         */
+        get: operations["meta"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/register": {
         parameters: {
             query?: never;
             header?: never;
@@ -13,15 +33,20 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Sign in and receive a token */
-        post: operations["login"];
+        /**
+         * Register
+         * @description Public. Creates the account and returns a token. A verification link is emailed; until it is opened, only account routes work (organization routes answer 403 "Your email address is not verified.").
+         *
+         *     Rate limit: 6/min.
+         */
+        post: operations["authRegister"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/auth/logout": {
+    "/auth/login": {
         parameters: {
             query?: never;
             header?: never;
@@ -30,66 +55,1065 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Revoke the current token */
-        post: operations["logout"];
+        /**
+         * Login
+         * @description Public. Without two-factor: returns `token` (saved to <token>).
+         *
+         *     With two-factor: returns `two_factor_required: true` and a `challenge_token` (saved to <challenge_token>, valid 5 minutes); then call **Two-factor challenge**.
+         *
+         *     Wrong credentials / blocked account: 422 on `email`. 5 failed tries per email+IP lock sign-in for a minute.
+         */
+        post: operations["authLogin"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/me": {
+    "/auth/two-factor-challenge": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** The signed-in user */
-        get: operations["getMe"];
+        get?: never;
         put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update the signed-in user */
-        patch: operations["updateMe"];
-        trace?: never;
-    };
-    "/v1/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Paginated list (standard Laravel resource collection) */
-        get: operations["listItems"];
-        put?: never;
-        /** Create an item */
-        post: operations["createItem"];
+        /**
+         * Two-factor challenge (authenticator code)
+         * @description Public. Second step of sign-in. Send `code` (6 digits from the authenticator app) or `recovery_code`. The challenge token is single use. 5 wrong codes lock for 15 minutes; 20 in a day lock for 24 hours and email the user.
+         */
+        post: operations["authTwoFactorChallenge"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/items/{item}": {
+    "/auth/forgot-password": {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                item: number;
-            };
+            path?: never;
             cookie?: never;
         };
-        /** One item */
-        get: operations["getItem"];
-        /** Update an item */
-        put: operations["updateItem"];
+        get?: never;
+        put?: never;
+        /**
+         * Forgot password
+         * @description Public. Emails a reset link. Same answer whether or not the account exists.
+         */
+        post: operations["authForgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset password
+         * @description Public. Sets a new password with the token from the reset email. Signs out every device.
+         */
+        post: operations["authResetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Me (profile, organizations, role, permissions)
+         * @description The signed-in user: profile, email_verified, two_factor_enabled / two_factor_required, current_organization (role + permissions) and all organizations.
+         */
+        get: operations["me"];
+        put?: never;
         post?: never;
-        /** Delete an item */
-        delete: operations["deleteItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/email/verification-notification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resend verification email
+         * @description Rate limit: 6/min.
+         */
+        post: operations["authVerificationSend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List signed-in devices
+         * @description Every active token for this user. `is_current` marks this device.
+         */
+        get: operations["authSessionsIndex"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/sessions/{session}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Sign out a device
+         * @description Revokes one other device. 404 if it is not yours.
+         */
+        delete: operations["authSessionsDestroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Logout (this device)
+         * @description Revokes the token used for this call.
+         */
+        post: operations["authLogout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/logout-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Logout all devices
+         * @description Revokes every token for this user, including this one.
+         */
+        post: operations["authLogoutAll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settings/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Close account
+         * @description Anonymises the account (tax records are kept) and signs out every device. Refused if you are the only owner of an organization.
+         */
+        delete: operations["settingsProfileDestroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update profile
+         * @description Changing the email address marks it unverified again and sends a new link. Returns the updated Me.
+         */
+        patch: operations["settingsProfileUpdate"];
+        trace?: never;
+    };
+    "/settings/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change password
+         * @description Other devices are signed out; this one stays signed in. Rate limit: 6/min.
+         */
+        put: operations["settingsPasswordUpdate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settings/two-factor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Two-factor status
+         * @description `enabled`, `required` (owners/admins), `pending` (setup started, not confirmed), `recovery_codes_remaining`.
+         */
+        get: operations["settingsTwoFactorShow"];
+        put?: never;
+        /**
+         * Two-factor: start setup
+         * @description Returns `setup_key`, `otpauth_url` (open it to add the account to an authenticator app) and `qr_code_svg`. Then confirm with a code.
+         */
+        post: operations["settingsTwoFactorStore"];
+        /**
+         * Two-factor: turn off
+         * @description Refused (422) for roles that require two-factor (owner, admin).
+         */
+        delete: operations["settingsTwoFactorDestroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settings/two-factor/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Two-factor: confirm setup
+         * @description Turns two-factor on. The answer contains the recovery codes, shown only this once.
+         */
+        post: operations["settingsTwoFactorConfirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/settings/two-factor/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Two-factor: new recovery codes
+         * @description Replaces the recovery codes; the old ones stop working.
+         */
+        post: operations["settingsTwoFactorRecoveryCodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List notifications
+         * @description Paginated. `meta.unread_count` included. `unread=1` lists unread only.
+         */
+        get: operations["notificationsIndex"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Unread count
+         * @description For the badge.
+         */
+        get: operations["notificationsUnreadCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/{notification}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark one as read */
+        post: operations["notificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark all as read */
+        post: operations["notificationsReadAll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/organizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my organizations
+         * @description Each with your role, permissions and `is_current`.
+         */
+        get: operations["organizationsIndex"];
+        put?: never;
+        /**
+         * Create organization
+         * @description Creates the organization and its first legal entity. You become owner, and it becomes your current organization. Owners must turn on two-factor before using it.
+         */
+        post: operations["organizationsStore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/current-organization": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Switch current organization
+         * @description All organization routes then act on this organization. 403 if you are not a member.
+         */
+        put: operations["currentOrganizationUpdate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invitations/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * View invitation
+         * @description Public. Whether the invitation (token from the email link) is valid, which organization, role and email it is for.
+         */
+        get: operations["invitationsShow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invitations/{token}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept invitation
+         * @description Signed in with a verified email matching the invitation. Returns the updated Me.
+         */
+        post: operations["invitationsAccept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dashboard
+         * @description Setup checklist, invoice summary (if allowed to view invoices), usage (owners), network status and quick-action flags.
+         */
+        get: operations["dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legal-entities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List legal entities
+         * @description `meta.can_manage` says whether you may add or edit.
+         */
+        get: operations["legalEntitiesIndex"];
+        put?: never;
+        /**
+         * Add legal entity
+         * @description TRN: 15 digits, unique in the organization. The first entity is always the default. Limited by the plan.
+         */
+        post: operations["legalEntitiesStore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legal-entities/{legalEntity}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get legal entity */
+        get: operations["legalEntitiesShow"];
+        /**
+         * Update legal entity
+         * @description A new TRN clears the ASP appointment (it belongs to the TRN).
+         */
+        put: operations["legalEntitiesUpdate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legal-entities/{legalEntity}/asp-appointment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm ASP appointment
+         * @description You confirm you appointed our partner as Accredited Service Provider for this TRN. Staff then verify it with the partner. Needs a TRN.
+         */
+        post: operations["legalEntitiesAspAppointmentStore"];
+        /**
+         * Withdraw ASP appointment
+         * @description Not possible once verified.
+         */
+        delete: operations["legalEntitiesAspAppointmentDestroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/participants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List participants
+         * @description `q` searches name, legal name, TRN, email. `type`: customer | supplier. `archived=1` lists archived ones.
+         */
+        get: operations["participantsIndex"];
+        put?: never;
+        /**
+         * Add participant
+         * @description Customer, supplier or both (at least one). TRN 15 digits, unique in the organization. Peppol ID as scheme:identifier.
+         */
+        post: operations["participantsStore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/participants/{participant}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get participant */
+        get: operations["participantsShow"];
+        /**
+         * Update participant
+         * @description Send the full record.
+         */
+        put: operations["participantsUpdate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/participants/{participant}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive participant
+         * @description Hidden from lists and the invoice form; history stays intact.
+         */
+        post: operations["participantsArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/participants/{participant}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore participant */
+        post: operations["participantsRestore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/form-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Form options
+         * @description Legal entities, active customers, currencies, VAT categories (with rates, needs_reason) and unit codes for the form.
+         */
+        get: operations["invoicesFormOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List invoices
+         * @description `q`: number or customer name. `type`: invoice | credit_note. `status`: draft | finalized | ... (see /meta). `sending`: not_sent | in_progress | problem | rejected | reporting_failed or a transmission status.
+         *
+         *     `meta.can_create` says whether you may create.
+         */
+        get: operations["invoicesIndex"];
+        put?: never;
+        /**
+         * Create draft invoice
+         * @description Amounts as strings (up to 4 decimals for quantity/price). `exchange_rate` is required when currency is not AED. VAT categories needing a reason require `vat_exemption_reason` before finalising.
+         */
+        post: operations["invoicesStore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{invoice}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get invoice
+         * @description Full detail with versions, history, transmissions and allowed actions.
+         */
+        get: operations["invoicesShow"];
+        /**
+         * Update draft
+         * @description Drafts only (422 otherwise). For a credit note, legal_entity_id / customer_id / currency are fixed and `credit_reason` is required.
+         */
+        put: operations["invoicesUpdate"];
+        post?: never;
+        /**
+         * Delete draft
+         * @description Only drafts that were never finalised.
+         */
+        delete: operations["invoicesDestroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{invoice}/finalize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finalize
+         * @description Assigns the number, freezes the content as a signed version. 422 with errors.status if the document is not complete.
+         */
+        post: operations["invoicesFinalize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{invoice}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reopen as draft
+         * @description Possible until it is sent, or after the partner rejected it; once accepted, correct it with a credit note. Reason: 5-500 characters.
+         */
+        post: operations["invoicesReopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{invoice}/credit-note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create credit note
+         * @description Creates a credit note draft copying the invoice lines. Adjust lines and give `credit_reason` with Update draft, then finalize.
+         */
+        post: operations["invoicesCreditNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{invoice}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit to e-invoicing network
+         * @description Queues the finalised document for the partner ASP. Rate limit: 30/min.
+         */
+        post: operations["invoicesSubmit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{invoice}/refresh-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh sending status
+         * @description Asks the partner for the latest status now. Rate limit: 10/min.
+         */
+        post: operations["invoicesRefreshStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{invoice}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download version payload (JSON)
+         * @description The exact signed payload of one version as a file. Header X-Payload-SHA256 carries its hash.
+         */
+        get: operations["invoicesVersionsDownload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List received documents
+         * @description `status`: new | reviewed. `meta.new_count` and `meta.receiving_ready` (an ASP appointment is verified).
+         */
+        get: operations["receivedIndex"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/received/{receivedDocument}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get received document
+         * @description Includes the lines.
+         */
+        get: operations["receivedShow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/received/{receivedDocument}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark as reviewed */
+        post: operations["receivedReview"];
+        /** Mark as new */
+        delete: operations["receivedUnreview"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List members & pending invitations */
+        get: operations["membersIndex"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/members/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invite member
+         * @description Roles: owner, admin, accountant, member, viewer. The link is valid 7 days. Limited by the plan. Rate limit: 20/min.
+         */
+        post: operations["membersInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/members/invitations/{invitation}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke invitation */
+        delete: operations["membersInvitationsRevoke"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/members/{membership}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change member role */
+        put: operations["membersUpdate"];
+        post?: never;
+        /** Remove member */
+        delete: operations["membersDestroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Billing summary
+         * @description Plan, limits, usage for the month (YYYY-MM, default this month), counts and subscription history.
+         */
+        get: operations["billingIndex"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Billing entries
+         * @description Billable documents in the month, paginated.
+         */
+        get: operations["billingEntries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/audit-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Audit log
+         * @description Who did what, newest first.
+         */
+        get: operations["auditLogIndex"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/data-exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List data exports
+         * @description `meta.can_request`, `meta.keep_days`.
+         */
+        get: operations["dataExportsIndex"];
+        put?: never;
+        /**
+         * Request data export
+         * @description Builds a ZIP of all the organization's data in the background; a notification follows. One at a time, with a cooldown. Rate limit: 5/min.
+         */
+        post: operations["dataExportsStore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/data-exports/{export}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download data export (ZIP)
+         * @description 410 once expired or not ready.
+         */
+        get: operations["dataExportsDownload"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -99,40 +1123,51 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        User: {
-            id: number;
-            name: string;
-            email: string;
+        Envelope: {
+            /** @description The answer. Its shape depends on the endpoint. */
+            data?: unknown;
+            /** @description A sentence to show the user, when there is one. */
+            message?: string;
+            meta?: {
+                [key: string]: unknown;
+            };
         };
-        Item: {
-            id: number;
-            title: string;
-            description: string | null;
+        Page: {
+            data: {
+                [key: string]: unknown;
+            }[];
+            meta: {
+                /** @example 1 */
+                current_page: number;
+                /** @example 4 */
+                last_page: number;
+                /** @example 25 */
+                per_page: number;
+                /** @example 87 */
+                total: number;
+            } & {
+                [key: string]: unknown;
+            };
         };
-        ErrorBody: {
+        Message: {
             message: string;
+        };
+        Error: {
+            message: string;
+            /** @description Validation messages by field. */
             errors?: {
                 [key: string]: string[];
             };
-        };
-        PaginationLinks: {
-            first: string | null;
-            last: string | null;
-            prev: string | null;
-            next: string | null;
-        };
-        PaginationMeta: {
-            current_page: number;
-            from?: number | null;
-            last_page: number;
-            per_page: number;
-            to?: number | null;
-            total: number;
+            /**
+             * @description Set when the app must react in a specific way.
+             * @enum {string}
+             */
+            code?: "two_factor_setup_required" | "organization_required" | "organization_suspended" | "account_blocked";
         };
     };
     responses: {
-        /** @description Missing or invalid token */
-        Unauthenticated: {
+        /** @description No token, or it expired: sign in again. */
+        Unauthorized: {
             headers: {
                 [name: string]: unknown;
             };
@@ -142,10 +1177,25 @@ export interface components {
                  *       "message": "Unauthenticated."
                  *     }
                  */
-                "application/json": components["schemas"]["ErrorBody"];
+                "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description Resource not found */
+        /** @description Not allowed for your role, email not verified, two-factor setup needed, account blocked or organization suspended. See `code`. */
+        Forbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "message": "Set up two-factor authentication to continue.",
+                 *       "code": "two_factor_setup_required"
+                 *     }
+                 */
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description Not found, or it belongs to another organization. */
         NotFound: {
             headers: {
                 [name: string]: unknown;
@@ -153,13 +1203,13 @@ export interface components {
             content: {
                 /**
                  * @example {
-                 *       "message": "Resource not found."
+                 *       "message": "Not found."
                  *     }
                  */
-                "application/json": components["schemas"]["ErrorBody"];
+                "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description Validation failed */
+        /** @description A field or business rule failed. */
         ValidationError: {
             headers: {
                 [name: string]: unknown;
@@ -167,21 +1217,29 @@ export interface components {
             content: {
                 /**
                  * @example {
-                 *       "message": "The given data was invalid.",
+                 *       "message": "The email field is required.",
                  *       "errors": {
-                 *         "login": [
-                 *           "The login field is required."
-                 *         ],
-                 *         "password": [
-                 *           "The password field is required."
-                 *         ],
-                 *         "title": [
-                 *           "The title field is required."
+                 *         "email": [
+                 *           "The email field is required."
                  *         ]
                  *       }
                  *     }
                  */
-                "application/json": components["schemas"]["ErrorBody"];
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description Rate limit hit. Retry after the Retry-After header (seconds). */
+        TooManyRequests: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "message": "Too Many Attempts."
+                 *     }
+                 */
+                "application/json": components["schemas"]["Error"];
             };
         };
     };
@@ -192,7 +1250,423 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    login: {
+    meta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "app_name": "Salina Tax Consultancy",
+                     *         "api_version": "v1",
+                     *         "network_live": false,
+                     *         "emirates": [
+                     *           "Abu Dhabi",
+                     *           "Dubai"
+                     *         ],
+                     *         "currencies": [
+                     *           "AED",
+                     *           "USD"
+                     *         ],
+                     *         "phone_countries": [
+                     *           {
+                     *             "iso": "AE",
+                     *             "name": "United Arab Emirates",
+                     *             "dial": "+971"
+                     *           },
+                     *           {
+                     *             "iso": "SA",
+                     *             "name": "Saudi Arabia",
+                     *             "dial": "+966"
+                     *           }
+                     *         ],
+                     *         "default_phone_country": "AE",
+                     *         "password_rules": {
+                     *           "min_length": 8,
+                     *           "letters": true,
+                     *           "numbers": true
+                     *         },
+                     *         "document_types": [
+                     *           {
+                     *             "value": "invoice",
+                     *             "label": "Tax invoice"
+                     *           },
+                     *           {
+                     *             "value": "credit_note",
+                     *             "label": "Tax credit note"
+                     *           }
+                     *         ],
+                     *         "invoice_statuses": [
+                     *           {
+                     *             "value": "draft",
+                     *             "label": "Draft"
+                     *           },
+                     *           {
+                     *             "value": "finalized",
+                     *             "label": "Finalised"
+                     *           }
+                     *         ],
+                     *         "transmission_statuses": [
+                     *           {
+                     *             "value": "queued",
+                     *             "label": "Queued for sending"
+                     *           },
+                     *           {
+                     *             "value": "submitted",
+                     *             "label": "Submitted"
+                     *           }
+                     *         ],
+                     *         "invoice_sending_filters": [
+                     *           "not_sent",
+                     *           "in_progress"
+                     *         ],
+                     *         "vat_categories": [
+                     *           {
+                     *             "value": "S",
+                     *             "label": "Standard rate 5%",
+                     *             "rate": "5.00",
+                     *             "needs_reason": false
+                     *           },
+                     *           {
+                     *             "value": "Z",
+                     *             "label": "Zero-rated 0%",
+                     *             "rate": "0.00",
+                     *             "needs_reason": false
+                     *           }
+                     *         ],
+                     *         "unit_codes": [
+                     *           {
+                     *             "value": "C62",
+                     *             "label": "Unit"
+                     *           },
+                     *           {
+                     *             "value": "H87",
+                     *             "label": "Piece"
+                     *           }
+                     *         ],
+                     *         "roles": [
+                     *           {
+                     *             "value": "owner",
+                     *             "label": "Owner",
+                     *             "requires_two_factor": true,
+                     *             "permissions": [
+                     *               "organization.manage",
+                     *               "members.manage"
+                     *             ]
+                     *           },
+                     *           {
+                     *             "value": "admin",
+                     *             "label": "Administrator",
+                     *             "requires_two_factor": true,
+                     *             "permissions": [
+                     *               "organization.manage",
+                     *               "members.manage"
+                     *             ]
+                     *           }
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            app_name: string;
+                            api_version: string;
+                            network_live: boolean;
+                            emirates: string[];
+                            currencies: string[];
+                            phone_countries: {
+                                iso: string;
+                                name: string;
+                                dial: string;
+                            }[];
+                            default_phone_country: string;
+                            password_rules: {
+                                min_length: number;
+                                letters: boolean;
+                                numbers: boolean;
+                            };
+                            document_types: {
+                                value: string;
+                                label: string;
+                            }[];
+                            invoice_statuses: {
+                                value: string;
+                                label: string;
+                            }[];
+                            transmission_statuses: {
+                                value: string;
+                                label: string;
+                            }[];
+                            invoice_sending_filters: string[];
+                            vat_categories: {
+                                value: string;
+                                label: string;
+                                rate: string;
+                                needs_reason: boolean;
+                            }[];
+                            unit_codes: {
+                                value: string;
+                                label: string;
+                            }[];
+                            roles: {
+                                value: string;
+                                label: string;
+                                requires_two_factor: boolean;
+                                permissions: string[];
+                            }[];
+                        };
+                    };
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    authRegister: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "first_name": "Amina",
+                 *       "last_name": "Khan",
+                 *       "email": "amina@example.com",
+                 *       "phone_country": "AE",
+                 *       "phone": "501234567",
+                 *       "password": "secret123",
+                 *       "device_name": "Postman"
+                 *     }
+                 */
+                "application/json": {
+                    first_name: string;
+                    last_name: string;
+                    /** Format: email */
+                    email: string;
+                    /** @enum {string} */
+                    phone_country: "AE" | "SA" | "OM" | "QA" | "KW" | "BH" | "EG" | "JO" | "LB" | "IN" | "PK" | "BD" | "LK" | "PH" | "GB" | "US";
+                    /** @description A valid phone number for the given country. */
+                    phone: string;
+                    /** @description Must meet the password rules (see GET /meta). */
+                    password: string;
+                    device_name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "token": "3|AFMvrs1v7D76Gjx0G4kent5wcS6yL6igU2TRI7Hi18c67e54",
+                     *         "token_type": "Bearer",
+                     *         "expires_at": "2027-01-13T11:25:49+00:00",
+                     *         "user": {
+                     *           "id": 21,
+                     *           "name": "Amina Khan",
+                     *           "email": "amina@example.com",
+                     *           "phone": "+971501234567",
+                     *           "phone_parts": {
+                     *             "country": "AE",
+                     *             "number": "501234567"
+                     *           },
+                     *           "email_verified": false,
+                     *           "two_factor_enabled": false,
+                     *           "two_factor_required": false,
+                     *           "current_organization": null,
+                     *           "organizations": []
+                     *         }
+                     *       },
+                     *       "message": "Account created. We sent a link to your email address to verify it."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            token: string;
+                            token_type: string;
+                            /** Format: date-time */
+                            expires_at: string;
+                            user: {
+                                id: number;
+                                name: string;
+                                email: string;
+                                phone: string;
+                                phone_parts: {
+                                    country: string;
+                                    number: string;
+                                };
+                                email_verified: boolean;
+                                two_factor_enabled: boolean;
+                                two_factor_required: boolean;
+                                current_organization: Record<string, never> | null;
+                                organizations: {
+                                    id: string;
+                                    name: string;
+                                    status: string;
+                                    is_current: boolean;
+                                    role: string;
+                                    role_label: string;
+                                    permissions: string[];
+                                }[];
+                            };
+                        };
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    authLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "email": "<email>",
+                 *       "password": "<password>",
+                 *       "device_name": "Postman"
+                 *     }
+                 */
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    password: string;
+                    device_name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "two_factor_required": false,
+                     *         "token": "4|6oWVySZVSUo2PlntjOMLYZaTIULmZKH6rs9Syx0cd628e4bc",
+                     *         "token_type": "Bearer",
+                     *         "expires_at": "2027-01-13T11:25:49+00:00",
+                     *         "user": {
+                     *           "id": 22,
+                     *           "name": "Dr. Elsa Harber IV",
+                     *           "email": "buster.stokes@example.net",
+                     *           "phone": null,
+                     *           "phone_parts": {
+                     *             "country": "AE",
+                     *             "number": ""
+                     *           },
+                     *           "email_verified": true,
+                     *           "two_factor_enabled": false,
+                     *           "two_factor_required": false,
+                     *           "current_organization": {
+                     *             "id": "01m9t4tg4rn6ypgh2ajg3ahjt1",
+                     *             "name": "Schinner-Jenkins",
+                     *             "status": "active",
+                     *             "is_current": true,
+                     *             "role": "accountant",
+                     *             "role_label": "Accountant",
+                     *             "permissions": [
+                     *               "participants.view",
+                     *               "participants.manage"
+                     *             ]
+                     *           },
+                     *           "organizations": [
+                     *             {
+                     *               "id": "01m9t4tg4rn6ypgh2ajg3ahjt1",
+                     *               "name": "Schinner-Jenkins",
+                     *               "status": "active",
+                     *               "is_current": true,
+                     *               "role": "accountant",
+                     *               "role_label": "Accountant",
+                     *               "permissions": [
+                     *                 "participants.view",
+                     *                 "participants.manage"
+                     *               ]
+                     *             }
+                     *           ]
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            two_factor_required: boolean;
+                            token?: string;
+                            token_type?: string;
+                            /** Format: date-time */
+                            expires_at?: string;
+                            user?: {
+                                id: number;
+                                name: string;
+                                email: string;
+                                phone: string | null;
+                                phone_parts: {
+                                    country: string;
+                                    number: string;
+                                };
+                                email_verified: boolean;
+                                two_factor_enabled: boolean;
+                                two_factor_required: boolean;
+                                current_organization: {
+                                    id: string;
+                                    name: string;
+                                    status: string;
+                                    is_current: boolean;
+                                    role: string;
+                                    role_label: string;
+                                    permissions: string[];
+                                };
+                                organizations: {
+                                    id: string;
+                                    name: string;
+                                    status: string;
+                                    is_current: boolean;
+                                    role: string;
+                                    role_label: string;
+                                    permissions: string[];
+                                }[];
+                            };
+                            challenge_token?: string;
+                            expires_in?: number;
+                        };
+                        message?: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    authTwoFactorChallenge: {
         parameters: {
             query?: never;
             header?: never;
@@ -202,14 +1676,14 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    login: string;
-                    password: string;
+                    challenge_token?: string;
+                    code?: string;
                     device_name?: string;
                 };
             };
         };
         responses: {
-            /** @description Signed in */
+            /** @description OK. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -217,84 +1691,100 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Logged in.",
                      *       "data": {
-                     *         "token": "demo-token-123"
+                     *         "two_factor_required": false,
+                     *         "token": "5|cvQ4pXiDiBkGkOqFb2bS1R3KzVhbURwtJgAz4cEsf9bea890",
+                     *         "token_type": "Bearer",
+                     *         "expires_at": "2027-01-13T11:25:51+00:00",
+                     *         "user": {
+                     *           "id": 24,
+                     *           "name": "Jarod Labadie",
+                     *           "email": "batz.jolie@example.com",
+                     *           "phone": null,
+                     *           "phone_parts": {
+                     *             "country": "AE",
+                     *             "number": ""
+                     *           },
+                     *           "email_verified": true,
+                     *           "two_factor_enabled": true,
+                     *           "two_factor_required": true,
+                     *           "current_organization": {
+                     *             "id": "01m9t4thetfbheyfzvtr1webcq",
+                     *             "name": "Steuber-Koelpin",
+                     *             "status": "active",
+                     *             "is_current": true,
+                     *             "role": "owner",
+                     *             "role_label": "Owner",
+                     *             "permissions": [
+                     *               "organization.manage",
+                     *               "members.manage"
+                     *             ]
+                     *           },
+                     *           "organizations": [
+                     *             {
+                     *               "id": "01m9t4thetfbheyfzvtr1webcq",
+                     *               "name": "Steuber-Koelpin",
+                     *               "status": "active",
+                     *               "is_current": true,
+                     *               "role": "owner",
+                     *               "role_label": "Owner",
+                     *               "permissions": [
+                     *                 "organization.manage",
+                     *                 "members.manage"
+                     *               ]
+                     *             }
+                     *           ]
+                     *         }
                      *       }
                      *     }
                      */
                     "application/json": {
-                        message: string;
                         data: {
+                            two_factor_required: boolean;
                             token: string;
+                            token_type: string;
+                            /** Format: date-time */
+                            expires_at: string;
+                            user: {
+                                id: number;
+                                name: string;
+                                email: string;
+                                phone: string | null;
+                                phone_parts: {
+                                    country: string;
+                                    number: string;
+                                };
+                                email_verified: boolean;
+                                two_factor_enabled: boolean;
+                                two_factor_required: boolean;
+                                current_organization: {
+                                    id: string;
+                                    name: string;
+                                    status: string;
+                                    is_current: boolean;
+                                    role: string;
+                                    role_label: string;
+                                    permissions: string[];
+                                };
+                                organizations: {
+                                    id: string;
+                                    name: string;
+                                    status: string;
+                                    is_current: boolean;
+                                    role: string;
+                                    role_label: string;
+                                    permissions: string[];
+                                }[];
+                            };
                         };
                     };
                 };
             };
             422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
-    logout: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Signed out */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "message": "Logged out."
-                     *     }
-                     */
-                    "application/json": {
-                        message: string;
-                    };
-                };
-            };
-            401: components["responses"]["Unauthenticated"];
-        };
-    };
-    getMe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The user */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "data": {
-                     *         "id": 1,
-                     *         "name": "Demo User",
-                     *         "email": "demo@example.com"
-                     *       }
-                     *     }
-                     */
-                    "application/json": {
-                        data: components["schemas"]["User"];
-                    };
-                };
-            };
-            401: components["responses"]["Unauthenticated"];
-        };
-    };
-    updateMe: {
+    authForgotPassword: {
         parameters: {
             query?: never;
             header?: never;
@@ -303,15 +1793,18 @@ export interface operations {
         };
         requestBody: {
             content: {
+                /**
+                 * @example {
+                 *       "email": "<email>"
+                 *     }
+                 */
                 "application/json": {
-                    name?: string;
-                    /** Format: email */
                     email?: string;
                 };
             };
         };
         responses: {
-            /** @description The updated user */
+            /** @description Done. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -319,37 +1812,203 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Profile updated.",
-                     *       "data": {
-                     *         "id": 1,
-                     *         "name": "Demo User",
-                     *         "email": "demo@example.com"
-                     *       }
+                     *       "message": "A reset link will be sent if the account exists."
                      *     }
                      */
                     "application/json": {
                         message: string;
-                        data: components["schemas"]["User"];
                     };
                 };
             };
-            401: components["responses"]["Unauthenticated"];
             422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
-    listItems: {
+    authResetPassword: {
         parameters: {
-            query?: {
-                page?: number;
-                per_page?: number;
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "token": "token-from-reset-email",
+                 *       "email": "<email>",
+                 *       "password": "newSecret1",
+                 *       "password_confirmation": "newSecret1"
+                 *     }
+                 */
+                "application/json": {
+                    token?: string;
+                    email?: string;
+                    password?: string;
+                    password_confirmation?: string;
+                };
             };
+        };
+        responses: {
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Your password has been reset."
+                     *     }
+                     */
+                    "application/json": {
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    me: {
+        parameters: {
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description A page of items */
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": 7,
+                     *         "name": "Dr. Cecelia Rippin IV",
+                     *         "email": "misael62@example.org",
+                     *         "phone": null,
+                     *         "phone_parts": {
+                     *           "country": "AE",
+                     *           "number": ""
+                     *         },
+                     *         "email_verified": true,
+                     *         "two_factor_enabled": false,
+                     *         "two_factor_required": false,
+                     *         "current_organization": {
+                     *           "id": "01m9t4t55f6p1gp84j57p6bmcq",
+                     *           "name": "Daniel PLC",
+                     *           "status": "active",
+                     *           "is_current": true,
+                     *           "role": "accountant",
+                     *           "role_label": "Accountant",
+                     *           "permissions": [
+                     *             "participants.view",
+                     *             "participants.manage"
+                     *           ]
+                     *         },
+                     *         "organizations": [
+                     *           {
+                     *             "id": "01m9t4t55f6p1gp84j57p6bmcq",
+                     *             "name": "Daniel PLC",
+                     *             "status": "active",
+                     *             "is_current": true,
+                     *             "role": "accountant",
+                     *             "role_label": "Accountant",
+                     *             "permissions": [
+                     *               "participants.view",
+                     *               "participants.manage"
+                     *             ]
+                     *           }
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            email: string;
+                            phone: string | null;
+                            phone_parts: {
+                                country: string;
+                                number: string;
+                            };
+                            email_verified: boolean;
+                            two_factor_enabled: boolean;
+                            two_factor_required: boolean;
+                            current_organization: {
+                                id: string;
+                                name: string;
+                                status: string;
+                                is_current: boolean;
+                                role: string;
+                                role_label: string;
+                                permissions: string[];
+                            } | null;
+                            organizations: {
+                                id: string;
+                                name: string;
+                                status: string;
+                                is_current: boolean;
+                                role: string;
+                                role_label: string;
+                                permissions: string[];
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    authVerificationSend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "We sent a new verification link to your email address."
+                     *     }
+                     */
+                    "application/json": {
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    authSessionsIndex: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -359,199 +2018,142 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": 1,
-                     *           "title": "First item",
-                     *           "description": "Hello from the mock server"
-                     *         },
-                     *         {
-                     *           "id": 2,
-                     *           "title": "Second item",
-                     *           "description": null
-                     *         },
-                     *         {
-                     *           "id": 3,
-                     *           "title": "Third item",
-                     *           "description": "Sample description for item 3"
-                     *         },
-                     *         {
-                     *           "id": 4,
-                     *           "title": "Fourth item",
-                     *           "description": "Sample description for item 4"
-                     *         },
-                     *         {
-                     *           "id": 5,
-                     *           "title": "Fifth item",
-                     *           "description": "Sample description for item 5"
-                     *         },
-                     *         {
-                     *           "id": 6,
-                     *           "title": "Sixth item",
-                     *           "description": "Sample description for item 6"
-                     *         },
-                     *         {
-                     *           "id": 7,
-                     *           "title": "Seventh item",
-                     *           "description": "Sample description for item 7"
-                     *         },
-                     *         {
-                     *           "id": 8,
-                     *           "title": "Eighth item",
-                     *           "description": "Sample description for item 8"
-                     *         },
-                     *         {
-                     *           "id": 9,
-                     *           "title": "Ninth item",
-                     *           "description": "Sample description for item 9"
-                     *         },
-                     *         {
-                     *           "id": 10,
-                     *           "title": "Tenth item",
-                     *           "description": "Sample description for item 10"
-                     *         },
-                     *         {
-                     *           "id": 11,
-                     *           "title": "Eleventh item",
-                     *           "description": "Sample description for item 11"
-                     *         },
-                     *         {
                      *           "id": 12,
-                     *           "title": "Twelfth item",
-                     *           "description": "Sample description for item 12"
+                     *           "device_name": "phone",
+                     *           "is_current": true,
+                     *           "last_used_at": "2026-12-14T11:25:53+00:00",
+                     *           "created_at": "2026-12-14T11:25:53+00:00",
+                     *           "expires_at": "2027-01-13T11:25:53+00:00"
                      *         },
                      *         {
                      *           "id": 13,
-                     *           "title": "Thirteenth item",
-                     *           "description": "Sample description for item 13"
-                     *         },
-                     *         {
-                     *           "id": 14,
-                     *           "title": "Fourteenth item",
-                     *           "description": "Sample description for item 14"
-                     *         },
-                     *         {
-                     *           "id": 15,
-                     *           "title": "Fifteenth item",
-                     *           "description": "Sample description for item 15"
-                     *         },
-                     *         {
-                     *           "id": 16,
-                     *           "title": "Sixteenth item",
-                     *           "description": "Sample description for item 16"
-                     *         },
-                     *         {
-                     *           "id": 17,
-                     *           "title": "Seventeenth item",
-                     *           "description": "Sample description for item 17"
-                     *         },
-                     *         {
-                     *           "id": 18,
-                     *           "title": "Eighteenth item",
-                     *           "description": "Sample description for item 18"
-                     *         },
-                     *         {
-                     *           "id": 19,
-                     *           "title": "Nineteenth item",
-                     *           "description": "Sample description for item 19"
-                     *         },
-                     *         {
-                     *           "id": 20,
-                     *           "title": "Twentieth item",
-                     *           "description": "Sample description for item 20"
-                     *         },
-                     *         {
-                     *           "id": 21,
-                     *           "title": "Twenty-first item",
-                     *           "description": "Sample description for item 21"
-                     *         },
-                     *         {
-                     *           "id": 22,
-                     *           "title": "Twenty-second item",
-                     *           "description": "Sample description for item 22"
-                     *         },
-                     *         {
-                     *           "id": 23,
-                     *           "title": "Twenty-third item",
-                     *           "description": "Sample description for item 23"
-                     *         },
-                     *         {
-                     *           "id": 24,
-                     *           "title": "Twenty-fourth item",
-                     *           "description": "Sample description for item 24"
-                     *         },
-                     *         {
-                     *           "id": 25,
-                     *           "title": "Twenty-fifth item",
-                     *           "description": "Sample description for item 25"
-                     *         },
-                     *         {
-                     *           "id": 26,
-                     *           "title": "Twenty-sixth item",
-                     *           "description": "Sample description for item 26"
-                     *         },
-                     *         {
-                     *           "id": 27,
-                     *           "title": "Twenty-seventh item",
-                     *           "description": "Sample description for item 27"
-                     *         },
-                     *         {
-                     *           "id": 28,
-                     *           "title": "Twenty-eighth item",
-                     *           "description": "Sample description for item 28"
-                     *         },
-                     *         {
-                     *           "id": 29,
-                     *           "title": "Twenty-ninth item",
-                     *           "description": "Sample description for item 29"
-                     *         },
-                     *         {
-                     *           "id": 30,
-                     *           "title": "Thirtieth item",
-                     *           "description": "Sample description for item 30"
+                     *           "device_name": "tablet",
+                     *           "is_current": false,
+                     *           "last_used_at": null,
+                     *           "created_at": "2026-12-14T11:25:53+00:00",
+                     *           "expires_at": "2027-01-13T11:25:53+00:00"
                      *         }
-                     *       ],
-                     *       "links": {
-                     *         "first": "/v1/items?page=1",
-                     *         "last": "/v1/items?page=1",
-                     *         "prev": null,
-                     *         "next": null
-                     *       },
-                     *       "meta": {
-                     *         "current_page": 1,
-                     *         "from": 1,
-                     *         "last_page": 1,
-                     *         "per_page": 15,
-                     *         "to": 2,
-                     *         "total": 2
-                     *       }
+                     *       ]
                      *     }
                      */
                     "application/json": {
-                        data: components["schemas"]["Item"][];
-                        links: components["schemas"]["PaginationLinks"];
-                        meta: components["schemas"]["PaginationMeta"];
+                        data: {
+                            id: number;
+                            device_name: string;
+                            is_current: boolean;
+                            /** Format: date-time */
+                            last_used_at: string | null;
+                            /** Format: date-time */
+                            created_at: string;
+                            /** Format: date-time */
+                            expires_at: string;
+                        }[];
                     };
                 };
             };
-            401: components["responses"]["Unauthenticated"];
-            /** @description Server error */
-            500: {
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    authSessionsDestroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The session id. The Postman collection keeps it in `{{session_id}}`. */
+                session: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done. */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "message": "Server Error"
+                     *       "message": "Device signed out."
                      *     }
                      */
                     "application/json": {
-                        message?: string;
+                        message: string;
                     };
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
-    createItem: {
+    authLogout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Signed out."
+                     *     }
+                     */
+                    "application/json": {
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    authLogoutAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Signed out on every device."
+                     *     }
+                     */
+                    "application/json": {
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    settingsProfileDestroy: {
         parameters: {
             query?: never;
             header?: never;
@@ -560,14 +2162,708 @@ export interface operations {
         };
         requestBody: {
             content: {
+                /**
+                 * @example {
+                 *       "password": "<password>"
+                 *     }
+                 */
                 "application/json": {
-                    title: string;
-                    description?: string | null;
+                    password?: string;
                 };
             };
         };
         responses: {
-            /** @description Created */
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Your account has been closed."
+                     *     }
+                     */
+                    "application/json": {
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    settingsProfileUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Amina Khan",
+                 *       "email": "<email>",
+                 *       "phone_country": "AE",
+                 *       "phone": "501234567"
+                 *     }
+                 */
+                "application/json": {
+                    name: string;
+                    /** Format: email */
+                    email: string;
+                    /** @enum {string|null} */
+                    phone_country?: "AE" | "SA" | "OM" | "QA" | "KW" | "BH" | "EG" | "JO" | "LB" | "IN" | "PK" | "BD" | "LK" | "PH" | "GB" | "US" | null;
+                    /** @description A valid phone number for the given country. */
+                    phone?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": 4,
+                     *         "name": "Aisha Rahman",
+                     *         "email": "tristian.hayes@example.com",
+                     *         "phone": "+971501234567",
+                     *         "phone_parts": {
+                     *           "country": "AE",
+                     *           "number": "501234567"
+                     *         },
+                     *         "email_verified": true,
+                     *         "two_factor_enabled": false,
+                     *         "two_factor_required": false,
+                     *         "current_organization": {
+                     *           "id": "01m9t4t34nerr4n69e6hyyg781",
+                     *           "name": "Wunsch, Jones and Becker",
+                     *           "status": "active",
+                     *           "is_current": true,
+                     *           "role": "accountant",
+                     *           "role_label": "Accountant",
+                     *           "permissions": [
+                     *             "participants.view",
+                     *             "participants.manage"
+                     *           ]
+                     *         },
+                     *         "organizations": [
+                     *           {
+                     *             "id": "01m9t4t34nerr4n69e6hyyg781",
+                     *             "name": "Wunsch, Jones and Becker",
+                     *             "status": "active",
+                     *             "is_current": true,
+                     *             "role": "accountant",
+                     *             "role_label": "Accountant",
+                     *             "permissions": [
+                     *               "participants.view",
+                     *               "participants.manage"
+                     *             ]
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "Profile saved."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            email: string;
+                            phone: string;
+                            phone_parts: {
+                                country: string;
+                                number: string;
+                            };
+                            email_verified: boolean;
+                            two_factor_enabled: boolean;
+                            two_factor_required: boolean;
+                            current_organization: {
+                                id: string;
+                                name: string;
+                                status: string;
+                                is_current: boolean;
+                                role: string;
+                                role_label: string;
+                                permissions: string[];
+                            };
+                            organizations: {
+                                id: string;
+                                name: string;
+                                status: string;
+                                is_current: boolean;
+                                role: string;
+                                role_label: string;
+                                permissions: string[];
+                            }[];
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    settingsPasswordUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "current_password": "<password>",
+                 *       "password": "newSecret1",
+                 *       "password_confirmation": "newSecret1"
+                 *     }
+                 */
+                "application/json": {
+                    current_password?: string;
+                    password?: string;
+                    password_confirmation?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Password changed. Your other devices were signed out."
+                     *     }
+                     */
+                    "application/json": {
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    settingsTwoFactorShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "enabled": false,
+                     *         "required": true,
+                     *         "pending": false,
+                     *         "recovery_codes_remaining": 0
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            enabled: boolean;
+                            required: boolean;
+                            pending: boolean;
+                            recovery_codes_remaining: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    settingsTwoFactorStore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "password": "<password>"
+                 *     }
+                 */
+                "application/json": {
+                    password?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "setup_key": "LNDITI2RPZPPZIDCBJ2335PLQRLA4FSS",
+                     *         "otpauth_url": "otpauth://totp/Salina%20Tax%20Consultancy:mante.erik%40example.com?secret=LNDITI2RPZPPZIDCBJ2335PLQRLA4FSS&issuer=Salina%20Tax%20Consultancy&algorithm=SHA1&d...",
+                     *         "qr_code_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" width=\"192\" height=\"192\" viewBox=\"0 0 192 192\"><rect x=\"0\" y=\"0\" width=\"192\" height=\"192\" fill=\"#ffffff..."
+                     *       },
+                     *       "message": "Add this key to your authenticator app, then confirm with a code."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            setup_key: string;
+                            otpauth_url: string;
+                            qr_code_svg: string;
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    settingsTwoFactorDestroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "password": "<password>"
+                 *     }
+                 */
+                "application/json": {
+                    password?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Two-factor authentication has been turned off."
+                     *     }
+                     */
+                    "application/json": {
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    settingsTwoFactorConfirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "code": "123456"
+                 *     }
+                 */
+                "application/json": {
+                    code?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "recovery_codes": [
+                     *           "mlvqu-7pw9c",
+                     *           "glxxk-rrnkn"
+                     *         ]
+                     *       },
+                     *       "message": "Two-factor authentication is on. Keep these recovery codes somewhere safe."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            recovery_codes: string[];
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    settingsTwoFactorRecoveryCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "password": "<password>"
+                 *     }
+                 */
+                "application/json": {
+                    password?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "recovery_codes": [
+                     *           "xbpoh-9lccu",
+                     *           "fscyg-abooi"
+                     *         ]
+                     *       },
+                     *       "message": "New recovery codes created. The old ones no longer work."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            recovery_codes: string[];
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    notificationsIndex: {
+        parameters: {
+            query?: {
+                /** @example 0 */
+                unread?: number;
+                /**
+                 * @description Rows per page, 1 to 100 (default 25).
+                 * @example 25
+                 */
+                per_page?: number;
+                /**
+                 * @description Page number, from 1.
+                 * @example 1
+                 */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of rows; page details in `meta`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": [
+                     *         {
+                     *           "id": "39d53737-f1ae-4cc3-9fcd-426009bbb713",
+                     *           "title": "Invoice accepted",
+                     *           "message": "INV-1 was accepted.",
+                     *           "url": "/invoices/01m9t4tasbwerq46zvqqh1zt3r",
+                     *           "read": false,
+                     *           "created_at": "2026-12-14T11:25:46+00:00"
+                     *         }
+                     *       ],
+                     *       "meta": {
+                     *         "current_page": 1,
+                     *         "last_page": 1,
+                     *         "per_page": 25,
+                     *         "total": 1,
+                     *         "unread_count": 1
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            message: string;
+                            url: string;
+                            read: boolean;
+                            /** Format: date-time */
+                            created_at: string;
+                        }[];
+                        meta: {
+                            current_page: number;
+                            last_page: number;
+                            per_page: number;
+                            total: number;
+                            unread_count: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    notificationsUnreadCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "unread_count": 0
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            unread_count: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    notificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The notification id. The Postman collection keeps it in `{{notification_id}}`. */
+                notification: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Marked as read."
+                     *     }
+                     */
+                    "application/json": {
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    notificationsReadAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "All notifications marked as read."
+                     *     }
+                     */
+                    "application/json": {
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    organizationsIndex: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": [
+                     *         {
+                     *           "id": "01m9t4tp7aejv84x1y2td0pf9r",
+                     *           "name": "VonRueden Ltd",
+                     *           "status": "active",
+                     *           "is_current": false,
+                     *           "role": "accountant",
+                     *           "role_label": "Accountant",
+                     *           "permissions": [
+                     *             "participants.view",
+                     *             "participants.manage"
+                     *           ]
+                     *         },
+                     *         {
+                     *           "id": "01m9t4tp8bwnkp7a893hz0sbfp",
+                     *           "name": "Stokes PLC",
+                     *           "status": "active",
+                     *           "is_current": true,
+                     *           "role": "viewer",
+                     *           "role_label": "Viewer",
+                     *           "permissions": [
+                     *             "participants.view",
+                     *             "invoices.view"
+                     *           ]
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            status: string;
+                            is_current: boolean;
+                            role: string;
+                            role_label: string;
+                            permissions: string[];
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    organizationsStore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Gulf Traders",
+                 *       "legal_name": "Gulf Traders LLC",
+                 *       "trn": "100000000000003",
+                 *       "emirate": "Dubai"
+                 *     }
+                 */
+                "application/json": {
+                    name?: string;
+                    legal_name?: string;
+                    trn?: string;
+                    emirate?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -575,36 +2871,111 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Item created.",
                      *       "data": {
-                     *         "id": 3,
-                     *         "title": "New item",
-                     *         "description": null
-                     *       }
+                     *         "id": 31,
+                     *         "name": "Raleigh Marks",
+                     *         "email": "christ.mcdermott@example.com",
+                     *         "phone": null,
+                     *         "phone_parts": {
+                     *           "country": "AE",
+                     *           "number": ""
+                     *         },
+                     *         "email_verified": true,
+                     *         "two_factor_enabled": false,
+                     *         "two_factor_required": true,
+                     *         "current_organization": {
+                     *           "id": "01m9t4tn1f7na1bcefay2d7fw1",
+                     *           "name": "Gulf Traders",
+                     *           "status": "active",
+                     *           "is_current": true,
+                     *           "role": "owner",
+                     *           "role_label": "Owner",
+                     *           "permissions": [
+                     *             "organization.manage",
+                     *             "members.manage"
+                     *           ]
+                     *         },
+                     *         "organizations": [
+                     *           {
+                     *             "id": "01m9t4tn1f7na1bcefay2d7fw1",
+                     *             "name": "Gulf Traders",
+                     *             "status": "active",
+                     *             "is_current": true,
+                     *             "role": "owner",
+                     *             "role_label": "Owner",
+                     *             "permissions": [
+                     *               "organization.manage",
+                     *               "members.manage"
+                     *             ]
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "Organization \"Gulf Traders\" created."
                      *     }
                      */
                     "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            email: string;
+                            phone: string | null;
+                            phone_parts: {
+                                country: string;
+                                number: string;
+                            };
+                            email_verified: boolean;
+                            two_factor_enabled: boolean;
+                            two_factor_required: boolean;
+                            current_organization: {
+                                id: string;
+                                name: string;
+                                status: string;
+                                is_current: boolean;
+                                role: string;
+                                role_label: string;
+                                permissions: string[];
+                            };
+                            organizations: {
+                                id: string;
+                                name: string;
+                                status: string;
+                                is_current: boolean;
+                                role: string;
+                                role_label: string;
+                                permissions: string[];
+                            }[];
+                        };
                         message: string;
-                        data: components["schemas"]["Item"];
                     };
                 };
             };
-            401: components["responses"]["Unauthenticated"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
-    getItem: {
+    currentOrganizationUpdate: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                item: number;
-            };
+            path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "organization_id": "<organization_id>"
+                 *     }
+                 */
+                "application/json": {
+                    organization_id?: string;
+                };
+            };
+        };
         responses: {
-            /** @description The item */
+            /** @description OK. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -613,40 +2984,726 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": 1,
-                     *         "title": "First item",
-                     *         "description": "Hello from the mock server"
-                     *       }
+                     *         "id": 35,
+                     *         "name": "Marietta Armstrong",
+                     *         "email": "nikki93@example.org",
+                     *         "phone": null,
+                     *         "phone_parts": {
+                     *           "country": "AE",
+                     *           "number": ""
+                     *         },
+                     *         "email_verified": true,
+                     *         "two_factor_enabled": false,
+                     *         "two_factor_required": false,
+                     *         "current_organization": {
+                     *           "id": "01m9t4tp8bwnkp7a893hz0sbfp",
+                     *           "name": "Stokes PLC",
+                     *           "status": "active",
+                     *           "is_current": true,
+                     *           "role": "viewer",
+                     *           "role_label": "Viewer",
+                     *           "permissions": [
+                     *             "participants.view",
+                     *             "invoices.view"
+                     *           ]
+                     *         },
+                     *         "organizations": [
+                     *           {
+                     *             "id": "01m9t4tp7aejv84x1y2td0pf9r",
+                     *             "name": "VonRueden Ltd",
+                     *             "status": "active",
+                     *             "is_current": false,
+                     *             "role": "accountant",
+                     *             "role_label": "Accountant",
+                     *             "permissions": [
+                     *               "participants.view",
+                     *               "participants.manage"
+                     *             ]
+                     *           },
+                     *           {
+                     *             "id": "01m9t4tp8bwnkp7a893hz0sbfp",
+                     *             "name": "Stokes PLC",
+                     *             "status": "active",
+                     *             "is_current": true,
+                     *             "role": "viewer",
+                     *             "role_label": "Viewer",
+                     *             "permissions": [
+                     *               "participants.view",
+                     *               "invoices.view"
+                     *             ]
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "Organization switched."
                      *     }
                      */
                     "application/json": {
-                        data: components["schemas"]["Item"];
+                        data: {
+                            id: number;
+                            name: string;
+                            email: string;
+                            phone: string | null;
+                            phone_parts: {
+                                country: string;
+                                number: string;
+                            };
+                            email_verified: boolean;
+                            two_factor_enabled: boolean;
+                            two_factor_required: boolean;
+                            current_organization: {
+                                id: string;
+                                name: string;
+                                status: string;
+                                is_current: boolean;
+                                role: string;
+                                role_label: string;
+                                permissions: string[];
+                            };
+                            organizations: {
+                                id: string;
+                                name: string;
+                                status: string;
+                                is_current: boolean;
+                                role: string;
+                                role_label: string;
+                                permissions: string[];
+                            }[];
+                        };
+                        message: string;
                     };
                 };
             };
-            401: components["responses"]["Unauthenticated"];
-            404: components["responses"]["NotFound"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
-    updateItem: {
+    invitationsShow: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                item: number;
+                /** @description The token from the invitation link. The Postman collection keeps it in `{{invitation_token}}`. */
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "valid": true,
+                     *         "organization_name": "Jerde Group",
+                     *         "role": "member",
+                     *         "role_label": "Member",
+                     *         "invited_email": "joiner@example.com",
+                     *         "expires_at": "2026-12-21T11:25:39+00:00"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            valid: boolean;
+                            organization_name: string;
+                            role: string;
+                            role_label: string;
+                            invited_email: string;
+                            /** Format: date-time */
+                            expires_at: string;
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    invitationsAccept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The token from the invitation link. The Postman collection keeps it in `{{invitation_token}}`. */
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": 9,
+                     *         "name": "Delores Hansen",
+                     *         "email": "joiner@example.com",
+                     *         "phone": null,
+                     *         "phone_parts": {
+                     *           "country": "AE",
+                     *           "number": ""
+                     *         },
+                     *         "email_verified": true,
+                     *         "two_factor_enabled": false,
+                     *         "two_factor_required": false,
+                     *         "current_organization": {
+                     *           "id": "01m9t4t653zyq1y6h6mmppq1rr",
+                     *           "name": "Jerde Group",
+                     *           "status": "active",
+                     *           "is_current": true,
+                     *           "role": "member",
+                     *           "role_label": "Member",
+                     *           "permissions": [
+                     *             "participants.view",
+                     *             "participants.manage"
+                     *           ]
+                     *         },
+                     *         "organizations": [
+                     *           {
+                     *             "id": "01m9t4t653zyq1y6h6mmppq1rr",
+                     *             "name": "Jerde Group",
+                     *             "status": "active",
+                     *             "is_current": true,
+                     *             "role": "member",
+                     *             "role_label": "Member",
+                     *             "permissions": [
+                     *               "participants.view",
+                     *               "participants.manage"
+                     *             ]
+                     *           }
+                     *         ]
+                     *       },
+                     *       "message": "You've joined Jerde Group."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            email: string;
+                            phone: string | null;
+                            phone_parts: {
+                                country: string;
+                                number: string;
+                            };
+                            email_verified: boolean;
+                            two_factor_enabled: boolean;
+                            two_factor_required: boolean;
+                            current_organization: {
+                                id: string;
+                                name: string;
+                                status: string;
+                                is_current: boolean;
+                                role: string;
+                                role_label: string;
+                                permissions: string[];
+                            };
+                            organizations: {
+                                id: string;
+                                name: string;
+                                status: string;
+                                is_current: boolean;
+                                role: string;
+                                role_label: string;
+                                permissions: string[];
+                            }[];
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    dashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "greeting_name": "Mrs.",
+                     *         "setup": [
+                     *           {
+                     *             "key": "legal_entity",
+                     *             "title": "Add your company and TRN",
+                     *             "description": "The legal entity that issues your invoices, with its tax registration number.",
+                     *             "done": true,
+                     *             "href": "http://10.10.0.155:8093/legal-entities/create"
+                     *           },
+                     *           {
+                     *             "key": "asp",
+                     *             "title": "Confirm your e-invoicing provider (ASP)",
+                     *             "description": "Appoint our accredited partner as your ASP and confirm it here. It is needed to send live and to receive invoices.",
+                     *             "done": false,
+                     *             "href": "http://10.10.0.155:8093/legal-entities"
+                     *           }
+                     *         ],
+                     *         "invoices": {
+                     *           "attention": {
+                     *             "rejected": 0,
+                     *             "delivery_failed": 0,
+                     *             "reporting_failed": 0,
+                     *             "not_sent": 0,
+                     *             "drafts": 1,
+                     *             "received": 0
+                     *           },
+                     *           "problems": [],
+                     *           "last30": {
+                     *             "issued": 1,
+                     *             "delivered": 0,
+                     *             "in_progress": 1,
+                     *             "vat_aed": "266.26"
+                     *           },
+                     *           "pipeline": {
+                     *             "draft": 1,
+                     *             "not_sent": 0,
+                     *             "sending": 1,
+                     *             "delivered": 0,
+                     *             "problem": 0
+                     *           },
+                     *           "months": [
+                     *             {
+                     *               "month": "2026-07",
+                     *               "label": "Jul",
+                     *               "documents": 0
+                     *             },
+                     *             {
+                     *               "month": "2026-08",
+                     *               "label": "Aug",
+                     *               "documents": 0
+                     *             }
+                     *           ],
+                     *           "recent": [
+                     *             {
+                     *               "id": "01m9t4tbqnddrh206gzgsysz1b",
+                     *               "number": null,
+                     *               "type": "Tax credit note",
+                     *               "customer": "Gulf Paper",
+                     *               "status": "draft",
+                     *               "status_label": "Draft",
+                     *               "gross_total": "2022.50",
+                     *               "currency": "USD",
+                     *               "updated": "1 second ago"
+                     *             },
+                     *             {
+                     *               "id": "01m9t4tasbwerq46zvqqh1zt3r",
+                     *               "number": "INV-000001",
+                     *               "type": "Tax invoice",
+                     *               "customer": "Gulf Paper",
+                     *               "status": "submitted",
+                     *               "status_label": "Submitted",
+                     *               "gross_total": "2022.50",
+                     *               "currency": "USD",
+                     *               "updated": "2 seconds ago"
+                     *             }
+                     *           ]
+                     *         },
+                     *         "usage": {
+                     *           "plan": "facere",
+                     *           "included": 10,
+                     *           "used": 0,
+                     *           "overage": 0,
+                     *           "free_used_this_year": 1,
+                     *           "free_annual_allowance": 1000,
+                     *           "month": "December"
+                     *         },
+                     *         "network": {
+                     *           "live": false
+                     *         },
+                     *         "can": {
+                     *           "create_invoice": true,
+                     *           "manage_participants": true
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            greeting_name: string;
+                            setup: {
+                                key: string;
+                                title: string;
+                                description: string;
+                                done: boolean;
+                                /** Format: uri */
+                                href: string;
+                            }[];
+                            invoices: {
+                                attention: {
+                                    rejected: number;
+                                    delivery_failed: number;
+                                    reporting_failed: number;
+                                    not_sent: number;
+                                    drafts: number;
+                                    received: number;
+                                };
+                                problems: {
+                                    id: string;
+                                    number: string;
+                                    customer: string;
+                                    status: string;
+                                    status_label: string;
+                                    reason: string;
+                                }[];
+                                last30: {
+                                    issued: number;
+                                    delivered: number;
+                                    in_progress: number;
+                                    vat_aed: string;
+                                };
+                                pipeline: {
+                                    draft: number;
+                                    not_sent: number;
+                                    sending: number;
+                                    delivered: number;
+                                    problem: number;
+                                };
+                                months: {
+                                    month: string;
+                                    label: string;
+                                    documents: number;
+                                }[];
+                                recent: {
+                                    id: string;
+                                    number: string | null;
+                                    type: string;
+                                    customer: string;
+                                    status: string;
+                                    status_label: string;
+                                    gross_total: string;
+                                    currency: string;
+                                    updated: string;
+                                }[];
+                            };
+                            usage: {
+                                plan: string | null;
+                                included: number | null;
+                                used: number;
+                                overage: number;
+                                free_used_this_year: number;
+                                free_annual_allowance: number | null;
+                                month: string;
+                            };
+                            network: {
+                                live: boolean;
+                            };
+                            can: {
+                                create_invoice: boolean;
+                                manage_participants: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    legalEntitiesIndex: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": [
+                     *         {
+                     *           "id": "01m9t4t9rj8thv41vdvx9gt869",
+                     *           "legal_name": "Stroman, Hegmann and Leffler LLC",
+                     *           "trade_name": null,
+                     *           "trade_licence_number": null,
+                     *           "trn": "100000000000003",
+                     *           "emirate": "Dubai",
+                     *           "address_line": null,
+                     *           "city": null,
+                     *           "is_default": false,
+                     *           "asp": {
+                     *             "status": "verified",
+                     *             "appointed_on": "2026-12-14",
+                     *             "verified_at": "2026-12-14",
+                     *             "partner_reference": "P-123"
+                     *           }
+                     *         }
+                     *       ],
+                     *       "meta": {
+                     *         "can_manage": true,
+                     *         "partner": null
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            legal_name: string;
+                            trade_name: string | null;
+                            trade_licence_number: string | null;
+                            trn: string;
+                            emirate: string;
+                            address_line: string | null;
+                            city: string | null;
+                            is_default: boolean;
+                            asp: {
+                                status: string;
+                                /** Format: date */
+                                appointed_on: string | null;
+                                /** Format: date */
+                                verified_at: string | null;
+                                partner_reference: string | null;
+                            };
+                        }[];
+                        meta: {
+                            can_manage: boolean;
+                            partner: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    legalEntitiesStore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "legal_name": "Gulf Traders Branch LLC",
+                 *       "trade_name": "Gulf Traders",
+                 *       "trade_licence_number": "CN-1234567",
+                 *       "trn": "100000000000011",
+                 *       "emirate": "Dubai",
+                 *       "address_line": "Office 101, Business Bay",
+                 *       "city": "Dubai",
+                 *       "make_default": false
+                 *     }
+                 */
+                "application/json": {
+                    legal_name: string;
+                    trade_name?: string | null;
+                    trade_licence_number?: string | null;
+                    /** @description Must match /^\d{15}$/. */
+                    trn?: string | null;
+                    /** @enum {string|null} */
+                    emirate?: "Abu Dhabi" | "Dubai" | "Sharjah" | "Ajman" | "Umm Al Quwain" | "Ras Al Khaimah" | "Fujairah" | null;
+                    address_line?: string | null;
+                    city?: string | null;
+                    make_default?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": "01m9t4t76yr3wgg48p8p4mqv7b",
+                     *         "legal_name": "Example Advisory LLC",
+                     *         "trade_name": null,
+                     *         "trade_licence_number": null,
+                     *         "trn": "100000000000003",
+                     *         "emirate": "Dubai",
+                     *         "address_line": "Office 1204, Bay Square",
+                     *         "city": "Dubai",
+                     *         "is_default": true,
+                     *         "asp": {
+                     *           "status": "none",
+                     *           "appointed_on": null,
+                     *           "verified_at": null,
+                     *           "partner_reference": null
+                     *         }
+                     *       },
+                     *       "message": "Legal entity added."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            legal_name: string;
+                            trade_name: string | null;
+                            trade_licence_number: string | null;
+                            trn: string;
+                            emirate: string;
+                            address_line: string;
+                            city: string;
+                            is_default: boolean;
+                            asp: {
+                                status: string;
+                                /** Format: date */
+                                appointed_on: string | null;
+                                /** Format: date */
+                                verified_at: string | null;
+                                partner_reference: string | null;
+                            };
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    legalEntitiesShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The legal entity id. The Postman collection keeps it in `{{legal_entity_id}}`. */
+                legalEntity: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": "01m9t4t76yr3wgg48p8p4mqv7b",
+                     *         "legal_name": "Example Advisory LLC",
+                     *         "trade_name": null,
+                     *         "trade_licence_number": null,
+                     *         "trn": "100000000000003",
+                     *         "emirate": "Dubai",
+                     *         "address_line": "Office 1204, Bay Square",
+                     *         "city": "Dubai",
+                     *         "is_default": true,
+                     *         "asp": {
+                     *           "status": "none",
+                     *           "appointed_on": null,
+                     *           "verified_at": null,
+                     *           "partner_reference": null
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            legal_name: string;
+                            trade_name: string | null;
+                            trade_licence_number: string | null;
+                            trn: string;
+                            emirate: string;
+                            address_line: string;
+                            city: string;
+                            is_default: boolean;
+                            asp: {
+                                status: string;
+                                /** Format: date */
+                                appointed_on: string | null;
+                                /** Format: date */
+                                verified_at: string | null;
+                                partner_reference: string | null;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    legalEntitiesUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The legal entity id. The Postman collection keeps it in `{{legal_entity_id}}`. */
+                legalEntity: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
+                /**
+                 * @example {
+                 *       "legal_name": "Gulf Traders Branch LLC",
+                 *       "trade_name": "Gulf Traders",
+                 *       "trade_licence_number": "CN-1234567",
+                 *       "trn": "100000000000011",
+                 *       "emirate": "Dubai",
+                 *       "address_line": "Office 202, Business Bay",
+                 *       "city": "Dubai",
+                 *       "make_default": true
+                 *     }
+                 */
                 "application/json": {
-                    title: string;
-                    description?: string | null;
+                    legal_name: string;
+                    trade_name?: string | null;
+                    trade_licence_number?: string | null;
+                    /** @description Must match /^\d{15}$/. */
+                    trn?: string | null;
+                    /** @enum {string|null} */
+                    emirate?: "Abu Dhabi" | "Dubai" | "Sharjah" | "Ajman" | "Umm Al Quwain" | "Ras Al Khaimah" | "Fujairah" | null;
+                    address_line?: string | null;
+                    city?: string | null;
+                    make_default?: boolean;
                 };
             };
         };
         responses: {
-            /** @description The updated item */
+            /** @description OK. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -654,37 +3711,154 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Item updated.",
                      *       "data": {
-                     *         "id": 1,
-                     *         "title": "First item",
-                     *         "description": "Hello from the mock server"
-                     *       }
+                     *         "id": "01m9t4t76yr3wgg48p8p4mqv7b",
+                     *         "legal_name": "Example Advisory L.L.C",
+                     *         "trade_name": null,
+                     *         "trade_licence_number": null,
+                     *         "trn": "100000000000003",
+                     *         "emirate": "Dubai",
+                     *         "address_line": "Office 1204, Bay Square",
+                     *         "city": "Dubai",
+                     *         "is_default": true,
+                     *         "asp": {
+                     *           "status": "none",
+                     *           "appointed_on": null,
+                     *           "verified_at": null,
+                     *           "partner_reference": null
+                     *         }
+                     *       },
+                     *       "message": "Legal entity updated."
                      *     }
                      */
                     "application/json": {
+                        data: {
+                            id: string;
+                            legal_name: string;
+                            trade_name: string | null;
+                            trade_licence_number: string | null;
+                            trn: string;
+                            emirate: string;
+                            address_line: string;
+                            city: string;
+                            is_default: boolean;
+                            asp: {
+                                status: string;
+                                /** Format: date */
+                                appointed_on: string | null;
+                                /** Format: date */
+                                verified_at: string | null;
+                                partner_reference: string | null;
+                            };
+                        };
                         message: string;
-                        data: components["schemas"]["Item"];
                     };
                 };
             };
-            401: components["responses"]["Unauthenticated"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
-    deleteItem: {
+    legalEntitiesAspAppointmentStore: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                item: number;
+                /** @description The legal entity id. The Postman collection keeps it in `{{legal_entity_id}}`. */
+                legalEntity: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "appointed_on": "2026-12-01",
+                 *       "confirm": true
+                 *     }
+                 */
+                "application/json": {
+                    appointed_on?: string;
+                    confirm?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": "01m9t4t76yr3wgg48p8p4mqv7b",
+                     *         "legal_name": "Example Advisory L.L.C",
+                     *         "trade_name": null,
+                     *         "trade_licence_number": null,
+                     *         "trn": "100000000000003",
+                     *         "emirate": "Dubai",
+                     *         "address_line": "Office 1204, Bay Square",
+                     *         "city": "Dubai",
+                     *         "is_default": true,
+                     *         "asp": {
+                     *           "status": "pending",
+                     *           "appointed_on": "2026-12-14",
+                     *           "verified_at": null,
+                     *           "partner_reference": null
+                     *         }
+                     *       },
+                     *       "message": "Thank you. We will confirm the appointment with our partner, usually within one business day."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            legal_name: string;
+                            trade_name: string | null;
+                            trade_licence_number: string | null;
+                            trn: string;
+                            emirate: string;
+                            address_line: string;
+                            city: string;
+                            is_default: boolean;
+                            asp: {
+                                status: string;
+                                /** Format: date */
+                                appointed_on: string;
+                                /** Format: date */
+                                verified_at: string | null;
+                                partner_reference: string | null;
+                            };
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    legalEntitiesAspAppointmentDestroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The legal entity id. The Postman collection keeps it in `{{legal_entity_id}}`. */
+                legalEntity: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Deleted */
+            /** @description OK. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -692,7 +3866,1806 @@ export interface operations {
                 content: {
                     /**
                      * @example {
-                     *       "message": "Item deleted."
+                     *       "data": {
+                     *         "id": "01m9t4t76yr3wgg48p8p4mqv7b",
+                     *         "legal_name": "Example Advisory L.L.C",
+                     *         "trade_name": null,
+                     *         "trade_licence_number": null,
+                     *         "trn": "100000000000003",
+                     *         "emirate": "Dubai",
+                     *         "address_line": "Office 1204, Bay Square",
+                     *         "city": "Dubai",
+                     *         "is_default": true,
+                     *         "asp": {
+                     *           "status": "none",
+                     *           "appointed_on": null,
+                     *           "verified_at": null,
+                     *           "partner_reference": null
+                     *         }
+                     *       },
+                     *       "message": "Appointment confirmation withdrawn."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            legal_name: string;
+                            trade_name: string | null;
+                            trade_licence_number: string | null;
+                            trn: string;
+                            emirate: string;
+                            address_line: string;
+                            city: string;
+                            is_default: boolean;
+                            asp: {
+                                status: string;
+                                /** Format: date */
+                                appointed_on: string | null;
+                                /** Format: date */
+                                verified_at: string | null;
+                                partner_reference: string | null;
+                            };
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    participantsIndex: {
+        parameters: {
+            query?: {
+                q?: string;
+                /** @example customer */
+                type?: string;
+                /** @example 0 */
+                archived?: number;
+                /**
+                 * @description Rows per page, 1 to 100 (default 25).
+                 * @example 25
+                 */
+                per_page?: number;
+                /**
+                 * @description Page number, from 1.
+                 * @example 1
+                 */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of rows; page details in `meta`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": [
+                     *         {
+                     *           "id": "01m9t4takcbfghpcpz19108gwg",
+                     *           "name": "Gulf Paper",
+                     *           "legal_name": "Gulf Paper LLC",
+                     *           "is_customer": true,
+                     *           "is_supplier": false,
+                     *           "trn": "100000000000011",
+                     *           "trade_licence_number": "CN-7654321",
+                     *           "peppol_participant_id": "0235:100000000000011",
+                     *           "email": "accounts@gulfpaper.example",
+                     *           "phone": "+971 4 000 0000",
+                     *           "address_line": null,
+                     *           "city": "Sharjah",
+                     *           "emirate": "Sharjah",
+                     *           "country": "AE",
+                     *           "notes": null,
+                     *           "archived": false,
+                     *           "archived_at": null
+                     *         }
+                     *       ],
+                     *       "meta": {
+                     *         "current_page": 1,
+                     *         "last_page": 1,
+                     *         "per_page": 25,
+                     *         "total": 1,
+                     *         "can_manage": true
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            legal_name: string | null;
+                            is_customer: boolean;
+                            is_supplier: boolean;
+                            trn: string;
+                            trade_licence_number: string | null;
+                            peppol_participant_id: string | null;
+                            email: string | null;
+                            phone: string | null;
+                            address_line: string | null;
+                            city: string | null;
+                            emirate: string | null;
+                            country: string;
+                            notes: string | null;
+                            archived: boolean;
+                            /** Format: date-time */
+                            archived_at: string | null;
+                        }[];
+                        meta: {
+                            current_page: number;
+                            last_page: number;
+                            per_page: number;
+                            total: number;
+                            can_manage: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    participantsStore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "is_customer": true,
+                 *       "is_supplier": false,
+                 *       "name": "Desert Rose Trading",
+                 *       "legal_name": "Desert Rose Trading LLC",
+                 *       "trn": "100000000000029",
+                 *       "trade_licence_number": "TL-998877",
+                 *       "peppol_participant_id": "0235:1000000000000029",
+                 *       "email": "accounts@desertrose.example",
+                 *       "phone": "+971501112233",
+                 *       "address_line": "Warehouse 7, Al Quoz",
+                 *       "city": "Dubai",
+                 *       "emirate": "Dubai",
+                 *       "country": "AE",
+                 *       "notes": "Net 30"
+                 *     }
+                 */
+                "application/json": {
+                    is_customer?: boolean;
+                    is_supplier?: boolean;
+                    name: string;
+                    legal_name?: string | null;
+                    /** @description Must match /^\d{15}$/. */
+                    trn?: string | null;
+                    trade_licence_number?: string | null;
+                    /** @description Must match /^\d{4}:[A-Za-z0-9.\-_]{1,80}$/. */
+                    peppol_participant_id?: string | null;
+                    /** Format: email */
+                    email?: string | null;
+                    phone?: string | null;
+                    address_line?: string | null;
+                    city?: string | null;
+                    /** @enum {string|null} */
+                    emirate?: "Abu Dhabi" | "Dubai" | "Sharjah" | "Ajman" | "Umm Al Quwain" | "Ras Al Khaimah" | "Fujairah" | null;
+                    country?: string | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": "01m9t4takcbfghpcpz19108gwg",
+                     *         "name": "Gulf Paper",
+                     *         "legal_name": "Gulf Paper LLC",
+                     *         "is_customer": true,
+                     *         "is_supplier": false,
+                     *         "trn": "100000000000011",
+                     *         "trade_licence_number": "CN-7654321",
+                     *         "peppol_participant_id": "0235:100000000000011",
+                     *         "email": "accounts@gulfpaper.example",
+                     *         "phone": "+971 4 000 0000",
+                     *         "address_line": null,
+                     *         "city": "Sharjah",
+                     *         "emirate": "Sharjah",
+                     *         "country": "AE",
+                     *         "notes": null,
+                     *         "archived": false,
+                     *         "archived_at": null
+                     *       },
+                     *       "message": "Saved."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            legal_name: string;
+                            is_customer: boolean;
+                            is_supplier: boolean;
+                            trn: string;
+                            trade_licence_number: string;
+                            peppol_participant_id: string;
+                            email: string;
+                            phone: string;
+                            address_line: string | null;
+                            city: string;
+                            emirate: string;
+                            country: string;
+                            notes: string | null;
+                            archived: boolean;
+                            /** Format: date-time */
+                            archived_at: string | null;
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    participantsShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The participant id. The Postman collection keeps it in `{{participant_id}}`. */
+                participant: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": "01m9t4t7p0ysjzd7gvy7q5mr95",
+                     *         "name": "Goldner-Fritsch",
+                     *         "legal_name": null,
+                     *         "is_customer": true,
+                     *         "is_supplier": false,
+                     *         "trn": "100246574790228",
+                     *         "trade_licence_number": null,
+                     *         "peppol_participant_id": null,
+                     *         "email": "corkery.marcella@schulist.com",
+                     *         "phone": null,
+                     *         "address_line": null,
+                     *         "city": null,
+                     *         "emirate": "Dubai",
+                     *         "country": "AE",
+                     *         "notes": null,
+                     *         "archived": false,
+                     *         "archived_at": null
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            legal_name: string | null;
+                            is_customer: boolean;
+                            is_supplier: boolean;
+                            trn: string;
+                            trade_licence_number: string | null;
+                            peppol_participant_id: string | null;
+                            email: string;
+                            phone: string | null;
+                            address_line: string | null;
+                            city: string | null;
+                            emirate: string;
+                            country: string;
+                            notes: string | null;
+                            archived: boolean;
+                            /** Format: date-time */
+                            archived_at: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    participantsUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The participant id. The Postman collection keeps it in `{{participant_id}}`. */
+                participant: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "is_customer": true,
+                 *       "is_supplier": true,
+                 *       "name": "Desert Rose Trading",
+                 *       "legal_name": "Desert Rose Trading LLC",
+                 *       "trn": "100000000000029",
+                 *       "email": "finance@desertrose.example",
+                 *       "city": "Dubai",
+                 *       "emirate": "Dubai",
+                 *       "country": "AE"
+                 *     }
+                 */
+                "application/json": {
+                    is_customer?: boolean;
+                    is_supplier?: boolean;
+                    name: string;
+                    legal_name?: string | null;
+                    /** @description Must match /^\d{15}$/. */
+                    trn?: string | null;
+                    /** Format: email */
+                    email?: string | null;
+                    city?: string | null;
+                    /** @enum {string|null} */
+                    emirate?: "Abu Dhabi" | "Dubai" | "Sharjah" | "Ajman" | "Umm Al Quwain" | "Ras Al Khaimah" | "Fujairah" | null;
+                    country?: string | null;
+                    address_line?: string | null;
+                    notes?: string | null;
+                    /** @description Must match /^\d{4}:[A-Za-z0-9.\-_]{1,80}$/. */
+                    peppol_participant_id?: string | null;
+                    phone?: string | null;
+                    trade_licence_number?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": "01m9t4t7p0ysjzd7gvy7q5mr95",
+                     *         "name": "Gulf Hospitality Group",
+                     *         "legal_name": null,
+                     *         "is_customer": true,
+                     *         "is_supplier": false,
+                     *         "trn": "100000000000011",
+                     *         "trade_licence_number": null,
+                     *         "peppol_participant_id": null,
+                     *         "email": "corkery.marcella@schulist.com",
+                     *         "phone": null,
+                     *         "address_line": null,
+                     *         "city": "Sharjah",
+                     *         "emirate": "Sharjah",
+                     *         "country": "AE",
+                     *         "notes": null,
+                     *         "archived": false,
+                     *         "archived_at": null
+                     *       },
+                     *       "message": "Saved."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            legal_name: string | null;
+                            is_customer: boolean;
+                            is_supplier: boolean;
+                            trn: string;
+                            trade_licence_number: string | null;
+                            peppol_participant_id: string | null;
+                            email: string;
+                            phone: string | null;
+                            address_line: string | null;
+                            city: string;
+                            emirate: string;
+                            country: string;
+                            notes: string | null;
+                            archived: boolean;
+                            /** Format: date-time */
+                            archived_at: string | null;
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    participantsArchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The participant id. The Postman collection keeps it in `{{participant_id}}`. */
+                participant: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": "01m9t4tpnvrfx28jn3p279z24n",
+                     *         "name": "Desert Rose",
+                     *         "legal_name": null,
+                     *         "is_customer": true,
+                     *         "is_supplier": false,
+                     *         "trn": "100000000000011",
+                     *         "trade_licence_number": null,
+                     *         "peppol_participant_id": null,
+                     *         "email": null,
+                     *         "phone": null,
+                     *         "address_line": null,
+                     *         "city": null,
+                     *         "emirate": null,
+                     *         "country": "AE",
+                     *         "notes": null,
+                     *         "archived": true,
+                     *         "archived_at": "2026-12-14T11:25:56+00:00"
+                     *       },
+                     *       "message": "Desert Rose archived."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            legal_name: string | null;
+                            is_customer: boolean;
+                            is_supplier: boolean;
+                            trn: string;
+                            trade_licence_number: string | null;
+                            peppol_participant_id: string | null;
+                            email: string | null;
+                            phone: string | null;
+                            address_line: string | null;
+                            city: string | null;
+                            emirate: string | null;
+                            country: string;
+                            notes: string | null;
+                            archived: boolean;
+                            /** Format: date-time */
+                            archived_at: string;
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    participantsRestore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The participant id. The Postman collection keeps it in `{{participant_id}}`. */
+                participant: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": "01m9t4tpnvrfx28jn3p279z24n",
+                     *         "name": "Desert Rose",
+                     *         "legal_name": null,
+                     *         "is_customer": true,
+                     *         "is_supplier": false,
+                     *         "trn": "100000000000011",
+                     *         "trade_licence_number": null,
+                     *         "peppol_participant_id": null,
+                     *         "email": null,
+                     *         "phone": null,
+                     *         "address_line": null,
+                     *         "city": null,
+                     *         "emirate": null,
+                     *         "country": "AE",
+                     *         "notes": null,
+                     *         "archived": false,
+                     *         "archived_at": null
+                     *       },
+                     *       "message": "Desert Rose restored."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                            legal_name: string | null;
+                            is_customer: boolean;
+                            is_supplier: boolean;
+                            trn: string;
+                            trade_licence_number: string | null;
+                            peppol_participant_id: string | null;
+                            email: string | null;
+                            phone: string | null;
+                            address_line: string | null;
+                            city: string | null;
+                            emirate: string | null;
+                            country: string;
+                            notes: string | null;
+                            archived: boolean;
+                            /** Format: date-time */
+                            archived_at: string | null;
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    invoicesFormOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "legalEntities": [
+                     *           {
+                     *             "id": "01m9t4tq2q8e56pknnmkm5nby0",
+                     *             "legal_name": "O'Hara and Sons LLC",
+                     *             "trn": "100000000000003",
+                     *             "is_default": false
+                     *           }
+                     *         ],
+                     *         "customers": [
+                     *           {
+                     *             "id": "01m9t4tq39k9jdptqgzjp1wzx0",
+                     *             "name": "Swaniawski-Hermann",
+                     *             "trn": "100338336915582"
+                     *           }
+                     *         ],
+                     *         "currencies": [
+                     *           "AED",
+                     *           "USD"
+                     *         ],
+                     *         "vatCategories": [
+                     *           {
+                     *             "value": "S",
+                     *             "label": "Standard rate 5%",
+                     *             "rate": "5.00",
+                     *             "needs_reason": false
+                     *           },
+                     *           {
+                     *             "value": "Z",
+                     *             "label": "Zero-rated 0%",
+                     *             "rate": "0.00",
+                     *             "needs_reason": false
+                     *           }
+                     *         ],
+                     *         "unitCodes": [
+                     *           {
+                     *             "value": "C62",
+                     *             "label": "Unit"
+                     *           },
+                     *           {
+                     *             "value": "H87",
+                     *             "label": "Piece"
+                     *           }
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            legalEntities: {
+                                id: string;
+                                legal_name: string;
+                                trn: string;
+                                is_default: boolean;
+                            }[];
+                            customers: {
+                                id: string;
+                                name: string;
+                                trn: string;
+                            }[];
+                            currencies: string[];
+                            vatCategories: {
+                                value: string;
+                                label: string;
+                                rate: string;
+                                needs_reason: boolean;
+                            }[];
+                            unitCodes: {
+                                value: string;
+                                label: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    invoicesIndex: {
+        parameters: {
+            query?: {
+                q?: string;
+                type?: string;
+                status?: string;
+                sending?: string;
+                /**
+                 * @description Rows per page, 1 to 100 (default 25).
+                 * @example 25
+                 */
+                per_page?: number;
+                /**
+                 * @description Page number, from 1.
+                 * @example 1
+                 */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of rows; page details in `meta`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": [],
+                     *       "meta": {
+                     *         "current_page": 1,
+                     *         "last_page": 1,
+                     *         "per_page": 25,
+                     *         "total": 0,
+                     *         "can_create": false
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            invoice_number: string | null;
+                            document_type: string;
+                            document_type_label: string;
+                            status: string;
+                            status_label: string;
+                            transmission_status: string | null;
+                            transmission_label: string | null;
+                            customer: string;
+                            /** Format: date */
+                            issue_date: string;
+                            currency: string;
+                            gross_total: string;
+                        }[];
+                        meta: {
+                            current_page: number;
+                            last_page: number;
+                            per_page: number;
+                            total: number;
+                            can_create: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    invoicesStore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "legal_entity_id": "<legal_entity_id>",
+                 *       "customer_id": "<participant_id>",
+                 *       "issue_date": "2026-12-14",
+                 *       "supply_date": "2026-12-14",
+                 *       "due_date": "2027-01-13",
+                 *       "currency": "AED",
+                 *       "exchange_rate": null,
+                 *       "buyer_reference": "PO-REF-001",
+                 *       "purchase_order_reference": "PO-2026-001",
+                 *       "notes": "Thank you for your business.",
+                 *       "lines": [
+                 *         {
+                 *           "description": "Consulting services",
+                 *           "item_code": "SRV-01",
+                 *           "quantity": "10",
+                 *           "unit_code": "HUR",
+                 *           "unit_price": "150.00",
+                 *           "discount_amount": null,
+                 *           "vat_category": "S",
+                 *           "vat_exemption_reason": null
+                 *         },
+                 *         {
+                 *           "description": "Export goods",
+                 *           "item_code": null,
+                 *           "quantity": "1",
+                 *           "unit_code": "C62",
+                 *           "unit_price": "500.00",
+                 *           "discount_amount": null,
+                 *           "vat_category": "Z",
+                 *           "vat_exemption_reason": null
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    /** @description Must be an existing record in your organization. */
+                    legal_entity_id: string;
+                    /** @description Must be an existing record in your organization. */
+                    customer_id: string;
+                    /** @description Format Y-m-d. */
+                    issue_date: string;
+                    /** @description Format Y-m-d. */
+                    supply_date?: string | null;
+                    /** @description Format Y-m-d. */
+                    due_date?: string | null;
+                    /** @description Must match /^[A-Za-z]{3}$/. */
+                    currency: string;
+                    exchange_rate?: number | null;
+                    buyer_reference?: string | null;
+                    purchase_order_reference?: string | null;
+                    notes?: string | null;
+                    lines: {
+                        description: string;
+                        item_code?: string | null;
+                        quantity: number;
+                        /** @enum {string} */
+                        unit_code: "C62" | "H87" | "HUR" | "DAY" | "MON" | "ANN" | "KGM" | "MTR" | "LTR" | "SET";
+                        unit_price: number;
+                        discount_amount?: number | null;
+                        /** @enum {string} */
+                        vat_category: "S" | "Z" | "E" | "AE" | "O";
+                        vat_exemption_reason?: string | null;
+                    }[];
+                    credit_reason?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "invoice": {
+                     *           "id": "01m9t4t84bf8esrbv9mys4cpqy",
+                     *           "document_type": "invoice",
+                     *           "legal_entity_id": "01m9t4t80jz5vtvrb6brdte9gn",
+                     *           "customer_id": "01m9t4t810vytjpd5eb1yqarma",
+                     *           "issue_date": "2026-12-14",
+                     *           "supply_date": null,
+                     *           "due_date": null,
+                     *           "currency": "AED",
+                     *           "exchange_rate": null,
+                     *           "buyer_reference": null,
+                     *           "purchase_order_reference": null,
+                     *           "credit_reason": null,
+                     *           "notes": "Thank you for your business.",
+                     *           "invoice_number": null,
+                     *           "document_type_label": "Tax invoice",
+                     *           "status": "draft",
+                     *           "status_label": "Draft",
+                     *           "net_total": "2000.00",
+                     *           "tax_total": "75.00",
+                     *           "gross_total": "2075.00",
+                     *           "tax_total_aed": "75.00",
+                     *           "current_version": 0,
+                     *           "finalized_at": null,
+                     *           "transmission_status": null,
+                     *           "transmission_label": null,
+                     *           "reporting_status": null,
+                     *           "reporting_label": null,
+                     *           "partner_transaction_id": null,
+                     *           "submitted_at": null,
+                     *           "original_invoice": null,
+                     *           "credit_notes": [],
+                     *           "lines": [
+                     *             {
+                     *               "description": "Consulting",
+                     *               "item_code": null,
+                     *               "quantity": "10.0000",
+                     *               "unit_code": "HUR",
+                     *               "unit_price": "150.0000",
+                     *               "discount_amount": "0.00",
+                     *               "vat_category": "S",
+                     *               "vat_exemption_reason": null,
+                     *               "vat_category_label": "Standard rate 5%",
+                     *               "vat_rate": "5.00",
+                     *               "net_amount": "1500.00"
+                     *             },
+                     *             {
+                     *               "description": "Export service",
+                     *               "item_code": null,
+                     *               "quantity": "1.0000",
+                     *               "unit_code": "C62",
+                     *               "unit_price": "500.0000",
+                     *               "discount_amount": "0.00",
+                     *               "vat_category": "Z",
+                     *               "vat_exemption_reason": null,
+                     *               "vat_category_label": "Zero-rated 0%",
+                     *               "vat_rate": "0.00",
+                     *               "net_amount": "500.00"
+                     *             }
+                     *           ],
+                     *           "tax_subtotals": [
+                     *             {
+                     *               "vat_category_label": "Standard rate 5%",
+                     *               "vat_rate": "5.00",
+                     *               "taxable_amount": "1500.00",
+                     *               "tax_amount": "75.00",
+                     *               "exemption_reason": null
+                     *             },
+                     *             {
+                     *               "vat_category_label": "Zero-rated 0%",
+                     *               "vat_rate": "0.00",
+                     *               "taxable_amount": "500.00",
+                     *               "tax_amount": "0.00",
+                     *               "exemption_reason": null
+                     *             }
+                     *           ]
+                     *         },
+                     *         "parties": {
+                     *           "seller": {
+                     *             "legal_name": "Schaefer Group LLC",
+                     *             "trn": "100000000000003",
+                     *             "address_line": null,
+                     *             "city": null,
+                     *             "emirate": "Dubai",
+                     *             "country": "AE"
+                     *           },
+                     *           "buyer": {
+                     *             "name": "Beatty Ltd",
+                     *             "legal_name": null,
+                     *             "trn": "100725907198877",
+                     *             "peppol_participant_id": null,
+                     *             "address_line": null,
+                     *             "city": null,
+                     *             "emirate": "Dubai",
+                     *             "country": "AE"
+                     *           }
+                     *         },
+                     *         "versions": [],
+                     *         "history": [
+                     *           {
+                     *             "id": "01m9t4t86tdfmzajngsybjkynr",
+                     *             "from": null,
+                     *             "to": "Draft",
+                     *             "note": null,
+                     *             "user": "Vern Schneider V",
+                     *             "recorded_at": "2026-12-14T11:25:41+00:00"
+                     *           }
+                     *         ],
+                     *         "transmissions": [],
+                     *         "can": {
+                     *           "edit": true,
+                     *           "finalize": true,
+                     *           "reopen": false,
+                     *           "delete": true,
+                     *           "creditNote": false,
+                     *           "submit": false,
+                     *           "refresh": false
+                     *         }
+                     *       },
+                     *       "message": "Draft saved."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            invoice: {
+                                id: string;
+                                document_type: string;
+                                legal_entity_id: string;
+                                customer_id: string;
+                                /** Format: date */
+                                issue_date: string;
+                                /** Format: date */
+                                supply_date: string | null;
+                                /** Format: date */
+                                due_date: string | null;
+                                currency: string;
+                                exchange_rate: string | null;
+                                buyer_reference: string | null;
+                                purchase_order_reference: string | null;
+                                credit_reason: string | null;
+                                notes: string;
+                                invoice_number: string | null;
+                                document_type_label: string;
+                                status: string;
+                                status_label: string;
+                                net_total: string;
+                                tax_total: string;
+                                gross_total: string;
+                                tax_total_aed: string;
+                                current_version: number;
+                                /** Format: date-time */
+                                finalized_at: string | null;
+                                transmission_status: string | null;
+                                transmission_label: string | null;
+                                reporting_status: string | null;
+                                reporting_label: string | null;
+                                partner_transaction_id: string | null;
+                                /** Format: date-time */
+                                submitted_at: string | null;
+                                original_invoice: Record<string, never> | null;
+                                credit_notes: {
+                                    id: string;
+                                    invoice_number: string | null;
+                                    status_label: string;
+                                    gross_total: string;
+                                }[];
+                                lines: {
+                                    description: string;
+                                    item_code: string | null;
+                                    quantity: string;
+                                    unit_code: string;
+                                    unit_price: string;
+                                    discount_amount: string;
+                                    vat_category: string;
+                                    vat_exemption_reason: string | null;
+                                    vat_category_label: string;
+                                    vat_rate: string;
+                                    net_amount: string;
+                                }[];
+                                tax_subtotals: {
+                                    vat_category_label: string;
+                                    vat_rate: string;
+                                    taxable_amount: string;
+                                    tax_amount: string;
+                                    exemption_reason: string | null;
+                                }[];
+                            };
+                            parties: {
+                                seller: {
+                                    legal_name: string;
+                                    trn: string;
+                                    address_line: string | null;
+                                    city: string | null;
+                                    emirate: string;
+                                    country: string;
+                                };
+                                buyer: {
+                                    name: string;
+                                    legal_name: string | null;
+                                    trn: string;
+                                    peppol_participant_id: string | null;
+                                    address_line: string | null;
+                                    city: string | null;
+                                    emirate: string;
+                                    country: string;
+                                };
+                            };
+                            versions: {
+                                id: string;
+                                version_number: number;
+                                payload_hash: string;
+                                intact: boolean;
+                                /** Format: date-time */
+                                created_at: string;
+                                created_by: string;
+                            }[];
+                            history: {
+                                id: string;
+                                from: string | null;
+                                to: string;
+                                note: string | null;
+                                user: string;
+                                /** Format: date-time */
+                                recorded_at: string;
+                            }[];
+                            transmissions: {
+                                id: string;
+                                version_number: number;
+                                submission_status: string;
+                                submission_label: string;
+                                delivery_status: string | null;
+                                reporting_status: string | null;
+                                partner_transaction_id: string | null;
+                                attempts: number;
+                                /** Format: date-time */
+                                next_attempt_at: string | null;
+                                last_error: string | null;
+                                submitted_by: string;
+                                /** Format: date-time */
+                                created_at: string;
+                                log: {
+                                    operation: string;
+                                    outcome: string;
+                                    error: string | null;
+                                    duration_ms: number;
+                                    /** Format: date-time */
+                                    at: string;
+                                }[];
+                            }[];
+                            can: {
+                                edit: boolean;
+                                finalize: boolean;
+                                reopen: boolean;
+                                delete: boolean;
+                                creditNote: boolean;
+                                submit: boolean;
+                                refresh: boolean;
+                            };
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    invoicesShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invoice id. The Postman collection keeps it in `{{invoice_id}}`. */
+                invoice: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "invoice": {
+                     *           "id": "01m9t4t84bf8esrbv9mys4cpqy",
+                     *           "document_type": "invoice",
+                     *           "legal_entity_id": "01m9t4t80jz5vtvrb6brdte9gn",
+                     *           "customer_id": "01m9t4t810vytjpd5eb1yqarma",
+                     *           "issue_date": "2026-12-14",
+                     *           "supply_date": null,
+                     *           "due_date": null,
+                     *           "currency": "AED",
+                     *           "exchange_rate": null,
+                     *           "buyer_reference": null,
+                     *           "purchase_order_reference": null,
+                     *           "credit_reason": null,
+                     *           "notes": "Thank you for your business.",
+                     *           "invoice_number": null,
+                     *           "document_type_label": "Tax invoice",
+                     *           "status": "draft",
+                     *           "status_label": "Draft",
+                     *           "net_total": "2000.00",
+                     *           "tax_total": "75.00",
+                     *           "gross_total": "2075.00",
+                     *           "tax_total_aed": "75.00",
+                     *           "current_version": 0,
+                     *           "finalized_at": null,
+                     *           "transmission_status": null,
+                     *           "transmission_label": null,
+                     *           "reporting_status": null,
+                     *           "reporting_label": null,
+                     *           "partner_transaction_id": null,
+                     *           "submitted_at": null,
+                     *           "original_invoice": null,
+                     *           "credit_notes": [],
+                     *           "lines": [
+                     *             {
+                     *               "description": "Consulting",
+                     *               "item_code": null,
+                     *               "quantity": "10.0000",
+                     *               "unit_code": "HUR",
+                     *               "unit_price": "150.0000",
+                     *               "discount_amount": "0.00",
+                     *               "vat_category": "S",
+                     *               "vat_exemption_reason": null,
+                     *               "vat_category_label": "Standard rate 5%",
+                     *               "vat_rate": "5.00",
+                     *               "net_amount": "1500.00"
+                     *             },
+                     *             {
+                     *               "description": "Export service",
+                     *               "item_code": null,
+                     *               "quantity": "1.0000",
+                     *               "unit_code": "C62",
+                     *               "unit_price": "500.0000",
+                     *               "discount_amount": "0.00",
+                     *               "vat_category": "Z",
+                     *               "vat_exemption_reason": null,
+                     *               "vat_category_label": "Zero-rated 0%",
+                     *               "vat_rate": "0.00",
+                     *               "net_amount": "500.00"
+                     *             }
+                     *           ],
+                     *           "tax_subtotals": [
+                     *             {
+                     *               "vat_category_label": "Standard rate 5%",
+                     *               "vat_rate": "5.00",
+                     *               "taxable_amount": "1500.00",
+                     *               "tax_amount": "75.00",
+                     *               "exemption_reason": null
+                     *             },
+                     *             {
+                     *               "vat_category_label": "Zero-rated 0%",
+                     *               "vat_rate": "0.00",
+                     *               "taxable_amount": "500.00",
+                     *               "tax_amount": "0.00",
+                     *               "exemption_reason": null
+                     *             }
+                     *           ]
+                     *         },
+                     *         "parties": {
+                     *           "seller": {
+                     *             "legal_name": "Schaefer Group LLC",
+                     *             "trn": "100000000000003",
+                     *             "address_line": null,
+                     *             "city": null,
+                     *             "emirate": "Dubai",
+                     *             "country": "AE"
+                     *           },
+                     *           "buyer": {
+                     *             "name": "Beatty Ltd",
+                     *             "legal_name": null,
+                     *             "trn": "100725907198877",
+                     *             "peppol_participant_id": null,
+                     *             "address_line": null,
+                     *             "city": null,
+                     *             "emirate": "Dubai",
+                     *             "country": "AE"
+                     *           }
+                     *         },
+                     *         "versions": [],
+                     *         "history": [
+                     *           {
+                     *             "id": "01m9t4t86tdfmzajngsybjkynr",
+                     *             "from": null,
+                     *             "to": "Draft",
+                     *             "note": null,
+                     *             "user": "Vern Schneider V",
+                     *             "recorded_at": "2026-12-14T11:25:41+00:00"
+                     *           }
+                     *         ],
+                     *         "transmissions": [],
+                     *         "can": {
+                     *           "edit": true,
+                     *           "finalize": true,
+                     *           "reopen": false,
+                     *           "delete": true,
+                     *           "creditNote": false,
+                     *           "submit": false,
+                     *           "refresh": false
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            invoice: {
+                                id: string;
+                                document_type: string;
+                                legal_entity_id: string;
+                                customer_id: string;
+                                /** Format: date */
+                                issue_date: string;
+                                /** Format: date */
+                                supply_date: string | null;
+                                /** Format: date */
+                                due_date: string | null;
+                                currency: string;
+                                exchange_rate: string | null;
+                                buyer_reference: string | null;
+                                purchase_order_reference: string | null;
+                                credit_reason: string | null;
+                                notes: string;
+                                invoice_number: string | null;
+                                document_type_label: string;
+                                status: string;
+                                status_label: string;
+                                net_total: string;
+                                tax_total: string;
+                                gross_total: string;
+                                tax_total_aed: string;
+                                current_version: number;
+                                /** Format: date-time */
+                                finalized_at: string | null;
+                                transmission_status: string | null;
+                                transmission_label: string | null;
+                                reporting_status: string | null;
+                                reporting_label: string | null;
+                                partner_transaction_id: string | null;
+                                /** Format: date-time */
+                                submitted_at: string | null;
+                                original_invoice: {
+                                    id: string;
+                                    invoice_number: string;
+                                } | null;
+                                credit_notes: {
+                                    id: string;
+                                    invoice_number: string | null;
+                                    status_label: string;
+                                    gross_total: string;
+                                }[];
+                                lines: {
+                                    description: string;
+                                    item_code: string | null;
+                                    quantity: string;
+                                    unit_code: string;
+                                    unit_price: string;
+                                    discount_amount: string;
+                                    vat_category: string;
+                                    vat_exemption_reason: string | null;
+                                    vat_category_label: string;
+                                    vat_rate: string;
+                                    net_amount: string;
+                                }[];
+                                tax_subtotals: {
+                                    vat_category_label: string;
+                                    vat_rate: string;
+                                    taxable_amount: string;
+                                    tax_amount: string;
+                                    exemption_reason: string | null;
+                                }[];
+                            };
+                            parties: {
+                                seller: {
+                                    legal_name: string;
+                                    trn: string;
+                                    address_line: string | null;
+                                    city: string | null;
+                                    emirate: string;
+                                    country: string;
+                                    legal_entity_id?: string;
+                                    trade_name?: string | null;
+                                    trade_licence_number?: string | null;
+                                };
+                                buyer: {
+                                    name: string;
+                                    legal_name: string | null;
+                                    trn: string;
+                                    peppol_participant_id: string | null;
+                                    address_line: string | null;
+                                    city: string | null;
+                                    emirate: string;
+                                    country: string;
+                                    participant_id?: string;
+                                    email?: string;
+                                };
+                            };
+                            versions: {
+                                id: string;
+                                version_number: number;
+                                payload_hash: string;
+                                intact: boolean;
+                                /** Format: date-time */
+                                created_at: string;
+                                created_by: string;
+                            }[];
+                            history: {
+                                id: string;
+                                from: string | null;
+                                to: string;
+                                note: string | null;
+                                user: string;
+                                /** Format: date-time */
+                                recorded_at: string;
+                            }[];
+                            transmissions: {
+                                id: string;
+                                version_number: number;
+                                submission_status: string;
+                                submission_label: string;
+                                delivery_status: string | null;
+                                reporting_status: string | null;
+                                partner_transaction_id: string | null;
+                                attempts: number;
+                                /** Format: date-time */
+                                next_attempt_at: string | null;
+                                last_error: string | null;
+                                submitted_by: string;
+                                /** Format: date-time */
+                                created_at: string;
+                                log: {
+                                    operation: string;
+                                    outcome: string;
+                                    error: string | null;
+                                    duration_ms: number;
+                                    /** Format: date-time */
+                                    at: string;
+                                }[];
+                            }[];
+                            can: {
+                                edit: boolean;
+                                finalize: boolean;
+                                reopen: boolean;
+                                delete: boolean;
+                                creditNote: boolean;
+                                submit: boolean;
+                                refresh: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    invoicesUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invoice id. The Postman collection keeps it in `{{invoice_id}}`. */
+                invoice: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "legal_entity_id": "<legal_entity_id>",
+                 *       "customer_id": "<participant_id>",
+                 *       "issue_date": "2026-12-14",
+                 *       "supply_date": "2026-12-14",
+                 *       "due_date": "2027-01-13",
+                 *       "currency": "AED",
+                 *       "exchange_rate": null,
+                 *       "buyer_reference": "PO-REF-001",
+                 *       "purchase_order_reference": "PO-2026-001",
+                 *       "notes": "Updated notes",
+                 *       "lines": [
+                 *         {
+                 *           "description": "Consulting services",
+                 *           "item_code": "SRV-01",
+                 *           "quantity": "10",
+                 *           "unit_code": "HUR",
+                 *           "unit_price": "150.00",
+                 *           "discount_amount": null,
+                 *           "vat_category": "S",
+                 *           "vat_exemption_reason": null
+                 *         },
+                 *         {
+                 *           "description": "Export goods",
+                 *           "item_code": null,
+                 *           "quantity": "1",
+                 *           "unit_code": "C62",
+                 *           "unit_price": "500.00",
+                 *           "discount_amount": null,
+                 *           "vat_category": "Z",
+                 *           "vat_exemption_reason": null
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    /** @description Must be an existing record in your organization. */
+                    legal_entity_id: string;
+                    /** @description Must be an existing record in your organization. */
+                    customer_id: string;
+                    /** @description Format Y-m-d. */
+                    issue_date: string;
+                    /** @description Format Y-m-d. */
+                    supply_date?: string | null;
+                    /** @description Format Y-m-d. */
+                    due_date?: string | null;
+                    /** @description Must match /^[A-Za-z]{3}$/. */
+                    currency: string;
+                    exchange_rate?: number | null;
+                    buyer_reference?: string | null;
+                    purchase_order_reference?: string | null;
+                    notes?: string | null;
+                    lines: {
+                        description: string;
+                        item_code?: string | null;
+                        quantity: number;
+                        /** @enum {string} */
+                        unit_code: "C62" | "H87" | "HUR" | "DAY" | "MON" | "ANN" | "KGM" | "MTR" | "LTR" | "SET";
+                        unit_price: number;
+                        discount_amount?: number | null;
+                        /** @enum {string} */
+                        vat_category: "S" | "Z" | "E" | "AE" | "O";
+                        vat_exemption_reason?: string | null;
+                    }[];
+                    credit_reason?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "invoice": {
+                     *           "id": "01m9t4t84bf8esrbv9mys4cpqy",
+                     *           "document_type": "invoice",
+                     *           "legal_entity_id": "01m9t4t80jz5vtvrb6brdte9gn",
+                     *           "customer_id": "01m9t4t810vytjpd5eb1yqarma",
+                     *           "issue_date": "2026-12-14",
+                     *           "supply_date": null,
+                     *           "due_date": null,
+                     *           "currency": "AED",
+                     *           "exchange_rate": null,
+                     *           "buyer_reference": null,
+                     *           "purchase_order_reference": null,
+                     *           "credit_reason": null,
+                     *           "notes": "Updated",
+                     *           "invoice_number": null,
+                     *           "document_type_label": "Tax invoice",
+                     *           "status": "draft",
+                     *           "status_label": "Draft",
+                     *           "net_total": "2000.00",
+                     *           "tax_total": "75.00",
+                     *           "gross_total": "2075.00",
+                     *           "tax_total_aed": "75.00",
+                     *           "current_version": 0,
+                     *           "finalized_at": null,
+                     *           "transmission_status": null,
+                     *           "transmission_label": null,
+                     *           "reporting_status": null,
+                     *           "reporting_label": null,
+                     *           "partner_transaction_id": null,
+                     *           "submitted_at": null,
+                     *           "original_invoice": null,
+                     *           "credit_notes": [],
+                     *           "lines": [
+                     *             {
+                     *               "description": "Consulting",
+                     *               "item_code": null,
+                     *               "quantity": "10.0000",
+                     *               "unit_code": "HUR",
+                     *               "unit_price": "150.0000",
+                     *               "discount_amount": "0.00",
+                     *               "vat_category": "S",
+                     *               "vat_exemption_reason": null,
+                     *               "vat_category_label": "Standard rate 5%",
+                     *               "vat_rate": "5.00",
+                     *               "net_amount": "1500.00"
+                     *             },
+                     *             {
+                     *               "description": "Export service",
+                     *               "item_code": null,
+                     *               "quantity": "1.0000",
+                     *               "unit_code": "C62",
+                     *               "unit_price": "500.0000",
+                     *               "discount_amount": "0.00",
+                     *               "vat_category": "Z",
+                     *               "vat_exemption_reason": null,
+                     *               "vat_category_label": "Zero-rated 0%",
+                     *               "vat_rate": "0.00",
+                     *               "net_amount": "500.00"
+                     *             }
+                     *           ],
+                     *           "tax_subtotals": [
+                     *             {
+                     *               "vat_category_label": "Standard rate 5%",
+                     *               "vat_rate": "5.00",
+                     *               "taxable_amount": "1500.00",
+                     *               "tax_amount": "75.00",
+                     *               "exemption_reason": null
+                     *             },
+                     *             {
+                     *               "vat_category_label": "Zero-rated 0%",
+                     *               "vat_rate": "0.00",
+                     *               "taxable_amount": "500.00",
+                     *               "tax_amount": "0.00",
+                     *               "exemption_reason": null
+                     *             }
+                     *           ]
+                     *         },
+                     *         "parties": {
+                     *           "seller": {
+                     *             "legal_name": "Schaefer Group LLC",
+                     *             "trn": "100000000000003",
+                     *             "address_line": null,
+                     *             "city": null,
+                     *             "emirate": "Dubai",
+                     *             "country": "AE"
+                     *           },
+                     *           "buyer": {
+                     *             "name": "Beatty Ltd",
+                     *             "legal_name": null,
+                     *             "trn": "100725907198877",
+                     *             "peppol_participant_id": null,
+                     *             "address_line": null,
+                     *             "city": null,
+                     *             "emirate": "Dubai",
+                     *             "country": "AE"
+                     *           }
+                     *         },
+                     *         "versions": [],
+                     *         "history": [
+                     *           {
+                     *             "id": "01m9t4t86tdfmzajngsybjkynr",
+                     *             "from": null,
+                     *             "to": "Draft",
+                     *             "note": null,
+                     *             "user": "Vern Schneider V",
+                     *             "recorded_at": "2026-12-14T11:25:41+00:00"
+                     *           }
+                     *         ],
+                     *         "transmissions": [],
+                     *         "can": {
+                     *           "edit": true,
+                     *           "finalize": true,
+                     *           "reopen": false,
+                     *           "delete": true,
+                     *           "creditNote": false,
+                     *           "submit": false,
+                     *           "refresh": false
+                     *         }
+                     *       },
+                     *       "message": "Draft saved."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            invoice: {
+                                id: string;
+                                document_type: string;
+                                legal_entity_id: string;
+                                customer_id: string;
+                                /** Format: date */
+                                issue_date: string;
+                                /** Format: date */
+                                supply_date: string | null;
+                                /** Format: date */
+                                due_date: string | null;
+                                currency: string;
+                                exchange_rate: string | null;
+                                buyer_reference: string | null;
+                                purchase_order_reference: string | null;
+                                credit_reason: string | null;
+                                notes: string;
+                                invoice_number: string | null;
+                                document_type_label: string;
+                                status: string;
+                                status_label: string;
+                                net_total: string;
+                                tax_total: string;
+                                gross_total: string;
+                                tax_total_aed: string;
+                                current_version: number;
+                                /** Format: date-time */
+                                finalized_at: string | null;
+                                transmission_status: string | null;
+                                transmission_label: string | null;
+                                reporting_status: string | null;
+                                reporting_label: string | null;
+                                partner_transaction_id: string | null;
+                                /** Format: date-time */
+                                submitted_at: string | null;
+                                original_invoice: {
+                                    id: string;
+                                    invoice_number: string;
+                                } | null;
+                                credit_notes: {
+                                    id: string;
+                                    invoice_number: string | null;
+                                    status_label: string;
+                                    gross_total: string;
+                                }[];
+                                lines: {
+                                    description: string;
+                                    item_code: string | null;
+                                    quantity: string;
+                                    unit_code: string;
+                                    unit_price: string;
+                                    discount_amount: string;
+                                    vat_category: string;
+                                    vat_exemption_reason: string | null;
+                                    vat_category_label: string;
+                                    vat_rate: string;
+                                    net_amount: string;
+                                }[];
+                                tax_subtotals: {
+                                    vat_category_label: string;
+                                    vat_rate: string;
+                                    taxable_amount: string;
+                                    tax_amount: string;
+                                    exemption_reason: string | null;
+                                }[];
+                            };
+                            parties: {
+                                seller: {
+                                    legal_name: string;
+                                    trn: string;
+                                    address_line: string | null;
+                                    city: string | null;
+                                    emirate: string;
+                                    country: string;
+                                };
+                                buyer: {
+                                    name: string;
+                                    legal_name: string | null;
+                                    trn: string;
+                                    peppol_participant_id: string | null;
+                                    address_line: string | null;
+                                    city: string | null;
+                                    emirate: string;
+                                    country: string;
+                                };
+                            };
+                            versions: {
+                                id: string;
+                                version_number: number;
+                                payload_hash: string;
+                                intact: boolean;
+                                /** Format: date-time */
+                                created_at: string;
+                                created_by: string;
+                            }[];
+                            history: {
+                                id: string;
+                                from: string | null;
+                                to: string;
+                                note: string | null;
+                                user: string;
+                                /** Format: date-time */
+                                recorded_at: string;
+                            }[];
+                            transmissions: {
+                                id: string;
+                                version_number: number;
+                                submission_status: string;
+                                submission_label: string;
+                                delivery_status: string | null;
+                                reporting_status: string | null;
+                                partner_transaction_id: string | null;
+                                attempts: number;
+                                /** Format: date-time */
+                                next_attempt_at: string | null;
+                                last_error: string | null;
+                                submitted_by: string;
+                                /** Format: date-time */
+                                created_at: string;
+                                log: {
+                                    operation: string;
+                                    outcome: string;
+                                    error: string | null;
+                                    duration_ms: number;
+                                    /** Format: date-time */
+                                    at: string;
+                                }[];
+                            }[];
+                            can: {
+                                edit: boolean;
+                                finalize: boolean;
+                                reopen: boolean;
+                                delete: boolean;
+                                creditNote: boolean;
+                                submit: boolean;
+                                refresh: boolean;
+                            };
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    invoicesDestroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invoice id. The Postman collection keeps it in `{{credit_note_id}}`. */
+                invoice: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Draft deleted."
                      *     }
                      */
                     "application/json": {
@@ -700,8 +5673,2935 @@ export interface operations {
                     };
                 };
             };
-            401: components["responses"]["Unauthenticated"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    invoicesFinalize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invoice id. The Postman collection keeps it in `{{invoice_id}}`. */
+                invoice: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "invoice": {
+                     *           "id": "01m9t4t84bf8esrbv9mys4cpqy",
+                     *           "document_type": "invoice",
+                     *           "legal_entity_id": "01m9t4t80jz5vtvrb6brdte9gn",
+                     *           "customer_id": "01m9t4t810vytjpd5eb1yqarma",
+                     *           "issue_date": "2026-12-14",
+                     *           "supply_date": null,
+                     *           "due_date": null,
+                     *           "currency": "AED",
+                     *           "exchange_rate": null,
+                     *           "buyer_reference": null,
+                     *           "purchase_order_reference": null,
+                     *           "credit_reason": null,
+                     *           "notes": "Updated",
+                     *           "invoice_number": "INV-000001",
+                     *           "document_type_label": "Tax invoice",
+                     *           "status": "finalized",
+                     *           "status_label": "Finalised",
+                     *           "net_total": "2000.00",
+                     *           "tax_total": "75.00",
+                     *           "gross_total": "2075.00",
+                     *           "tax_total_aed": "75.00",
+                     *           "current_version": 1,
+                     *           "finalized_at": "2026-12-14T11:25:41+00:00",
+                     *           "transmission_status": null,
+                     *           "transmission_label": null,
+                     *           "reporting_status": null,
+                     *           "reporting_label": null,
+                     *           "partner_transaction_id": null,
+                     *           "submitted_at": null,
+                     *           "original_invoice": null,
+                     *           "credit_notes": [],
+                     *           "lines": [
+                     *             {
+                     *               "description": "Consulting",
+                     *               "item_code": null,
+                     *               "quantity": "10.0000",
+                     *               "unit_code": "HUR",
+                     *               "unit_price": "150.0000",
+                     *               "discount_amount": "0.00",
+                     *               "vat_category": "S",
+                     *               "vat_exemption_reason": null,
+                     *               "vat_category_label": "Standard rate 5%",
+                     *               "vat_rate": "5.00",
+                     *               "net_amount": "1500.00"
+                     *             },
+                     *             {
+                     *               "description": "Export service",
+                     *               "item_code": null,
+                     *               "quantity": "1.0000",
+                     *               "unit_code": "C62",
+                     *               "unit_price": "500.0000",
+                     *               "discount_amount": "0.00",
+                     *               "vat_category": "Z",
+                     *               "vat_exemption_reason": null,
+                     *               "vat_category_label": "Zero-rated 0%",
+                     *               "vat_rate": "0.00",
+                     *               "net_amount": "500.00"
+                     *             }
+                     *           ],
+                     *           "tax_subtotals": [
+                     *             {
+                     *               "vat_category_label": "Standard rate 5%",
+                     *               "vat_rate": "5.00",
+                     *               "taxable_amount": "1500.00",
+                     *               "tax_amount": "75.00",
+                     *               "exemption_reason": null
+                     *             },
+                     *             {
+                     *               "vat_category_label": "Zero-rated 0%",
+                     *               "vat_rate": "0.00",
+                     *               "taxable_amount": "500.00",
+                     *               "tax_amount": "0.00",
+                     *               "exemption_reason": null
+                     *             }
+                     *           ]
+                     *         },
+                     *         "parties": {
+                     *           "seller": {
+                     *             "legal_entity_id": "01m9t4t80jz5vtvrb6brdte9gn",
+                     *             "legal_name": "Schaefer Group LLC",
+                     *             "trade_name": null,
+                     *             "trn": "100000000000003",
+                     *             "trade_licence_number": null,
+                     *             "address_line": null,
+                     *             "city": null,
+                     *             "emirate": "Dubai",
+                     *             "country": "AE"
+                     *           },
+                     *           "buyer": {
+                     *             "participant_id": "01m9t4t810vytjpd5eb1yqarma",
+                     *             "name": "Beatty Ltd",
+                     *             "legal_name": null,
+                     *             "trn": "100725907198877",
+                     *             "peppol_participant_id": null,
+                     *             "email": "armand.monahan@daniel.org",
+                     *             "address_line": null,
+                     *             "city": null,
+                     *             "emirate": "Dubai",
+                     *             "country": "AE"
+                     *           }
+                     *         },
+                     *         "versions": [
+                     *           {
+                     *             "id": "01m9t4t8pmpfa9tqsjwc2zgcyh",
+                     *             "version_number": 1,
+                     *             "payload_hash": "6d3e601da99c8f85d279e6b744761035a2f1629781681f1f2f9db8d3e538ce7f",
+                     *             "intact": true,
+                     *             "created_at": "2026-12-14T11:25:41+00:00",
+                     *             "created_by": "Vern Schneider V"
+                     *           }
+                     *         ],
+                     *         "history": [
+                     *           {
+                     *             "id": "01m9t4t86tdfmzajngsybjkynr",
+                     *             "from": null,
+                     *             "to": "Draft",
+                     *             "note": null,
+                     *             "user": "Vern Schneider V",
+                     *             "recorded_at": "2026-12-14T11:25:41+00:00"
+                     *           },
+                     *           {
+                     *             "id": "01m9t4t8ptpqg7fmwfjq9d0hg9",
+                     *             "from": "Draft",
+                     *             "to": "Finalised",
+                     *             "note": "Version 1",
+                     *             "user": "Vern Schneider V",
+                     *             "recorded_at": "2026-12-14T11:25:41+00:00"
+                     *           }
+                     *         ],
+                     *         "transmissions": [],
+                     *         "can": {
+                     *           "edit": false,
+                     *           "finalize": false,
+                     *           "reopen": true,
+                     *           "delete": false,
+                     *           "creditNote": true,
+                     *           "submit": true,
+                     *           "refresh": false
+                     *         }
+                     *       },
+                     *       "message": "Finalised as INV-000001 (version 1)."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            invoice: {
+                                id: string;
+                                document_type: string;
+                                legal_entity_id: string;
+                                customer_id: string;
+                                /** Format: date */
+                                issue_date: string;
+                                /** Format: date */
+                                supply_date: string | null;
+                                /** Format: date */
+                                due_date: string | null;
+                                currency: string;
+                                exchange_rate: string | null;
+                                buyer_reference: string | null;
+                                purchase_order_reference: string | null;
+                                credit_reason: string | null;
+                                notes: string;
+                                invoice_number: string;
+                                document_type_label: string;
+                                status: string;
+                                status_label: string;
+                                net_total: string;
+                                tax_total: string;
+                                gross_total: string;
+                                tax_total_aed: string;
+                                current_version: number;
+                                /** Format: date-time */
+                                finalized_at: string;
+                                transmission_status: string | null;
+                                transmission_label: string | null;
+                                reporting_status: string | null;
+                                reporting_label: string | null;
+                                partner_transaction_id: string | null;
+                                /** Format: date-time */
+                                submitted_at: string | null;
+                                original_invoice: Record<string, never> | null;
+                                credit_notes: {
+                                    id: string;
+                                    invoice_number: string | null;
+                                    status_label: string;
+                                    gross_total: string;
+                                }[];
+                                lines: {
+                                    description: string;
+                                    item_code: string | null;
+                                    quantity: string;
+                                    unit_code: string;
+                                    unit_price: string;
+                                    discount_amount: string;
+                                    vat_category: string;
+                                    vat_exemption_reason: string | null;
+                                    vat_category_label: string;
+                                    vat_rate: string;
+                                    net_amount: string;
+                                }[];
+                                tax_subtotals: {
+                                    vat_category_label: string;
+                                    vat_rate: string;
+                                    taxable_amount: string;
+                                    tax_amount: string;
+                                    exemption_reason: string | null;
+                                }[];
+                            };
+                            parties: {
+                                seller: {
+                                    legal_entity_id: string;
+                                    legal_name: string;
+                                    trade_name: string | null;
+                                    trn: string;
+                                    trade_licence_number: string | null;
+                                    address_line: string | null;
+                                    city: string | null;
+                                    emirate: string;
+                                    country: string;
+                                };
+                                buyer: {
+                                    participant_id: string;
+                                    name: string;
+                                    legal_name: string | null;
+                                    trn: string;
+                                    peppol_participant_id: string | null;
+                                    email: string;
+                                    address_line: string | null;
+                                    city: string | null;
+                                    emirate: string;
+                                    country: string;
+                                };
+                            };
+                            versions: {
+                                id: string;
+                                version_number: number;
+                                payload_hash: string;
+                                intact: boolean;
+                                /** Format: date-time */
+                                created_at: string;
+                                created_by: string;
+                            }[];
+                            history: {
+                                id: string;
+                                from: string | null;
+                                to: string;
+                                note: string | null;
+                                user: string;
+                                /** Format: date-time */
+                                recorded_at: string;
+                            }[];
+                            transmissions: {
+                                id: string;
+                                version_number: number;
+                                submission_status: string;
+                                submission_label: string;
+                                delivery_status: string | null;
+                                reporting_status: string | null;
+                                partner_transaction_id: string | null;
+                                attempts: number;
+                                /** Format: date-time */
+                                next_attempt_at: string | null;
+                                last_error: string | null;
+                                submitted_by: string;
+                                /** Format: date-time */
+                                created_at: string;
+                                log: {
+                                    operation: string;
+                                    outcome: string;
+                                    error: string | null;
+                                    duration_ms: number;
+                                    /** Format: date-time */
+                                    at: string;
+                                }[];
+                            }[];
+                            can: {
+                                edit: boolean;
+                                finalize: boolean;
+                                reopen: boolean;
+                                delete: boolean;
+                                creditNote: boolean;
+                                submit: boolean;
+                                refresh: boolean;
+                            };
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    invoicesReopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invoice id. The Postman collection keeps it in `{{invoice_id}}`. */
+                invoice: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "Customer asked to correct the PO reference"
+                 *     }
+                 */
+                "application/json": {
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "invoice": {
+                     *           "id": "01m9t4t84bf8esrbv9mys4cpqy",
+                     *           "document_type": "invoice",
+                     *           "legal_entity_id": "01m9t4t80jz5vtvrb6brdte9gn",
+                     *           "customer_id": "01m9t4t810vytjpd5eb1yqarma",
+                     *           "issue_date": "2026-12-14",
+                     *           "supply_date": null,
+                     *           "due_date": null,
+                     *           "currency": "AED",
+                     *           "exchange_rate": null,
+                     *           "buyer_reference": null,
+                     *           "purchase_order_reference": null,
+                     *           "credit_reason": null,
+                     *           "notes": "Updated",
+                     *           "invoice_number": "INV-000001",
+                     *           "document_type_label": "Tax invoice",
+                     *           "status": "draft",
+                     *           "status_label": "Draft",
+                     *           "net_total": "2000.00",
+                     *           "tax_total": "75.00",
+                     *           "gross_total": "2075.00",
+                     *           "tax_total_aed": "75.00",
+                     *           "current_version": 1,
+                     *           "finalized_at": null,
+                     *           "transmission_status": null,
+                     *           "transmission_label": null,
+                     *           "reporting_status": null,
+                     *           "reporting_label": null,
+                     *           "partner_transaction_id": null,
+                     *           "submitted_at": null,
+                     *           "original_invoice": null,
+                     *           "credit_notes": [],
+                     *           "lines": [
+                     *             {
+                     *               "description": "Consulting",
+                     *               "item_code": null,
+                     *               "quantity": "10.0000",
+                     *               "unit_code": "HUR",
+                     *               "unit_price": "150.0000",
+                     *               "discount_amount": "0.00",
+                     *               "vat_category": "S",
+                     *               "vat_exemption_reason": null,
+                     *               "vat_category_label": "Standard rate 5%",
+                     *               "vat_rate": "5.00",
+                     *               "net_amount": "1500.00"
+                     *             },
+                     *             {
+                     *               "description": "Export service",
+                     *               "item_code": null,
+                     *               "quantity": "1.0000",
+                     *               "unit_code": "C62",
+                     *               "unit_price": "500.0000",
+                     *               "discount_amount": "0.00",
+                     *               "vat_category": "Z",
+                     *               "vat_exemption_reason": null,
+                     *               "vat_category_label": "Zero-rated 0%",
+                     *               "vat_rate": "0.00",
+                     *               "net_amount": "500.00"
+                     *             }
+                     *           ],
+                     *           "tax_subtotals": [
+                     *             {
+                     *               "vat_category_label": "Standard rate 5%",
+                     *               "vat_rate": "5.00",
+                     *               "taxable_amount": "1500.00",
+                     *               "tax_amount": "75.00",
+                     *               "exemption_reason": null
+                     *             },
+                     *             {
+                     *               "vat_category_label": "Zero-rated 0%",
+                     *               "vat_rate": "0.00",
+                     *               "taxable_amount": "500.00",
+                     *               "tax_amount": "0.00",
+                     *               "exemption_reason": null
+                     *             }
+                     *           ]
+                     *         },
+                     *         "parties": {
+                     *           "seller": {
+                     *             "legal_name": "Schaefer Group LLC",
+                     *             "trn": "100000000000003",
+                     *             "address_line": null,
+                     *             "city": null,
+                     *             "emirate": "Dubai",
+                     *             "country": "AE"
+                     *           },
+                     *           "buyer": {
+                     *             "name": "Beatty Ltd",
+                     *             "legal_name": null,
+                     *             "trn": "100725907198877",
+                     *             "peppol_participant_id": null,
+                     *             "address_line": null,
+                     *             "city": null,
+                     *             "emirate": "Dubai",
+                     *             "country": "AE"
+                     *           }
+                     *         },
+                     *         "versions": [
+                     *           {
+                     *             "id": "01m9t4t8pmpfa9tqsjwc2zgcyh",
+                     *             "version_number": 1,
+                     *             "payload_hash": "6d3e601da99c8f85d279e6b744761035a2f1629781681f1f2f9db8d3e538ce7f",
+                     *             "intact": true,
+                     *             "created_at": "2026-12-14T11:25:41+00:00",
+                     *             "created_by": "Vern Schneider V"
+                     *           }
+                     *         ],
+                     *         "history": [
+                     *           {
+                     *             "id": "01m9t4t86tdfmzajngsybjkynr",
+                     *             "from": null,
+                     *             "to": "Draft",
+                     *             "note": null,
+                     *             "user": "Vern Schneider V",
+                     *             "recorded_at": "2026-12-14T11:25:41+00:00"
+                     *           },
+                     *           {
+                     *             "id": "01m9t4t8ptpqg7fmwfjq9d0hg9",
+                     *             "from": "Draft",
+                     *             "to": "Finalised",
+                     *             "note": "Version 1",
+                     *             "user": "Vern Schneider V",
+                     *             "recorded_at": "2026-12-14T11:25:41+00:00"
+                     *           }
+                     *         ],
+                     *         "transmissions": [],
+                     *         "can": {
+                     *           "edit": true,
+                     *           "finalize": true,
+                     *           "reopen": false,
+                     *           "delete": false,
+                     *           "creditNote": false,
+                     *           "submit": false,
+                     *           "refresh": false
+                     *         }
+                     *       },
+                     *       "message": "Reopened as a draft."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            invoice: {
+                                id: string;
+                                document_type: string;
+                                legal_entity_id: string;
+                                customer_id: string;
+                                /** Format: date */
+                                issue_date: string;
+                                /** Format: date */
+                                supply_date: string | null;
+                                /** Format: date */
+                                due_date: string | null;
+                                currency: string;
+                                exchange_rate: string | null;
+                                buyer_reference: string | null;
+                                purchase_order_reference: string | null;
+                                credit_reason: string | null;
+                                notes: string;
+                                invoice_number: string;
+                                document_type_label: string;
+                                status: string;
+                                status_label: string;
+                                net_total: string;
+                                tax_total: string;
+                                gross_total: string;
+                                tax_total_aed: string;
+                                current_version: number;
+                                /** Format: date-time */
+                                finalized_at: string | null;
+                                transmission_status: string | null;
+                                transmission_label: string | null;
+                                reporting_status: string | null;
+                                reporting_label: string | null;
+                                partner_transaction_id: string | null;
+                                /** Format: date-time */
+                                submitted_at: string | null;
+                                original_invoice: Record<string, never> | null;
+                                credit_notes: {
+                                    id: string;
+                                    invoice_number: string | null;
+                                    status_label: string;
+                                    gross_total: string;
+                                }[];
+                                lines: {
+                                    description: string;
+                                    item_code: string | null;
+                                    quantity: string;
+                                    unit_code: string;
+                                    unit_price: string;
+                                    discount_amount: string;
+                                    vat_category: string;
+                                    vat_exemption_reason: string | null;
+                                    vat_category_label: string;
+                                    vat_rate: string;
+                                    net_amount: string;
+                                }[];
+                                tax_subtotals: {
+                                    vat_category_label: string;
+                                    vat_rate: string;
+                                    taxable_amount: string;
+                                    tax_amount: string;
+                                    exemption_reason: string | null;
+                                }[];
+                            };
+                            parties: {
+                                seller: {
+                                    legal_name: string;
+                                    trn: string;
+                                    address_line: string | null;
+                                    city: string | null;
+                                    emirate: string;
+                                    country: string;
+                                };
+                                buyer: {
+                                    name: string;
+                                    legal_name: string | null;
+                                    trn: string;
+                                    peppol_participant_id: string | null;
+                                    address_line: string | null;
+                                    city: string | null;
+                                    emirate: string;
+                                    country: string;
+                                };
+                            };
+                            versions: {
+                                id: string;
+                                version_number: number;
+                                payload_hash: string;
+                                intact: boolean;
+                                /** Format: date-time */
+                                created_at: string;
+                                created_by: string;
+                            }[];
+                            history: {
+                                id: string;
+                                from: string | null;
+                                to: string;
+                                note: string | null;
+                                user: string;
+                                /** Format: date-time */
+                                recorded_at: string;
+                            }[];
+                            transmissions: {
+                                id: string;
+                                version_number: number;
+                                submission_status: string;
+                                submission_label: string;
+                                delivery_status: string | null;
+                                reporting_status: string | null;
+                                partner_transaction_id: string | null;
+                                attempts: number;
+                                /** Format: date-time */
+                                next_attempt_at: string | null;
+                                last_error: string | null;
+                                submitted_by: string;
+                                /** Format: date-time */
+                                created_at: string;
+                                log: {
+                                    operation: string;
+                                    outcome: string;
+                                    error: string | null;
+                                    duration_ms: number;
+                                    /** Format: date-time */
+                                    at: string;
+                                }[];
+                            }[];
+                            can: {
+                                edit: boolean;
+                                finalize: boolean;
+                                reopen: boolean;
+                                delete: boolean;
+                                creditNote: boolean;
+                                submit: boolean;
+                                refresh: boolean;
+                            };
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    invoicesCreditNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invoice id. The Postman collection keeps it in `{{invoice_id}}`. */
+                invoice: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "invoice": {
+                     *           "id": "01m9t4tbqnddrh206gzgsysz1b",
+                     *           "document_type": "credit_note",
+                     *           "legal_entity_id": "01m9t4tah7821v7em2ehxskbqh",
+                     *           "customer_id": "01m9t4takcbfghpcpz19108gwg",
+                     *           "issue_date": "2026-12-14",
+                     *           "supply_date": "2026-12-14",
+                     *           "due_date": null,
+                     *           "currency": "USD",
+                     *           "exchange_rate": "3.672500",
+                     *           "buyer_reference": "BR-77",
+                     *           "purchase_order_reference": "PO-2041",
+                     *           "credit_reason": null,
+                     *           "notes": null,
+                     *           "invoice_number": null,
+                     *           "document_type_label": "Tax credit note",
+                     *           "status": "draft",
+                     *           "status_label": "Draft",
+                     *           "net_total": "1950.00",
+                     *           "tax_total": "72.50",
+                     *           "gross_total": "2022.50",
+                     *           "tax_total_aed": "266.26",
+                     *           "current_version": 0,
+                     *           "finalized_at": null,
+                     *           "transmission_status": null,
+                     *           "transmission_label": null,
+                     *           "reporting_status": null,
+                     *           "reporting_label": null,
+                     *           "partner_transaction_id": null,
+                     *           "submitted_at": null,
+                     *           "original_invoice": {
+                     *             "id": "01m9t4tasbwerq46zvqqh1zt3r",
+                     *             "invoice_number": "INV-000001"
+                     *           },
+                     *           "credit_notes": [],
+                     *           "lines": [
+                     *             {
+                     *               "description": "Consulting",
+                     *               "item_code": "CONS-01",
+                     *               "quantity": "10.0000",
+                     *               "unit_code": "HUR",
+                     *               "unit_price": "150.0000",
+                     *               "discount_amount": "50.00",
+                     *               "vat_category": "S",
+                     *               "vat_exemption_reason": null,
+                     *               "vat_category_label": "Standard rate 5%",
+                     *               "vat_rate": "5.00",
+                     *               "net_amount": "1450.00"
+                     *             },
+                     *             {
+                     *               "description": "Training course",
+                     *               "item_code": "EDU-02",
+                     *               "quantity": "1.0000",
+                     *               "unit_code": "C62",
+                     *               "unit_price": "500.0000",
+                     *               "discount_amount": "0.00",
+                     *               "vat_category": "E",
+                     *               "vat_exemption_reason": "Exempt education services",
+                     *               "vat_category_label": "Exempt",
+                     *               "vat_rate": "0.00",
+                     *               "net_amount": "500.00"
+                     *             }
+                     *           ],
+                     *           "tax_subtotals": [
+                     *             {
+                     *               "vat_category_label": "Exempt",
+                     *               "vat_rate": "0.00",
+                     *               "taxable_amount": "500.00",
+                     *               "tax_amount": "0.00",
+                     *               "exemption_reason": "Exempt education services"
+                     *             },
+                     *             {
+                     *               "vat_category_label": "Standard rate 5%",
+                     *               "vat_rate": "5.00",
+                     *               "taxable_amount": "1450.00",
+                     *               "tax_amount": "72.50",
+                     *               "exemption_reason": null
+                     *             }
+                     *           ]
+                     *         },
+                     *         "parties": {
+                     *           "seller": {
+                     *             "legal_name": "Example Advisory LLC",
+                     *             "trn": "100000000000003",
+                     *             "address_line": "Office 1204, Bay Square",
+                     *             "city": "Dubai",
+                     *             "emirate": "Dubai",
+                     *             "country": "AE"
+                     *           },
+                     *           "buyer": {
+                     *             "name": "Gulf Paper",
+                     *             "legal_name": "Gulf Paper LLC",
+                     *             "trn": "100000000000011",
+                     *             "peppol_participant_id": "0235:100000000000011",
+                     *             "address_line": null,
+                     *             "city": "Sharjah",
+                     *             "emirate": "Sharjah",
+                     *             "country": "AE"
+                     *           }
+                     *         },
+                     *         "versions": [],
+                     *         "history": [
+                     *           {
+                     *             "id": "01m9t4tbrw3cfh9z7feawzx141",
+                     *             "from": null,
+                     *             "to": "Draft",
+                     *             "note": "Credit note for INV-000001",
+                     *             "user": "Mrs. Katherine McLaughlin",
+                     *             "recorded_at": "2026-12-14T11:25:45+00:00"
+                     *           }
+                     *         ],
+                     *         "transmissions": [],
+                     *         "can": {
+                     *           "edit": true,
+                     *           "finalize": true,
+                     *           "reopen": false,
+                     *           "delete": true,
+                     *           "creditNote": false,
+                     *           "submit": false,
+                     *           "refresh": false
+                     *         }
+                     *       },
+                     *       "message": "Credit note draft created from INV-000001. Adjust the lines and give a reason."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            invoice: {
+                                id: string;
+                                document_type: string;
+                                legal_entity_id: string;
+                                customer_id: string;
+                                /** Format: date */
+                                issue_date: string;
+                                /** Format: date */
+                                supply_date: string;
+                                /** Format: date */
+                                due_date: string | null;
+                                currency: string;
+                                exchange_rate: string;
+                                buyer_reference: string;
+                                purchase_order_reference: string;
+                                credit_reason: string | null;
+                                notes: string | null;
+                                invoice_number: string | null;
+                                document_type_label: string;
+                                status: string;
+                                status_label: string;
+                                net_total: string;
+                                tax_total: string;
+                                gross_total: string;
+                                tax_total_aed: string;
+                                current_version: number;
+                                /** Format: date-time */
+                                finalized_at: string | null;
+                                transmission_status: string | null;
+                                transmission_label: string | null;
+                                reporting_status: string | null;
+                                reporting_label: string | null;
+                                partner_transaction_id: string | null;
+                                /** Format: date-time */
+                                submitted_at: string | null;
+                                original_invoice: {
+                                    id: string;
+                                    invoice_number: string;
+                                };
+                                credit_notes: {
+                                    id: string;
+                                    invoice_number: string | null;
+                                    status_label: string;
+                                    gross_total: string;
+                                }[];
+                                lines: {
+                                    description: string;
+                                    item_code: string;
+                                    quantity: string;
+                                    unit_code: string;
+                                    unit_price: string;
+                                    discount_amount: string;
+                                    vat_category: string;
+                                    vat_exemption_reason: string | null;
+                                    vat_category_label: string;
+                                    vat_rate: string;
+                                    net_amount: string;
+                                }[];
+                                tax_subtotals: {
+                                    vat_category_label: string;
+                                    vat_rate: string;
+                                    taxable_amount: string;
+                                    tax_amount: string;
+                                    exemption_reason: string | null;
+                                }[];
+                            };
+                            parties: {
+                                seller: {
+                                    legal_name: string;
+                                    trn: string;
+                                    address_line: string;
+                                    city: string;
+                                    emirate: string;
+                                    country: string;
+                                };
+                                buyer: {
+                                    name: string;
+                                    legal_name: string;
+                                    trn: string;
+                                    peppol_participant_id: string;
+                                    address_line: string | null;
+                                    city: string;
+                                    emirate: string;
+                                    country: string;
+                                };
+                            };
+                            versions: {
+                                id: string;
+                                version_number: number;
+                                payload_hash: string;
+                                intact: boolean;
+                                /** Format: date-time */
+                                created_at: string;
+                                created_by: string;
+                            }[];
+                            history: {
+                                id: string;
+                                from: string | null;
+                                to: string;
+                                note: string;
+                                user: string;
+                                /** Format: date-time */
+                                recorded_at: string;
+                            }[];
+                            transmissions: {
+                                id: string;
+                                version_number: number;
+                                submission_status: string;
+                                submission_label: string;
+                                delivery_status: string | null;
+                                reporting_status: string | null;
+                                partner_transaction_id: string | null;
+                                attempts: number;
+                                /** Format: date-time */
+                                next_attempt_at: string | null;
+                                last_error: string | null;
+                                submitted_by: string;
+                                /** Format: date-time */
+                                created_at: string;
+                                log: {
+                                    operation: string;
+                                    outcome: string;
+                                    error: string | null;
+                                    duration_ms: number;
+                                    /** Format: date-time */
+                                    at: string;
+                                }[];
+                            }[];
+                            can: {
+                                edit: boolean;
+                                finalize: boolean;
+                                reopen: boolean;
+                                delete: boolean;
+                                creditNote: boolean;
+                                submit: boolean;
+                                refresh: boolean;
+                            };
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    invoicesSubmit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invoice id. The Postman collection keeps it in `{{invoice_id}}`. */
+                invoice: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "invoice": {
+                     *           "id": "01m9t4t84bf8esrbv9mys4cpqy",
+                     *           "document_type": "invoice",
+                     *           "legal_entity_id": "01m9t4t80jz5vtvrb6brdte9gn",
+                     *           "customer_id": "01m9t4t810vytjpd5eb1yqarma",
+                     *           "issue_date": "2026-12-14",
+                     *           "supply_date": null,
+                     *           "due_date": null,
+                     *           "currency": "AED",
+                     *           "exchange_rate": null,
+                     *           "buyer_reference": null,
+                     *           "purchase_order_reference": null,
+                     *           "credit_reason": null,
+                     *           "notes": "Updated",
+                     *           "invoice_number": "INV-000001",
+                     *           "document_type_label": "Tax invoice",
+                     *           "status": "finalized",
+                     *           "status_label": "Finalised",
+                     *           "net_total": "2000.00",
+                     *           "tax_total": "75.00",
+                     *           "gross_total": "2075.00",
+                     *           "tax_total_aed": "75.00",
+                     *           "current_version": 2,
+                     *           "finalized_at": "2026-12-14T11:25:42+00:00",
+                     *           "transmission_status": "submitted",
+                     *           "transmission_label": "Submitted",
+                     *           "reporting_status": "pending",
+                     *           "reporting_label": "Reporting pending",
+                     *           "partner_transaction_id": "FAKE-LOV3Y0CAMGGU",
+                     *           "submitted_at": "2026-12-14T11:25:42+00:00",
+                     *           "original_invoice": null,
+                     *           "credit_notes": [],
+                     *           "lines": [
+                     *             {
+                     *               "description": "Consulting",
+                     *               "item_code": null,
+                     *               "quantity": "10.0000",
+                     *               "unit_code": "HUR",
+                     *               "unit_price": "150.0000",
+                     *               "discount_amount": "0.00",
+                     *               "vat_category": "S",
+                     *               "vat_exemption_reason": null,
+                     *               "vat_category_label": "Standard rate 5%",
+                     *               "vat_rate": "5.00",
+                     *               "net_amount": "1500.00"
+                     *             },
+                     *             {
+                     *               "description": "Export service",
+                     *               "item_code": null,
+                     *               "quantity": "1.0000",
+                     *               "unit_code": "C62",
+                     *               "unit_price": "500.0000",
+                     *               "discount_amount": "0.00",
+                     *               "vat_category": "Z",
+                     *               "vat_exemption_reason": null,
+                     *               "vat_category_label": "Zero-rated 0%",
+                     *               "vat_rate": "0.00",
+                     *               "net_amount": "500.00"
+                     *             }
+                     *           ],
+                     *           "tax_subtotals": [
+                     *             {
+                     *               "vat_category_label": "Standard rate 5%",
+                     *               "vat_rate": "5.00",
+                     *               "taxable_amount": "1500.00",
+                     *               "tax_amount": "75.00",
+                     *               "exemption_reason": null
+                     *             },
+                     *             {
+                     *               "vat_category_label": "Zero-rated 0%",
+                     *               "vat_rate": "0.00",
+                     *               "taxable_amount": "500.00",
+                     *               "tax_amount": "0.00",
+                     *               "exemption_reason": null
+                     *             }
+                     *           ]
+                     *         },
+                     *         "parties": {
+                     *           "seller": {
+                     *             "legal_entity_id": "01m9t4t80jz5vtvrb6brdte9gn",
+                     *             "legal_name": "Schaefer Group LLC",
+                     *             "trade_name": null,
+                     *             "trn": "100000000000003",
+                     *             "trade_licence_number": null,
+                     *             "address_line": null,
+                     *             "city": null,
+                     *             "emirate": "Dubai",
+                     *             "country": "AE"
+                     *           },
+                     *           "buyer": {
+                     *             "participant_id": "01m9t4t810vytjpd5eb1yqarma",
+                     *             "name": "Beatty Ltd",
+                     *             "legal_name": null,
+                     *             "trn": "100725907198877",
+                     *             "peppol_participant_id": null,
+                     *             "email": "armand.monahan@daniel.org",
+                     *             "address_line": null,
+                     *             "city": null,
+                     *             "emirate": "Dubai",
+                     *             "country": "AE"
+                     *           }
+                     *         },
+                     *         "versions": [
+                     *           {
+                     *             "id": "01m9t4t8zgft6e2165e99pyzyg",
+                     *             "version_number": 2,
+                     *             "payload_hash": "11f6752f1d40f37164dce1ad793ceb8442c6ef1ed10814533fc6d23dc174922c",
+                     *             "intact": true,
+                     *             "created_at": "2026-12-14T11:25:42+00:00",
+                     *             "created_by": "Vern Schneider V"
+                     *           },
+                     *           {
+                     *             "id": "01m9t4t8pmpfa9tqsjwc2zgcyh",
+                     *             "version_number": 1,
+                     *             "payload_hash": "6d3e601da99c8f85d279e6b744761035a2f1629781681f1f2f9db8d3e538ce7f",
+                     *             "intact": true,
+                     *             "created_at": "2026-12-14T11:25:41+00:00",
+                     *             "created_by": "Vern Schneider V"
+                     *           }
+                     *         ],
+                     *         "history": [
+                     *           {
+                     *             "id": "01m9t4t86tdfmzajngsybjkynr",
+                     *             "from": null,
+                     *             "to": "Draft",
+                     *             "note": null,
+                     *             "user": "Vern Schneider V",
+                     *             "recorded_at": "2026-12-14T11:25:41+00:00"
+                     *           },
+                     *           {
+                     *             "id": "01m9t4t8ptpqg7fmwfjq9d0hg9",
+                     *             "from": "Draft",
+                     *             "to": "Finalised",
+                     *             "note": "Version 1",
+                     *             "user": "Vern Schneider V",
+                     *             "recorded_at": "2026-12-14T11:25:41+00:00"
+                     *           }
+                     *         ],
+                     *         "transmissions": [
+                     *           {
+                     *             "id": "01m9t4t93n6re06c5abgzw5nqg",
+                     *             "version_number": 2,
+                     *             "submission_status": "accepted",
+                     *             "submission_label": "Accepted by partner",
+                     *             "delivery_status": "pending",
+                     *             "reporting_status": "pending",
+                     *             "partner_transaction_id": "FAKE-LOV3Y0CAMGGU",
+                     *             "attempts": 1,
+                     *             "next_attempt_at": null,
+                     *             "last_error": null,
+                     *             "submitted_by": "Vern Schneider V",
+                     *             "created_at": "2026-12-14T11:25:42+00:00",
+                     *             "log": [
+                     *               {
+                     *                 "operation": "submit",
+                     *                 "outcome": "accepted",
+                     *                 "error": null,
+                     *                 "duration_ms": 5,
+                     *                 "at": "2026-12-14T11:25:42+00:00"
+                     *               }
+                     *             ]
+                     *           }
+                     *         ],
+                     *         "can": {
+                     *           "edit": false,
+                     *           "finalize": false,
+                     *           "reopen": false,
+                     *           "delete": false,
+                     *           "creditNote": true,
+                     *           "submit": false,
+                     *           "refresh": true
+                     *         }
+                     *       },
+                     *       "message": "Queued for sending to the e-invoicing network."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            invoice: {
+                                id: string;
+                                document_type: string;
+                                legal_entity_id: string;
+                                customer_id: string;
+                                /** Format: date */
+                                issue_date: string;
+                                /** Format: date */
+                                supply_date: string | null;
+                                /** Format: date */
+                                due_date: string | null;
+                                currency: string;
+                                exchange_rate: string | null;
+                                buyer_reference: string | null;
+                                purchase_order_reference: string | null;
+                                credit_reason: string | null;
+                                notes: string;
+                                invoice_number: string;
+                                document_type_label: string;
+                                status: string;
+                                status_label: string;
+                                net_total: string;
+                                tax_total: string;
+                                gross_total: string;
+                                tax_total_aed: string;
+                                current_version: number;
+                                /** Format: date-time */
+                                finalized_at: string;
+                                transmission_status: string;
+                                transmission_label: string;
+                                reporting_status: string | null;
+                                reporting_label: string | null;
+                                partner_transaction_id: string | null;
+                                /** Format: date-time */
+                                submitted_at: string | null;
+                                original_invoice: Record<string, never> | null;
+                                credit_notes: {
+                                    id: string;
+                                    invoice_number: string | null;
+                                    status_label: string;
+                                    gross_total: string;
+                                }[];
+                                lines: {
+                                    description: string;
+                                    item_code: string | null;
+                                    quantity: string;
+                                    unit_code: string;
+                                    unit_price: string;
+                                    discount_amount: string;
+                                    vat_category: string;
+                                    vat_exemption_reason: string | null;
+                                    vat_category_label: string;
+                                    vat_rate: string;
+                                    net_amount: string;
+                                }[];
+                                tax_subtotals: {
+                                    vat_category_label: string;
+                                    vat_rate: string;
+                                    taxable_amount: string;
+                                    tax_amount: string;
+                                    exemption_reason: string | null;
+                                }[];
+                            };
+                            parties: {
+                                seller: {
+                                    legal_entity_id: string;
+                                    legal_name: string;
+                                    trade_name: string | null;
+                                    trn: string;
+                                    trade_licence_number: string | null;
+                                    address_line: string | null;
+                                    city: string | null;
+                                    emirate: string;
+                                    country: string;
+                                };
+                                buyer: {
+                                    participant_id: string;
+                                    name: string;
+                                    legal_name: string | null;
+                                    trn: string;
+                                    peppol_participant_id: string | null;
+                                    email: string;
+                                    address_line: string | null;
+                                    city: string | null;
+                                    emirate: string;
+                                    country: string;
+                                };
+                            };
+                            versions: {
+                                id: string;
+                                version_number: number;
+                                payload_hash: string;
+                                intact: boolean;
+                                /** Format: date-time */
+                                created_at: string;
+                                created_by: string;
+                            }[];
+                            history: {
+                                id: string;
+                                from: string | null;
+                                to: string;
+                                note: string | null;
+                                user: string;
+                                /** Format: date-time */
+                                recorded_at: string;
+                            }[];
+                            transmissions: {
+                                id: string;
+                                version_number: number;
+                                submission_status: string;
+                                submission_label: string;
+                                delivery_status: string | null;
+                                reporting_status: string | null;
+                                partner_transaction_id: string | null;
+                                attempts: number;
+                                /** Format: date-time */
+                                next_attempt_at: string | null;
+                                last_error: string | null;
+                                submitted_by: string;
+                                /** Format: date-time */
+                                created_at: string;
+                                log: {
+                                    operation: string;
+                                    outcome: string;
+                                    error: string | null;
+                                    duration_ms: number;
+                                    /** Format: date-time */
+                                    at: string;
+                                }[];
+                            }[];
+                            can: {
+                                edit: boolean;
+                                finalize: boolean;
+                                reopen: boolean;
+                                delete: boolean;
+                                creditNote: boolean;
+                                submit: boolean;
+                                refresh: boolean;
+                            };
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    invoicesRefreshStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invoice id. The Postman collection keeps it in `{{invoice_id}}`. */
+                invoice: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "invoice": {
+                     *           "id": "01m9t4t84bf8esrbv9mys4cpqy",
+                     *           "document_type": "invoice",
+                     *           "legal_entity_id": "01m9t4t80jz5vtvrb6brdte9gn",
+                     *           "customer_id": "01m9t4t810vytjpd5eb1yqarma",
+                     *           "issue_date": "2026-12-14",
+                     *           "supply_date": null,
+                     *           "due_date": null,
+                     *           "currency": "AED",
+                     *           "exchange_rate": null,
+                     *           "buyer_reference": null,
+                     *           "purchase_order_reference": null,
+                     *           "credit_reason": null,
+                     *           "notes": "Updated",
+                     *           "invoice_number": "INV-000001",
+                     *           "document_type_label": "Tax invoice",
+                     *           "status": "finalized",
+                     *           "status_label": "Finalised",
+                     *           "net_total": "2000.00",
+                     *           "tax_total": "75.00",
+                     *           "gross_total": "2075.00",
+                     *           "tax_total_aed": "75.00",
+                     *           "current_version": 2,
+                     *           "finalized_at": "2026-12-14T11:25:42+00:00",
+                     *           "transmission_status": "delivered",
+                     *           "transmission_label": "Delivered",
+                     *           "reporting_status": "pending",
+                     *           "reporting_label": "Reporting pending",
+                     *           "partner_transaction_id": "FAKE-LOV3Y0CAMGGU",
+                     *           "submitted_at": "2026-12-14T11:25:42+00:00",
+                     *           "original_invoice": null,
+                     *           "credit_notes": [],
+                     *           "lines": [
+                     *             {
+                     *               "description": "Consulting",
+                     *               "item_code": null,
+                     *               "quantity": "10.0000",
+                     *               "unit_code": "HUR",
+                     *               "unit_price": "150.0000",
+                     *               "discount_amount": "0.00",
+                     *               "vat_category": "S",
+                     *               "vat_exemption_reason": null,
+                     *               "vat_category_label": "Standard rate 5%",
+                     *               "vat_rate": "5.00",
+                     *               "net_amount": "1500.00"
+                     *             },
+                     *             {
+                     *               "description": "Export service",
+                     *               "item_code": null,
+                     *               "quantity": "1.0000",
+                     *               "unit_code": "C62",
+                     *               "unit_price": "500.0000",
+                     *               "discount_amount": "0.00",
+                     *               "vat_category": "Z",
+                     *               "vat_exemption_reason": null,
+                     *               "vat_category_label": "Zero-rated 0%",
+                     *               "vat_rate": "0.00",
+                     *               "net_amount": "500.00"
+                     *             }
+                     *           ],
+                     *           "tax_subtotals": [
+                     *             {
+                     *               "vat_category_label": "Standard rate 5%",
+                     *               "vat_rate": "5.00",
+                     *               "taxable_amount": "1500.00",
+                     *               "tax_amount": "75.00",
+                     *               "exemption_reason": null
+                     *             },
+                     *             {
+                     *               "vat_category_label": "Zero-rated 0%",
+                     *               "vat_rate": "0.00",
+                     *               "taxable_amount": "500.00",
+                     *               "tax_amount": "0.00",
+                     *               "exemption_reason": null
+                     *             }
+                     *           ]
+                     *         },
+                     *         "parties": {
+                     *           "seller": {
+                     *             "legal_entity_id": "01m9t4t80jz5vtvrb6brdte9gn",
+                     *             "legal_name": "Schaefer Group LLC",
+                     *             "trade_name": null,
+                     *             "trn": "100000000000003",
+                     *             "trade_licence_number": null,
+                     *             "address_line": null,
+                     *             "city": null,
+                     *             "emirate": "Dubai",
+                     *             "country": "AE"
+                     *           },
+                     *           "buyer": {
+                     *             "participant_id": "01m9t4t810vytjpd5eb1yqarma",
+                     *             "name": "Beatty Ltd",
+                     *             "legal_name": null,
+                     *             "trn": "100725907198877",
+                     *             "peppol_participant_id": null,
+                     *             "email": "armand.monahan@daniel.org",
+                     *             "address_line": null,
+                     *             "city": null,
+                     *             "emirate": "Dubai",
+                     *             "country": "AE"
+                     *           }
+                     *         },
+                     *         "versions": [
+                     *           {
+                     *             "id": "01m9t4t8zgft6e2165e99pyzyg",
+                     *             "version_number": 2,
+                     *             "payload_hash": "11f6752f1d40f37164dce1ad793ceb8442c6ef1ed10814533fc6d23dc174922c",
+                     *             "intact": true,
+                     *             "created_at": "2026-12-14T11:25:42+00:00",
+                     *             "created_by": "Vern Schneider V"
+                     *           },
+                     *           {
+                     *             "id": "01m9t4t8pmpfa9tqsjwc2zgcyh",
+                     *             "version_number": 1,
+                     *             "payload_hash": "6d3e601da99c8f85d279e6b744761035a2f1629781681f1f2f9db8d3e538ce7f",
+                     *             "intact": true,
+                     *             "created_at": "2026-12-14T11:25:41+00:00",
+                     *             "created_by": "Vern Schneider V"
+                     *           }
+                     *         ],
+                     *         "history": [
+                     *           {
+                     *             "id": "01m9t4t86tdfmzajngsybjkynr",
+                     *             "from": null,
+                     *             "to": "Draft",
+                     *             "note": null,
+                     *             "user": "Vern Schneider V",
+                     *             "recorded_at": "2026-12-14T11:25:41+00:00"
+                     *           },
+                     *           {
+                     *             "id": "01m9t4t8ptpqg7fmwfjq9d0hg9",
+                     *             "from": "Draft",
+                     *             "to": "Finalised",
+                     *             "note": "Version 1",
+                     *             "user": "Vern Schneider V",
+                     *             "recorded_at": "2026-12-14T11:25:41+00:00"
+                     *           }
+                     *         ],
+                     *         "transmissions": [
+                     *           {
+                     *             "id": "01m9t4t93n6re06c5abgzw5nqg",
+                     *             "version_number": 2,
+                     *             "submission_status": "accepted",
+                     *             "submission_label": "Accepted by partner",
+                     *             "delivery_status": "delivered",
+                     *             "reporting_status": "pending",
+                     *             "partner_transaction_id": "FAKE-LOV3Y0CAMGGU",
+                     *             "attempts": 1,
+                     *             "next_attempt_at": null,
+                     *             "last_error": null,
+                     *             "submitted_by": "Vern Schneider V",
+                     *             "created_at": "2026-12-14T11:25:42+00:00",
+                     *             "log": [
+                     *               {
+                     *                 "operation": "submit",
+                     *                 "outcome": "accepted",
+                     *                 "error": null,
+                     *                 "duration_ms": 5,
+                     *                 "at": "2026-12-14T11:25:42+00:00"
+                     *               },
+                     *               {
+                     *                 "operation": "status",
+                     *                 "outcome": "ok",
+                     *                 "error": null,
+                     *                 "duration_ms": 0,
+                     *                 "at": "2026-12-14T11:25:42+00:00"
+                     *               }
+                     *             ]
+                     *           }
+                     *         ],
+                     *         "can": {
+                     *           "edit": false,
+                     *           "finalize": false,
+                     *           "reopen": false,
+                     *           "delete": false,
+                     *           "creditNote": true,
+                     *           "submit": false,
+                     *           "refresh": true
+                     *         }
+                     *       },
+                     *       "message": "Checking the status with the partner."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            invoice: {
+                                id: string;
+                                document_type: string;
+                                legal_entity_id: string;
+                                customer_id: string;
+                                /** Format: date */
+                                issue_date: string;
+                                /** Format: date */
+                                supply_date: string | null;
+                                /** Format: date */
+                                due_date: string | null;
+                                currency: string;
+                                exchange_rate: string | null;
+                                buyer_reference: string | null;
+                                purchase_order_reference: string | null;
+                                credit_reason: string | null;
+                                notes: string;
+                                invoice_number: string;
+                                document_type_label: string;
+                                status: string;
+                                status_label: string;
+                                net_total: string;
+                                tax_total: string;
+                                gross_total: string;
+                                tax_total_aed: string;
+                                current_version: number;
+                                /** Format: date-time */
+                                finalized_at: string;
+                                transmission_status: string;
+                                transmission_label: string;
+                                reporting_status: string;
+                                reporting_label: string;
+                                partner_transaction_id: string;
+                                /** Format: date-time */
+                                submitted_at: string;
+                                original_invoice: Record<string, never> | null;
+                                credit_notes: {
+                                    id: string;
+                                    invoice_number: string | null;
+                                    status_label: string;
+                                    gross_total: string;
+                                }[];
+                                lines: {
+                                    description: string;
+                                    item_code: string | null;
+                                    quantity: string;
+                                    unit_code: string;
+                                    unit_price: string;
+                                    discount_amount: string;
+                                    vat_category: string;
+                                    vat_exemption_reason: string | null;
+                                    vat_category_label: string;
+                                    vat_rate: string;
+                                    net_amount: string;
+                                }[];
+                                tax_subtotals: {
+                                    vat_category_label: string;
+                                    vat_rate: string;
+                                    taxable_amount: string;
+                                    tax_amount: string;
+                                    exemption_reason: string | null;
+                                }[];
+                            };
+                            parties: {
+                                seller: {
+                                    legal_entity_id: string;
+                                    legal_name: string;
+                                    trade_name: string | null;
+                                    trn: string;
+                                    trade_licence_number: string | null;
+                                    address_line: string | null;
+                                    city: string | null;
+                                    emirate: string;
+                                    country: string;
+                                };
+                                buyer: {
+                                    participant_id: string;
+                                    name: string;
+                                    legal_name: string | null;
+                                    trn: string;
+                                    peppol_participant_id: string | null;
+                                    email: string;
+                                    address_line: string | null;
+                                    city: string | null;
+                                    emirate: string;
+                                    country: string;
+                                };
+                            };
+                            versions: {
+                                id: string;
+                                version_number: number;
+                                payload_hash: string;
+                                intact: boolean;
+                                /** Format: date-time */
+                                created_at: string;
+                                created_by: string;
+                            }[];
+                            history: {
+                                id: string;
+                                from: string | null;
+                                to: string;
+                                note: string | null;
+                                user: string;
+                                /** Format: date-time */
+                                recorded_at: string;
+                            }[];
+                            transmissions: {
+                                id: string;
+                                version_number: number;
+                                submission_status: string;
+                                submission_label: string;
+                                delivery_status: string;
+                                reporting_status: string;
+                                partner_transaction_id: string;
+                                attempts: number;
+                                /** Format: date-time */
+                                next_attempt_at: string | null;
+                                last_error: string | null;
+                                submitted_by: string;
+                                /** Format: date-time */
+                                created_at: string;
+                                log: {
+                                    operation: string;
+                                    outcome: string;
+                                    error: string | null;
+                                    duration_ms: number;
+                                    /** Format: date-time */
+                                    at: string;
+                                }[];
+                            }[];
+                            can: {
+                                edit: boolean;
+                                finalize: boolean;
+                                reopen: boolean;
+                                delete: boolean;
+                                creditNote: boolean;
+                                submit: boolean;
+                                refresh: boolean;
+                            };
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    invoicesVersionsDownload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invoice id. The Postman collection keeps it in `{{invoice_id}}`. */
+                invoice: string;
+                /** @description The version id. The Postman collection keeps it in `{{version_id}}`. */
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    receivedIndex: {
+        parameters: {
+            query?: {
+                /** @example new */
+                status?: string;
+                q?: string;
+                /**
+                 * @description Rows per page, 1 to 100 (default 25).
+                 * @example 25
+                 */
+                per_page?: number;
+                /**
+                 * @description Page number, from 1.
+                 * @example 1
+                 */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of rows; page details in `meta`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": [
+                     *         {
+                     *           "id": "01M9T4TA08XAAWJP2VCMZKW8FC",
+                     *           "type": "Invoice",
+                     *           "number": "SUP-1001",
+                     *           "supplier": "Gulf Paper LLC",
+                     *           "supplier_trn": "100000000000099",
+                     *           "receiver": "Stroman, Hegmann and Leffler LLC",
+                     *           "issue_date": "2026-12-14",
+                     *           "due_date": "2027-01-13",
+                     *           "gross_total": "630.00",
+                     *           "currency": "AED",
+                     *           "reviewed": false,
+                     *           "received_at": "2026-12-14T11:25:43+00:00"
+                     *         }
+                     *       ],
+                     *       "meta": {
+                     *         "current_page": 1,
+                     *         "last_page": 1,
+                     *         "per_page": 25,
+                     *         "total": 1,
+                     *         "new_count": 1,
+                     *         "receiving_ready": true
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            type: string;
+                            number: string;
+                            supplier: string;
+                            supplier_trn: string;
+                            receiver: string;
+                            /** Format: date */
+                            issue_date: string;
+                            /** Format: date */
+                            due_date: string;
+                            gross_total: string;
+                            currency: string;
+                            reviewed: boolean;
+                            /** Format: date-time */
+                            received_at: string;
+                        }[];
+                        meta: {
+                            current_page: number;
+                            last_page: number;
+                            per_page: number;
+                            total: number;
+                            new_count: number;
+                            receiving_ready: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    receivedShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The received document id. The Postman collection keeps it in `{{received_document_id}}`. */
+                receivedDocument: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": "01M9T4TA08XAAWJP2VCMZKW8FC",
+                     *         "type": "Invoice",
+                     *         "number": "SUP-1001",
+                     *         "supplier": "Gulf Paper LLC",
+                     *         "supplier_trn": "100000000000099",
+                     *         "receiver": "Stroman, Hegmann and Leffler LLC",
+                     *         "receiver_trn": "100000000000003",
+                     *         "issue_date": "2026-12-14",
+                     *         "due_date": "2027-01-13",
+                     *         "currency": "AED",
+                     *         "net_total": "600.00",
+                     *         "tax_total": "30.00",
+                     *         "gross_total": "630.00",
+                     *         "lines": [
+                     *           {
+                     *             "quantity": "10",
+                     *             "vat_rate": "5",
+                     *             "line_total": "500.00",
+                     *             "unit_price": "50.00",
+                     *             "description": "Office supplies"
+                     *           },
+                     *           {
+                     *             "quantity": "1",
+                     *             "vat_rate": "5",
+                     *             "line_total": "100.00",
+                     *             "unit_price": "100.00",
+                     *             "description": "Delivery"
+                     *           }
+                     *         ],
+                     *         "received_at": "2026-12-14T11:25:43+00:00",
+                     *         "reviewed": false,
+                     *         "reviewed_at": null,
+                     *         "reviewed_by": null,
+                     *         "partner_document_id": "FAKE-IN-MMNYCY5NZ9CW"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            type: string;
+                            number: string;
+                            supplier: string;
+                            supplier_trn: string;
+                            receiver: string;
+                            receiver_trn: string;
+                            /** Format: date */
+                            issue_date: string;
+                            /** Format: date */
+                            due_date: string;
+                            currency: string;
+                            net_total: string;
+                            tax_total: string;
+                            gross_total: string;
+                            lines: {
+                                quantity: string;
+                                vat_rate: string;
+                                line_total: string;
+                                unit_price: string;
+                                description: string;
+                            }[];
+                            /** Format: date-time */
+                            received_at: string;
+                            reviewed: boolean;
+                            /** Format: date-time */
+                            reviewed_at: string | null;
+                            reviewed_by: string | null;
+                            partner_document_id: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    receivedReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The received document id. The Postman collection keeps it in `{{received_document_id}}`. */
+                receivedDocument: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": "01M9T4TA08XAAWJP2VCMZKW8FC",
+                     *         "type": "Invoice",
+                     *         "number": "SUP-1001",
+                     *         "supplier": "Gulf Paper LLC",
+                     *         "supplier_trn": "100000000000099",
+                     *         "receiver": "Stroman, Hegmann and Leffler LLC",
+                     *         "receiver_trn": "100000000000003",
+                     *         "issue_date": "2026-12-14",
+                     *         "due_date": "2027-01-13",
+                     *         "currency": "AED",
+                     *         "net_total": "600.00",
+                     *         "tax_total": "30.00",
+                     *         "gross_total": "630.00",
+                     *         "lines": [
+                     *           {
+                     *             "quantity": "10",
+                     *             "vat_rate": "5",
+                     *             "line_total": "500.00",
+                     *             "unit_price": "50.00",
+                     *             "description": "Office supplies"
+                     *           },
+                     *           {
+                     *             "quantity": "1",
+                     *             "vat_rate": "5",
+                     *             "line_total": "100.00",
+                     *             "unit_price": "100.00",
+                     *             "description": "Delivery"
+                     *           }
+                     *         ],
+                     *         "received_at": "2026-12-14T11:25:43+00:00",
+                     *         "reviewed": true,
+                     *         "reviewed_at": "2026-12-14T11:25:43+00:00",
+                     *         "reviewed_by": "Maximilian Hettinger",
+                     *         "partner_document_id": "FAKE-IN-MMNYCY5NZ9CW"
+                     *       },
+                     *       "message": "Marked as reviewed."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            type: string;
+                            number: string;
+                            supplier: string;
+                            supplier_trn: string;
+                            receiver: string;
+                            receiver_trn: string;
+                            /** Format: date */
+                            issue_date: string;
+                            /** Format: date */
+                            due_date: string;
+                            currency: string;
+                            net_total: string;
+                            tax_total: string;
+                            gross_total: string;
+                            lines: {
+                                quantity: string;
+                                vat_rate: string;
+                                line_total: string;
+                                unit_price: string;
+                                description: string;
+                            }[];
+                            /** Format: date-time */
+                            received_at: string;
+                            reviewed: boolean;
+                            /** Format: date-time */
+                            reviewed_at: string;
+                            reviewed_by: string;
+                            partner_document_id: string;
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    receivedUnreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The received document id. The Postman collection keeps it in `{{received_document_id}}`. */
+                receivedDocument: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": "01M9T4TA08XAAWJP2VCMZKW8FC",
+                     *         "type": "Invoice",
+                     *         "number": "SUP-1001",
+                     *         "supplier": "Gulf Paper LLC",
+                     *         "supplier_trn": "100000000000099",
+                     *         "receiver": "Stroman, Hegmann and Leffler LLC",
+                     *         "receiver_trn": "100000000000003",
+                     *         "issue_date": "2026-12-14",
+                     *         "due_date": "2027-01-13",
+                     *         "currency": "AED",
+                     *         "net_total": "600.00",
+                     *         "tax_total": "30.00",
+                     *         "gross_total": "630.00",
+                     *         "lines": [
+                     *           {
+                     *             "quantity": "10",
+                     *             "vat_rate": "5",
+                     *             "line_total": "500.00",
+                     *             "unit_price": "50.00",
+                     *             "description": "Office supplies"
+                     *           },
+                     *           {
+                     *             "quantity": "1",
+                     *             "vat_rate": "5",
+                     *             "line_total": "100.00",
+                     *             "unit_price": "100.00",
+                     *             "description": "Delivery"
+                     *           }
+                     *         ],
+                     *         "received_at": "2026-12-14T11:25:43+00:00",
+                     *         "reviewed": false,
+                     *         "reviewed_at": null,
+                     *         "reviewed_by": null,
+                     *         "partner_document_id": "FAKE-IN-MMNYCY5NZ9CW"
+                     *       },
+                     *       "message": "Marked as new."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            type: string;
+                            number: string;
+                            supplier: string;
+                            supplier_trn: string;
+                            receiver: string;
+                            receiver_trn: string;
+                            /** Format: date */
+                            issue_date: string;
+                            /** Format: date */
+                            due_date: string;
+                            currency: string;
+                            net_total: string;
+                            tax_total: string;
+                            gross_total: string;
+                            lines: {
+                                quantity: string;
+                                vat_rate: string;
+                                line_total: string;
+                                unit_price: string;
+                                description: string;
+                            }[];
+                            /** Format: date-time */
+                            received_at: string;
+                            reviewed: boolean;
+                            /** Format: date-time */
+                            reviewed_at: string | null;
+                            reviewed_by: string | null;
+                            partner_document_id: string;
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    membersIndex: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "members": [
+                     *           {
+                     *             "id": 8,
+                     *             "name": "Gilda Walker",
+                     *             "email": "donnelly.violette@example.org",
+                     *             "role": "owner",
+                     *             "role_label": "Owner",
+                     *             "two_factor_enabled": true,
+                     *             "is_you": true,
+                     *             "joined_at": "2026-12-14"
+                     *           },
+                     *           {
+                     *             "id": 9,
+                     *             "name": "Consuelo Bailey",
+                     *             "email": "nicolas.lois@example.org",
+                     *             "role": "member",
+                     *             "role_label": "Member",
+                     *             "two_factor_enabled": true,
+                     *             "is_you": false,
+                     *             "joined_at": "2026-12-14"
+                     *           }
+                     *         ],
+                     *         "invitations": [],
+                     *         "roles": [
+                     *           {
+                     *             "value": "owner",
+                     *             "label": "Owner"
+                     *           },
+                     *           {
+                     *             "value": "admin",
+                     *             "label": "Administrator"
+                     *           }
+                     *         ],
+                     *         "is_owner": true
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            members: {
+                                id: number;
+                                name: string;
+                                email: string;
+                                role: string;
+                                role_label: string;
+                                two_factor_enabled: boolean;
+                                is_you: boolean;
+                                /** Format: date */
+                                joined_at: string;
+                            }[];
+                            invitations: {
+                                id: string;
+                                email: string;
+                                role: string;
+                                role_label: string;
+                                /** Format: date-time */
+                                expires_at: string;
+                            }[];
+                            roles: {
+                                value: string;
+                                label: string;
+                            }[];
+                            is_owner: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    membersInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "email": "colleague@example.com",
+                 *       "role": "accountant"
+                 *     }
+                 */
+                "application/json": {
+                    email?: string;
+                    role?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": "01m9t4t6p5yyyb55we0cbb8yeg",
+                     *         "email": "later@example.com",
+                     *         "role": "viewer",
+                     *         "expires_at": "2026-12-21T11:25:39+00:00"
+                     *       },
+                     *       "message": "Invitation sent to later@example.com."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            email: string;
+                            role: string;
+                            /** Format: date-time */
+                            expires_at: string;
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    membersInvitationsRevoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invitation id. The Postman collection keeps it in `{{invitation_id}}`. */
+                invitation: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Invitation revoked."
+                     *     }
+                     */
+                    "application/json": {
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    membersUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The membership id. The Postman collection keeps it in `{{membership_id}}`. */
+                membership: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "role": "member"
+                 *     }
+                 */
+                "application/json": {
+                    role?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Role updated."
+                     *     }
+                     */
+                    "application/json": {
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    membersDestroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The membership id. The Postman collection keeps it in `{{membership_id}}`. */
+                membership: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "Member removed."
+                     *     }
+                     */
+                    "application/json": {
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    billingIndex: {
+        parameters: {
+            query?: {
+                /** @example 2026-12 */
+                period?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "period": "2026-12",
+                     *         "subscription": {
+                     *           "plan": "facere",
+                     *           "description": null,
+                     *           "monthly_fee": "100.00",
+                     *           "starts_on": "2026-12-14",
+                     *           "included_documents": 10,
+                     *           "overage_price": "2.0000",
+                     *           "max_legal_entities": null,
+                     *           "max_users": null
+                     *         },
+                     *         "usage": {
+                     *           "period": "2026-12",
+                     *           "free_entitlement": 1,
+                     *           "plan_allowance": 0,
+                     *           "overage": 0,
+                     *           "overage_amount": "0.00",
+                     *           "free_used_this_year": 1,
+                     *           "free_annual_allowance": 1000
+                     *         },
+                     *         "counts": {
+                     *           "legal_entities": 1,
+                     *           "users": 2
+                     *         },
+                     *         "history": [
+                     *           {
+                     *             "id": "01m9t4taf7ynz7m99aqq988jg1",
+                     *             "plan": "facere",
+                     *             "status": "active",
+                     *             "starts_on": "2026-12-14",
+                     *             "ends_on": null,
+                     *             "monthly_fee": "100.00"
+                     *           }
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            period: string;
+                            subscription: {
+                                plan: string;
+                                description: string | null;
+                                monthly_fee: string;
+                                /** Format: date */
+                                starts_on: string;
+                                included_documents: number;
+                                overage_price: string;
+                                max_legal_entities: number | null;
+                                max_users: number | null;
+                            } | null;
+                            usage: {
+                                period: string;
+                                free_entitlement: number;
+                                plan_allowance: number;
+                                overage: number;
+                                overage_amount: string;
+                                free_used_this_year: number;
+                                free_annual_allowance: number | null;
+                            };
+                            counts: {
+                                legal_entities: number;
+                                users: number;
+                            };
+                            history: {
+                                id: string;
+                                plan: string;
+                                status: string;
+                                /** Format: date */
+                                starts_on: string;
+                                /** Format: date */
+                                ends_on: string | null;
+                                monthly_fee: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    billingEntries: {
+        parameters: {
+            query?: {
+                /** @example 2026-12 */
+                period?: string;
+                /**
+                 * @description Rows per page, 1 to 100 (default 25).
+                 * @example 25
+                 */
+                per_page?: number;
+                /**
+                 * @description Page number, from 1.
+                 * @example 1
+                 */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of rows; page details in `meta`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": [
+                     *         {
+                     *           "id": "01m9t4tbjr3rmh17hb9cj8byr4",
+                     *           "subject_id": "01m9t4tasbwerq46zvqqh1zt3r",
+                     *           "reference": "INV-000001",
+                     *           "allocation": "free_entitlement",
+                     *           "allocation_label": "Free entitlement",
+                     *           "unit_price": null,
+                     *           "occurred_at": "2026-12-14T11:25:44+00:00"
+                     *         }
+                     *       ],
+                     *       "meta": {
+                     *         "current_page": 1,
+                     *         "last_page": 1,
+                     *         "per_page": 25,
+                     *         "total": 1,
+                     *         "period": "2026-12"
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            subject_id: string;
+                            reference: string;
+                            allocation: string;
+                            allocation_label: string;
+                            unit_price: string | null;
+                            /** Format: date-time */
+                            occurred_at: string;
+                        }[];
+                        meta: {
+                            current_page: number;
+                            last_page: number;
+                            per_page: number;
+                            total: number;
+                            period: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    auditLogIndex: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Rows per page, 1 to 100 (default 25).
+                 * @example 25
+                 */
+                per_page?: number;
+                /**
+                 * @description Page number, from 1.
+                 * @example 1
+                 */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of rows; page details in `meta`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": [
+                     *         {
+                     *           "id": 113,
+                     *           "event": "organization.export_requested",
+                     *           "user": {
+                     *             "name": "Mrs. Katherine McLaughlin",
+                     *             "email": "udietrich@example.org"
+                     *           },
+                     *           "subject": "DataExport 01m9t4tcd7zqsnqnq01zwz65nr",
+                     *           "old_values": null,
+                     *           "new_values": null,
+                     *           "ip_address": "127.0.0.1",
+                     *           "correlation_id": "425acd21-03dd-422f-b3cd-a5cea546d9e9",
+                     *           "created_at": "2026-12-14T11:25:45+00:00"
+                     *         },
+                     *         {
+                     *           "id": 112,
+                     *           "event": "organization_invitation.created",
+                     *           "user": {
+                     *             "name": "Mrs. Katherine McLaughlin",
+                     *             "email": "udietrich@example.org"
+                     *           },
+                     *           "subject": "OrganizationInvitation 01m9t4tc9x8sjv08yzshery690",
+                     *           "old_values": null,
+                     *           "new_values": {
+                     *             "id": "01m9t4tc9x8sjv08yzshery690",
+                     *             "role": "accountant",
+                     *             "email": "new.accountant@example.com",
+                     *             "expires_at": "2026-12-21 11:25:45",
+                     *             "invited_by": 17,
+                     *             "organization_id": "01m9t4tad8j0jce8mqqdykmate"
+                     *           },
+                     *           "ip_address": "127.0.0.1",
+                     *           "correlation_id": "c21505a7-0a84-41d0-90c2-37e5e6f8c622",
+                     *           "created_at": "2026-12-14T11:25:45+00:00"
+                     *         }
+                     *       ],
+                     *       "meta": {
+                     *         "current_page": 1,
+                     *         "last_page": 1,
+                     *         "per_page": 25,
+                     *         "total": 18
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: number;
+                            event: string;
+                            user: {
+                                name: string;
+                                email: string;
+                            } | null;
+                            subject: string;
+                            old_values: {
+                                notes?: string | null;
+                                /** Format: date */
+                                due_date?: string | null;
+                                credit_reason?: string | null;
+                                /** Format: date-time */
+                                submitted_at?: string | null;
+                                reporting_status?: string | null;
+                                transmission_status?: string | null;
+                                partner_transaction_id?: string | null;
+                                delivery_status?: string | null;
+                                submission_status?: string;
+                                attempts?: number;
+                                status?: string;
+                                /** Format: date-time */
+                                finalized_at?: string | null;
+                                invoice_number?: string | null;
+                                current_version?: number;
+                            } | null;
+                            new_values: {
+                                id?: string;
+                                role?: string;
+                                email?: string;
+                                expires_at?: string;
+                                invited_by?: number;
+                                organization_id?: string;
+                                notes?: string | null;
+                                /** Format: date */
+                                due_date?: string;
+                                credit_reason?: string;
+                                status?: string;
+                                currency?: string;
+                                net_total?: string;
+                                tax_total?: string;
+                                created_by?: number | null;
+                                issue_date?: string;
+                                customer_id?: string;
+                                gross_total?: string;
+                                supply_date?: string;
+                                document_type?: string;
+                                exchange_rate?: string;
+                                tax_total_aed?: string;
+                                buyer_reference?: string;
+                                legal_entity_id?: string;
+                                original_invoice_id?: string;
+                                purchase_order_reference?: string;
+                                submitted_at?: string;
+                                reporting_status?: string;
+                                transmission_status?: string;
+                                partner_transaction_id?: string;
+                                delivery_status?: string;
+                                submission_status?: string;
+                                attempts?: number;
+                                version?: number;
+                                transaction?: string;
+                                idempotency_key?: string;
+                                provider?: string;
+                                invoice_id?: string;
+                                submitted_by?: number;
+                                /** Format: uuid */
+                                correlation_id?: string;
+                                invoice_version_id?: string;
+                                payload_hash?: string;
+                                invoice_number?: string;
+                                finalized_at?: string;
+                                current_version?: number;
+                                trn?: string;
+                                city?: string;
+                                name?: string;
+                                phone?: string;
+                                country?: string;
+                                emirate?: string;
+                                legal_name?: string;
+                                is_customer?: boolean;
+                                trade_licence_number?: string;
+                                peppol_participant_id?: string;
+                                is_default?: boolean;
+                                trade_name?: string;
+                                address_line?: string;
+                                /** Format: date */
+                                starts_on?: string;
+                                price_override?: string | null;
+                                subscription_plan_id?: string;
+                                user_id?: number;
+                                slug?: string;
+                            } | null;
+                            ip_address: string;
+                            /** Format: uuid */
+                            correlation_id: string | null;
+                            /** Format: date-time */
+                            created_at: string;
+                        }[];
+                        meta: {
+                            current_page: number;
+                            last_page: number;
+                            per_page: number;
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    dataExportsIndex: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": [
+                     *         {
+                     *           "id": "01m9t4tcd7zqsnqnq01zwz65nr",
+                     *           "status": "ready",
+                     *           "requested_by": "Mrs. Katherine McLaughlin",
+                     *           "created_at": "2026-12-14T11:25:45+00:00",
+                     *           "completed_at": "2026-12-14T11:25:45+00:00",
+                     *           "expires_at": "2026-12-21T11:25:45+00:00",
+                     *           "size_bytes": 9608,
+                     *           "sha256": "15d903f98c449a88df7383dd4ae8058c309ddec830b5b5f38d5c95272adfe093",
+                     *           "row_counts": {
+                     *             "members": 1,
+                     *             "invoices": 2,
+                     *             "audit_logs": 18,
+                     *             "organization": 1,
+                     *             "usage_ledger": 1,
+                     *             "invoice_lines": 4,
+                     *             "subscriptions": 1,
+                     *             "legal_entities": 1,
+                     *             "invoice_versions": 1,
+                     *             "psp_transactions": 1,
+                     *             "document_sequences": 1,
+                     *             "received_documents": 0,
+                     *             "business_participants": 1,
+                     *             "invoice_tax_subtotals": 4,
+                     *             "invoice_status_history": 5,
+                     *             "organization_invitations": 1,
+                     *             "psp_transmission_attempts": 1
+                     *           },
+                     *           "error": null,
+                     *           "downloadable": true
+                     *         }
+                     *       ],
+                     *       "meta": {
+                     *         "keep_days": 7,
+                     *         "can_request": true
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            status: string;
+                            requested_by: string;
+                            /** Format: date-time */
+                            created_at: string;
+                            /** Format: date-time */
+                            completed_at: string;
+                            /** Format: date-time */
+                            expires_at: string;
+                            size_bytes: number;
+                            sha256: string;
+                            row_counts: {
+                                members: number;
+                                invoices: number;
+                                audit_logs: number;
+                                organization: number;
+                                usage_ledger: number;
+                                invoice_lines: number;
+                                subscriptions: number;
+                                legal_entities: number;
+                                invoice_versions: number;
+                                psp_transactions: number;
+                                document_sequences: number;
+                                received_documents: number;
+                                business_participants: number;
+                                invoice_tax_subtotals: number;
+                                invoice_status_history: number;
+                                organization_invitations: number;
+                                psp_transmission_attempts: number;
+                            };
+                            error: string | null;
+                            downloadable: boolean;
+                        }[];
+                        meta: {
+                            keep_days: number;
+                            can_request: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    dataExportsStore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": "01m9t4tcd7zqsnqnq01zwz65nr",
+                     *         "status": "ready",
+                     *         "requested_by": "Mrs. Katherine McLaughlin",
+                     *         "created_at": "2026-12-14T11:25:45+00:00",
+                     *         "completed_at": "2026-12-14T11:25:45+00:00",
+                     *         "expires_at": "2026-12-21T11:25:45+00:00",
+                     *         "size_bytes": 9608,
+                     *         "sha256": "15d903f98c449a88df7383dd4ae8058c309ddec830b5b5f38d5c95272adfe093",
+                     *         "row_counts": {
+                     *           "members": 1,
+                     *           "invoices": 2,
+                     *           "audit_logs": 18,
+                     *           "organization": 1,
+                     *           "usage_ledger": 1,
+                     *           "invoice_lines": 4,
+                     *           "subscriptions": 1,
+                     *           "legal_entities": 1,
+                     *           "invoice_versions": 1,
+                     *           "psp_transactions": 1,
+                     *           "document_sequences": 1,
+                     *           "received_documents": 0,
+                     *           "business_participants": 1,
+                     *           "invoice_tax_subtotals": 4,
+                     *           "invoice_status_history": 5,
+                     *           "organization_invitations": 1,
+                     *           "psp_transmission_attempts": 1
+                     *         },
+                     *         "error": null,
+                     *         "downloadable": true
+                     *       },
+                     *       "message": "Preparing your export. We will notify you when it is ready."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            status: string;
+                            requested_by: string;
+                            /** Format: date-time */
+                            created_at: string;
+                            /** Format: date-time */
+                            completed_at: string;
+                            /** Format: date-time */
+                            expires_at: string;
+                            size_bytes: number;
+                            sha256: string;
+                            row_counts: {
+                                members: number;
+                                invoices: number;
+                                audit_logs: number;
+                                organization: number;
+                                usage_ledger: number;
+                                invoice_lines: number;
+                                subscriptions: number;
+                                legal_entities: number;
+                                invoice_versions: number;
+                                psp_transactions: number;
+                                document_sequences: number;
+                                received_documents: number;
+                                business_participants: number;
+                                invoice_tax_subtotals: number;
+                                invoice_status_history: number;
+                                organization_invitations: number;
+                                psp_transmission_attempts: number;
+                            };
+                            error: string | null;
+                            downloadable: boolean;
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    dataExportsDownload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The export id. The Postman collection keeps it in `{{export_id}}`. */
+                export: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
 }
