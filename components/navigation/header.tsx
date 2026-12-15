@@ -1,12 +1,12 @@
 /**
  * components/navigation/header.tsx
- * The app header: a back button (when there is somewhere to go back to), the
- * screen title, and on the right the account entry point: an avatar that
- * opens the dashboard when signed in, a "Sign in" button for guests.
+ * The signed-in header: a back button (when there is somewhere to go back
+ * to), the screen title, and on the right an avatar that opens the account
+ * area. The public side has its own header (publicHeader.tsx).
  *
  * Use it as the `header` option of any navigator, passing only a title:
- *   <Tabs screenOptions={{ header: ({ options, route }) => (
- *     <AppHeader title={options.title ?? route.name} back={false} />
+ *   <Stack screenOptions={{ header: ({ options, route }) => (
+ *     <AppHeader title={options.title ?? route.name} />
  *   ) }} />
  *
  * It applies the top safe-area inset itself, so screens beneath it should not
@@ -17,8 +17,7 @@
  */
 import { Avatar } from "@/components/ui/avatar";
 import { Text } from "@/components/ui/text";
-import { useMe } from "@/hooks/resources/dev/User.r";
-import { useAuthStore } from "@/stores/dev/auth.store";
+import { useMe } from "@/hooks/resources/prod/User.r";
 import { useTheme } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useCanGoBack } from "expo-router";
@@ -35,7 +34,6 @@ type AppHeaderProps = {
 export function AppHeader({ title, back }: AppHeaderProps) {
   const { theme, spacing } = useTheme();
   const insets = useSafeAreaInsets();
-  const isAuthenticated = useAuthStore((s) => s.status === "authed");
   const { data: me } = useMe();
   const canGoBack = useCanGoBack();
   const showBack = back ?? canGoBack;
@@ -73,33 +71,14 @@ export function AppHeader({ title, back }: AppHeaderProps) {
           {title}
         </Text>
 
-        {isAuthenticated ? (
-          <Pressable
-            onPress={() => router.push("/(dashboard)/user")}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Open dashboard"
-          >
-            <Avatar name={me?.name} size={32} />
-          </Pressable>
-        ) : (
-          <Pressable
-            onPress={() => router.push("/(auth)/login")}
-            hitSlop={8}
-            accessibilityRole="button"
-            style={{
-              paddingHorizontal: spacing.md,
-              paddingVertical: spacing.sm,
-              borderRadius: 999,
-              borderWidth: 1,
-              borderColor: theme.border,
-            }}
-          >
-            <Text size="sm" medium>
-              Sign in
-            </Text>
-          </Pressable>
-        )}
+        <Pressable
+          onPress={() => router.push("/(dashboard)/user")}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Open account"
+        >
+          <Avatar name={me?.name} size={32} />
+        </Pressable>
       </View>
     </View>
   );

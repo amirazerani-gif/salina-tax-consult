@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "salina-tax-consult",
-    "slug": "salina-tax-consult",
+    "name": "Salina Tax Consultancy",
+    "slug": "salina-tax-consultancy",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "salinataxconsult",
+    "scheme": "salina",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.salinataxconsult"
+      "bundleIdentifier": "com.amirgazerani.expostarterpack"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.salinataxconsult"
+      "package": "com.amirgazerani.expostarterpack"
     },
     "web": {
       "bundler": "metro",
@@ -33,7 +33,7 @@
         {
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#FCFAF8"
         }
       ],
       "expo-secure-store",

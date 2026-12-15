@@ -23,19 +23,29 @@
  * ─────────────────────────────────────────────────────────────
  */
 import {
-  Poppins_400Regular,
-  Poppins_500Medium,
-  Poppins_600SemiBold,
-  Poppins_700Bold,
-} from "@expo-google-fonts/poppins";
+  IBMPlexSans_400Regular,
+  IBMPlexSans_500Medium,
+  IBMPlexSans_600SemiBold,
+  IBMPlexSans_700Bold,
+} from "@expo-google-fonts/ibm-plex-sans";
+import {
+  SourceSerif4_400Regular,
+  SourceSerif4_500Medium,
+  SourceSerif4_600SemiBold,
+  SourceSerif4_700Bold,
+} from "@expo-google-fonts/source-serif-4";
 import { moderateScale } from "react-native-size-matters";
 
 /** Font files to load before the app renders. Keys are the family names. */
 export const appFonts = {
-  Poppins_400Regular,
-  Poppins_500Medium,
-  Poppins_600SemiBold,
-  Poppins_700Bold,
+  IBMPlexSans_400Regular,
+  IBMPlexSans_500Medium,
+  IBMPlexSans_600SemiBold,
+  IBMPlexSans_700Bold,
+  SourceSerif4_400Regular,
+  SourceSerif4_500Medium,
+  SourceSerif4_600SemiBold,
+  SourceSerif4_700Bold,
 } as const;
 
 /** The weights a component can ask for. Each maps to a font in a family. */
@@ -43,11 +53,19 @@ export type FontWeight = "regular" | "medium" | "semibold" | "bold";
 
 /** Named font families, each with one font per weight. */
 export const fontFamilies = {
+  /** Body, controls and data: IBM Plex Sans. */
   main: {
-    regular: "Poppins_400Regular",
-    medium: "Poppins_500Medium",
-    semibold: "Poppins_600SemiBold",
-    bold: "Poppins_700Bold",
+    regular: "IBMPlexSans_400Regular",
+    medium: "IBMPlexSans_500Medium",
+    semibold: "IBMPlexSans_600SemiBold",
+    bold: "IBMPlexSans_700Bold",
+  },
+  /** Page and section titles: Source Serif 4. Use <Heading> or <Text family="heading">. */
+  heading: {
+    regular: "SourceSerif4_400Regular",
+    medium: "SourceSerif4_500Medium",
+    semibold: "SourceSerif4_600SemiBold",
+    bold: "SourceSerif4_700Bold",
   },
 } satisfies Record<string, Record<FontWeight, string>>;
 

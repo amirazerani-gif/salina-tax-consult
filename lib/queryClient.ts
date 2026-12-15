@@ -16,7 +16,7 @@
  */
 import { isApiError } from "@/api/errors";
 import { useErrorStore } from "@/stores/core/error.store";
-import { useAuthStore } from "@/stores/dev/auth.store";
+import { useAuthStore } from "@/stores/prod/auth.store";
 import NetInfo from "@react-native-community/netinfo";
 import {
   focusManager,

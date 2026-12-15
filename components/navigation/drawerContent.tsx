@@ -10,15 +10,14 @@
  * It only navigates and renders. Sizing and animation belong to the tab bar
  * (DRAWER_HEIGHT in tabbar.tsx); content that overflows scrolls.
  *
- * It reads the dev resource hooks and auth store: when you connect a real
- * backend, point these imports at your prod counterparts.
+ * Not used by the public side (it has no menu); kept for the dashboards' shell.
  */
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import { useLogout } from "@/hooks/resources/dev/Auth.r";
-import { useMe } from "@/hooks/resources/dev/User.r";
-import { useAuthStore } from "@/stores/dev/auth.store";
+import { useLogout } from "@/hooks/resources/prod/Auth.r";
+import { useMe } from "@/hooks/resources/prod/User.r";
+import { useAuthStore } from "@/stores/prod/auth.store";
 import { useTheme } from "@/theme";
 import { router, type Href } from "expo-router";
 import React from "react";

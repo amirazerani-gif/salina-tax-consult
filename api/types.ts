@@ -3,9 +3,9 @@
  * Type helpers that name request and response shapes straight from the
  * generated schema, so no type is ever written by hand.
  *
- *   JsonBody<"/v1/auth/login", "post">   request body of an endpoint
- *   ResData<"/v1/items/{item}">          `data` of a 200 response
- *   ResItem<"/v1/items">                 one element of a list response
+ *   JsonBody<"/auth/login", "post">   request body of an endpoint
+ *   ResData<"/items/{item}">          `data` of a 200 response
+ *   ResItem<"/items">                 one element of a list response
  *
  * The method argument defaults to "get". Regenerate the schema with
  * `npm run gen:api` and these types follow automatically.
@@ -36,7 +36,7 @@ export type ResItem<
 > = ResData<P, M> extends (infer I)[] ? I : never;
 
 /**
- * QueryParamName<"/v1/items">   query param names of an endpoint, to check a
+ * QueryParamName<"/items">   query param names of an endpoint, to check a
  *                               string option (like a page param) against the spec.
  */
 export type QueryParamName<

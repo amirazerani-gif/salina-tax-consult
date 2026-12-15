@@ -1,28 +1,30 @@
 /**
  * app/(dashboard)/_layout.tsx
- * Route guard for the authenticated area. Everything under (dashboard) is
- * only reachable while signed in.
+ * Gate for the signed-in area. The root layout only mounts this group while
+ * a session exists, so nothing here handles guests: ending the session
+ * anywhere (logout, a 401) unmounts it and the router returns to the public
+ * page by itself.
  *
- * Behavior:
- *  - guests are redirected to the login screen
- *  - signed-in users landing outside a known group are sent to DEFAULT_GROUP
- *  - ending the session anywhere (logout, 401) re-runs the guard and
- *    returns the user to login automatically
- * The root layout holds the splash until the stored token is read, so the
- * status here is always "authed" or "guest", never "loading".
+ * What this layout does:
+ *  - waits for /me (the splash is already gone, so it shows a spinner)
+ *  - offers a retry if /me cannot be loaded
+ *  - sends accounts whose email is not verified to /verify-email
+ *  - sends signed-in users who land outside a known group to DEFAULT_GROUP
  *
  * Adding a group (e.g. app/(dashboard)/admin/):
  *   1. create the folder with its _layout.tsx and screens
  *   2. add its name to VALID_DASHBOARD_GROUPS
  *
- * Roles: the template does no role branching, because roles are server
- * state, not auth state. If your backend has roles, read the role from
- * useMe() here and redirect to the matching group.
+ * Roles: they are server state. Per-group role and permission checks go
+ * here, reading `me.organizations` / `me.current_organization` (role and
+ * permissions) from useMe(), and redirect to the matching group.
  */
-import { useAuthStore } from "@/stores/dev/auth.store";
+import { Button } from "@/components/ui/button";
+import { Text } from "@/components/ui/text";
+import { useMe } from "@/hooks/resources/prod/User.r";
 import { useTheme } from "@/theme";
-import { Slot, useRouter, useSegments } from "expo-router";
-import { useEffect, useState } from "react";
+import { Redirect, Slot, useRouter, useSegments } from "expo-router";
+import { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
 
 /** Top-level groups directly under (dashboard) that are valid destinations. */
@@ -31,30 +33,70 @@ const VALID_DASHBOARD_GROUPS = ["user"];
 const DEFAULT_GROUP = "user";
 
 export default function DashboardLayout() {
-  const isAuthenticated = useAuthStore((s) => s.status === "authed");
+  const { data: me, isPending, isError, refetch, isRefetching } = useMe();
   // Typed as string[] on purpose: before the first `expo start` generates the
   // typed routes, useSegments() is a one-element tuple and segments[1] fails.
   const segments = useSegments() as string[];
   const router = useRouter();
-  const { theme } = useTheme();
-  const [ready, setReady] = useState(false);
+  const { theme, spacing } = useTheme();
+
+  const verified = !!me?.email_verified;
+  const currentGroup = segments[1];
+  const knownGroup = VALID_DASHBOARD_GROUPS.includes(currentGroup);
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.replace("/(auth)/login");
-      return;
-    }
-
-    const currentGroup = segments[1];
-
-    if (!currentGroup || !VALID_DASHBOARD_GROUPS.includes(currentGroup)) {
+    if (verified && !knownGroup) {
       router.replace(`/(dashboard)/${DEFAULT_GROUP}` as any);
-    } else {
-      setReady(true);
     }
-  }, [isAuthenticated, segments]);
+  }, [verified, knownGroup]);
 
-  if (!isAuthenticated || !ready) {
+  if (isError) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          gap: spacing.md,
+          padding: spacing.lg,
+          backgroundColor: theme.background,
+        }}
+      >
+        <Text size="lg" medium>
+          We couldn't load your account
+        </Text>
+        <Text dim style={{ textAlign: "center" }}>
+          Check your connection and try again.
+        </Text>
+        <Button
+          title="Try again"
+          fullWidth={false}
+          loading={isRefetching}
+          onPress={() => void refetch()}
+        />
+      </View>
+    );
+  }
+
+  if (isPending) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: theme.background,
+        }}
+      >
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    );
+  }
+
+  if (!verified) return <Redirect href="/verify-email" />;
+
+  if (!knownGroup) {
+    // The effect above is redirecting; hold a spinner meanwhile.
     return (
       <View
         style={{

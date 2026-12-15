@@ -66,7 +66,7 @@ Expo SDK 58 template (React Native 0.88, React 19.3, TypeScript strict, New Arch
 
 ## The `dev` folders
 
-Everything example-only lives in folders named `dev`: `screens/dev`, `components/dev`, `lib/constants/dev`, `app/(dashboard)/dev`. `hooks/resources/dev` and `stores/dev` are the mock-backend implementations that real projects replace with `prod`. `npm run strip-example` removes the example (it refuses to run on a dirty git tree). Do not put anything the real app needs inside the example `dev` folders.
+Everything example-only lives in folders named `dev`: `screens/dev`, `components/dev`, `lib/constants/dev`, `app/(dashboard)/dev`. This app has already been stripped: the mock `dev` resources and store were replaced by `hooks/resources/prod` and `stores/prod`. `npm run strip-example` removes the example (it refuses to run on a dirty git tree). Do not put anything the real app needs inside the example `dev` folders.
 
 ## Before you finish
 
@@ -74,3 +74,40 @@ Everything example-only lives in folders named `dev`: `screens/dev`, `components
 - No new hard-coded colors, fonts or sizes; no hand-written API types or cache keys.
 - Docs (README, ARCHITECTURE.md, `lib/constants/dev/*` text) updated if a convention, path or API changed.
 - Do not edit `api/schema.d.ts`, `.env` or lock files by hand, and do not run `npm audit fix --force`.
+
+---
+
+# This app: Salina Tax Consultancy (e-invoicing, UAE)
+
+Built from the starter pack (tag v58.0.0), stripped, then wired to the real backend. The generated types in `api/schema.d.ts` come from the backend spec: do not edit them by hand, and never run `gen:api` without the real `OPENAPI_URL`.
+
+## Routing and who sees what
+- `app/_layout.tsx` decides by auth status alone, with `Stack.Protected`:
+  - no session: `(tabs)` (the single public page, no tab bar) and `(auth)` (login, register, forgot-password, reset-password, two-factor)
+  - session: `(dashboard)` and `verify-email`
+  - `no-internet` and `modal` are reachable in both states
+- Starting or ending a session never navigates by hand: the router swaps the two sets when `useAuthStore().status` changes. Do not add `router.replace` after login/logout.
+- `app/(dashboard)/_layout.tsx` is the signed-in gate: waits for `/me`, offers a retry, redirects unverified accounts to `/verify-email`, and sends users outside a known group to `DEFAULT_GROUP`. Per-role / per-permission checks for each dashboard group belong here (read `me.organizations[]` / `me.current_organization`: `role`, `permissions`).
+- A new dashboard = a folder under `app/(dashboard)/` with its own `_layout.tsx`, plus its name in `VALID_DASHBOARD_GROUPS`.
+- `components/navigation/tabbar.tsx` and `drawerContent.tsx` are unused for now (the public side has no nav bar); keep them as the starting point for a dashboard shell or delete them.
+
+## Backend facts that differ from the template
+- Paths have no `/v1`: the base URL carries the version (`EXPO_PUBLIC_API_BASE_URL=https://host/api/v1`).
+- Login takes `email` + `password` + `device_name` (the hook adds `device_name`) and may answer `two_factor_required: true` with a `challenge_token` and no `token`: `useLogin` returns `{ kind: "two_factor" }` and the login screen pushes `/two-factor`. `useTwoFactorChallenge` finishes it.
+- Register answers 201 and returns a session. The new account is signed in but unverified; the gate sends it to `/verify-email` until `/me` says `email_verified`.
+- Error bodies can carry `code` (`two_factor_setup_required`, `organization_required`, `organization_suspended`, `account_blocked`): read it with `error.code` on `ApiError`. An unverified email on organization routes is a 403 with a message only, no code.
+- "Remember me" is client-side: unchecked keeps the token in memory only (see `stores/prod/auth.store.ts`).
+- Spec gaps handled in hooks, not in the schema: the two-factor body has no `recovery_code` (added by a cast in `useTwoFactorChallenge`); forgot/reset-password bodies are all-optional; `current_organization` is nullable on `/me`.
+- `ResData` / `ResItem` read only the 200 response. For a 201 endpoint, take the type from the hook's return value.
+
+## Theme
+`theme/tokens.ts` (light and dark), `theme/typography.ts` (IBM Plex Sans for body, Source Serif 4 for titles via `<Text family="heading">`). Inputs use the tinted `surfaceSecondary` fill and `borderStrong` border, matching the web app.
+
+## Owner rules (do not break)
+- **Never change the template's sizing** (`theme/sizes.ts` control heights, the `typography.sizes` scale). It is the standard to build from. Pick from the existing sizes (xs to xxl); do not add new ones.
+- **Every piece of text uses `components/ui/text`.** No separate heading/label component with its own sizes. A compound component (title + eyebrow + icon…) is fine, but it renders the template `Text` inside.
+- **Large multi-section screens are split into section components** by section, in `components/<area>/<screen>/` (for example `components/public/home/heroSection.tsx`). The screen file only arranges the sections; copy/static data sits in a `content.ts` next to them.
+- **This is an app, not a website:** no website-style footers or "back to the website" links. Auth screens have a back button; the public page ends with the CTA and the copyright line.
+
+## Not done yet
+Organization creation/switching, invitations, 2FA setup (`two_factor_setup_required`), the role dashboards and their permission checks.

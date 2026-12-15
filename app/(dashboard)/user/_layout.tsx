@@ -1,14 +1,15 @@
 /**
  * app/(dashboard)/user/_layout.tsx
- * Navigator for the `dev` dashboard group (example only). A Stack that uses
- * the app header, so each screen only sets a title. Swap the Stack for
- * <Tabs> or a drawer here if the group needs different navigation. The auth
- * guard lives one level up and needs no changes.
+ * Navigator for the `user` dashboard group, the one every signed-in user can
+ * open. A Stack that uses the app header, so each screen only sets a title.
+ * Swap the Stack for <Tabs> or a drawer here if the group needs different
+ * navigation. The gate (verification, group check) lives one level up and
+ * needs no changes.
  */
 import { AppHeader } from "@/components/navigation/header";
 import { Stack } from "expo-router";
 
-export default function DevLayout() {
+export default function UserLayout() {
   return (
     <Stack
       screenOptions={{
@@ -19,7 +20,7 @@ export default function DevLayout() {
         animation: "slide_from_right",
       }}
     >
-      <Stack.Screen name="index" options={{ title: "Dashboard" }} />
+      <Stack.Screen name="index" options={{ title: "Account" }} />
     </Stack>
   );
 }

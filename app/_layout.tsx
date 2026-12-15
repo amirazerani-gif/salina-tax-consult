@@ -3,8 +3,15 @@
  * Root layout: the app's global setup and provider tree.
  *
  * Boot sequence: the splash screen stays visible until fonts are loaded and
- * the stored auth token has been read (`hydrate()`), so route guards never
- * see an undetermined auth state. /me loads later, in the background.
+ * the stored auth token has been read (`hydrate()`), so the route guards
+ * never see an undetermined auth state. /me loads later, in the background.
+ *
+ * Who sees what (Stack.Protected, decided by the auth store alone):
+ *   no session   (tabs) the public page, and (auth) login, register, reset
+ *   session      (dashboard), and verify-email for unverified accounts
+ * When the status changes (login, logout, a 401) the router swaps the two
+ * sets by itself, so no screen has to navigate after signing in or out.
+ * no-internet and modal are reachable in both states.
  * The fonts to load are `appFonts` in theme/typography.ts.
  *
  * Provider tree: gestures > query client > safe area > navigation theme.
@@ -13,13 +20,14 @@
  * and back to the previous route when the connection returns.
  *
  * To add a global provider, wrap it inside RootLayoutNav. Register new
- * top-level route groups as <Stack.Screen /> entries below.
+ * top-level routes as <Stack.Screen /> entries inside the right
+ * <Stack.Protected> below.
  */
 import { ToastHost } from "@/components/ui/toast";
 import { ErrorToastListener } from "@/hooks/core/useErrorListener";
 import { queryClient, useAppFocus } from "@/lib/queryClient";
-import { useAuthStore } from "@/stores/dev/auth.store";
-import { appFonts } from "@/theme";
+import { useAuthStore } from "@/stores/prod/auth.store";
+import { appFonts, darkTheme, lightTheme, useTheme } from "@/theme";
 import NetInfo from "@react-native-community/netinfo";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
@@ -30,10 +38,10 @@ import {
   ThemeProvider,
   useRouter,
   useSegments,
+  type Theme,
 } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useRef } from "react";
-import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -54,10 +62,6 @@ NetInfo.configure({
 });
 
 export { ErrorBoundary } from "expo-router";
-export const unstable_settings = {
-  anchor: "(tabs)",
-};
-
 SplashScreen.preventAutoHideAsync();
 
 // ─── Root ─────────────────────────────────────────────────────
@@ -110,10 +114,37 @@ function useConnectivityGuard() {
   }, [segments]);
 }
 
+// ─── Navigation theme ─────────────────────────────────────────
+// React Navigation paints its own background behind screens during
+// transitions; point it at the app tokens so there is no flash of another color.
+const navLight: Theme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: lightTheme.primary,
+    background: lightTheme.background,
+    card: lightTheme.surface,
+    text: lightTheme.textPrimary,
+    border: lightTheme.border,
+  },
+};
+const navDark: Theme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: darkTheme.primary,
+    background: darkTheme.background,
+    card: darkTheme.surface,
+    text: darkTheme.textPrimary,
+    border: darkTheme.border,
+  },
+};
+
 // ─── Nav tree ─────────────────────────────────────────────────
 // Providers, the root Stack and the global error toasts.
 function RootLayoutNav() {
-  const colorScheme = useColorScheme();
+  const { isDark } = useTheme();
+  const isAuthed = useAuthStore((s) => s.status === "authed");
   useConnectivityGuard();
   useAppFocus();
 
@@ -121,9 +152,7 @@ function RootLayoutNav() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
         <SafeAreaProvider>
-          <ThemeProvider
-            value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-          >
+          <ThemeProvider value={isDark ? navDark : navLight}>
             <Stack
               screenOptions={{
                 headerShown: false,
@@ -132,12 +161,21 @@ function RootLayoutNav() {
                 animation: "slide_from_right",
               }}
             >
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-              <Stack.Screen
-                name="(dashboard)"
-                options={{ headerShown: false }}
-              />
+              {/* Public side: only while there is no session. */}
+              <Stack.Protected guard={!isAuthed}>
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="(auth)" />
+              </Stack.Protected>
+
+              {/* Signed-in side: only while there is a session. */}
+              <Stack.Protected guard={isAuthed}>
+                <Stack.Screen name="(dashboard)" />
+                <Stack.Screen
+                  name="verify-email"
+                  options={{ gestureEnabled: false }}
+                />
+              </Stack.Protected>
+
               <Stack.Screen
                 name="no-internet"
                 options={{

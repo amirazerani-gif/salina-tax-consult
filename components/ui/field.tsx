@@ -83,8 +83,12 @@ export function useFieldBox({
     flexDirection: "row",
     borderWidth: CONTROL_BORDER,
     borderRadius: radius.sm,
-    borderColor: error ? theme.error : focused ? theme.primary : theme.border,
-    backgroundColor: theme.surface,
+    borderColor: error
+      ? theme.error
+      : focused
+        ? theme.primary
+        : theme.borderStrong,
+    backgroundColor: theme.surfaceSecondary,
     opacity: disabled ? DISABLED_OPACITY : 1,
   };
 }

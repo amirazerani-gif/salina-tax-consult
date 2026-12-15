@@ -9,11 +9,11 @@
  *   [method, path, init]    when params are passed
  *
  * Usage (inside a resource hook):
- *   $api.queryOptions("get", "/v1/me", undefined, {
+ *   $api.queryOptions("get", "/me", undefined, {
  *     select: (res) => res.data,          // strips the { message, data } envelope
  *     meta: { reportErrors: true },
  *   })
- *   $api.queryOptions("get", "/v1/items").queryKey   // key for invalidation
+ *   $api.queryOptions("get", "/items").queryKey   // key for invalidation
  *
  * Conventions:
  *  - Write `select` inline. A shared generic helper loses the response type.

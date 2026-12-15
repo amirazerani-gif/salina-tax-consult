@@ -11,16 +11,16 @@
  * client from a resource hook and read errors from TanStack Query state.
  *
  * Usage (inside a resource hook):
- *   unwrap(client.GET("/v1/items/{item}", { params: { path: { item: 1 } } }))
+ *   unwrap(client.GET("/invoices/{invoice}", { params: { path: { invoice: "…" } } }))
  *
  * Environment:
  *   EXPO_PUBLIC_IS_TESTING=true  -> EXPO_PUBLIC_API_DEV_URL  (mock / staging)
  *   EXPO_PUBLIC_IS_TESTING=false -> EXPO_PUBLIC_API_BASE_URL (production)
  *
- * When you add a production auth store (stores/prod/auth.store.ts), update
- * the useAuthStore import below.
+ * The paths in the schema carry no version prefix (/auth/login, /me), so the
+ * base URL must include it, for example https://api.example.com/api/v1
  */
-import { useAuthStore } from "@/stores/dev/auth.store";
+import { useAuthStore } from "@/stores/prod/auth.store";
 import createClient, { type Middleware } from "openapi-fetch";
 import { ApiError, type ErrorBody } from "./errors";
 import type { paths } from "./schema";
@@ -85,7 +85,7 @@ client.use(middleware);
  * `{ message, data }` envelope so components never see it. Failures have
  * already thrown in the middleware, so `data` is always present here.
  *
- *   unwrap(client.GET("/v1/me"))  // -> the user object
+ *   unwrap(client.GET("/me"))  // -> the user object
  */
 export async function unwrap<T>(
   request: Promise<{ data?: { data: T } }>,
@@ -99,7 +99,7 @@ export async function unwrap<T>(
  * for a file field is `string`, which a React Native file object is not, so
  * the typed body is bypassed and the FormData is assembled here.
  *
- *   // with $api.useMutation("post", "/v1/me/avatar"):
+ *   // with $api.useMutation("post", "/some/upload"):
  *   mutate(multipart({ avatar: file }))
  *   // when the endpoint also has path params:
  *   mutate({ params: { path: { id } }, ...multipart({ avatar: file }) })

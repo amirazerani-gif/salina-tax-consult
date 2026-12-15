@@ -1,39 +1,25 @@
 /**
  * app/(tabs)/_layout.tsx
- * The public tab shell: screens available without signing in.
+ * The public side. There is exactly one page (index) and no tab bar: the
+ * layout only supplies the header with the logo and the Log in / Early
+ * access actions.
  *
- * Renders the custom AppTabBar and AppHeader. To add a tab, create a screen
- * file in this folder and register it below with a title and icon: the tab
- * bar and the menu panel pick it up automatically.
+ * Signed-in users never see this group: the root layout protects it, so it
+ * is only mounted while there is no session.
+ *
+ * It stays a <Tabs> navigator so a public tab can be added later; hiding the
+ * bar is `tabBar={() => null}`.
  */
-import { AppHeader } from "@/components/navigation/header";
-import { AppTabBar } from "@/components/navigation/tabbar";
-import { Ionicons } from "@expo/vector-icons";
+import { PublicHeader } from "@/components/navigation/publicHeader";
 import { Tabs } from "expo-router";
 
-export default function TabLayout() {
+export default function PublicLayout() {
   return (
     <Tabs
-      tabBar={(props) => <AppTabBar {...props} />}
-      screenOptions={{
-        header: ({ options, route }) => (
-          <AppHeader title={options.title ?? route.name} back={false} />
-        ),
-      }}
+      tabBar={() => null}
+      screenOptions={{ header: () => <PublicHeader /> }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "App",
-          tabBarIcon: ({ color }) => (
-            <Ionicons
-              name="home-outline"
-              size={22}
-              color={typeof color === "string" ? color : undefined}
-            />
-          ),
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: "Home" }} />
     </Tabs>
   );
 }

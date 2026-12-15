@@ -5,8 +5,8 @@
  *
  *   nextLaravelPage  getNextPageParam for $api.useInfiniteQuery
  *
- * Usage (see hooks/resources/dev/Items.r.ts):
- *   $api.useInfiniteQuery("get", "/v1/items", {}, {
+ * Usage (see hooks/resources/prod):
+ *   $api.useInfiniteQuery("get", "/items", {}, {
  *     pageParamName: "page",
  *     initialPageParam: 1,
  *     getNextPageParam: nextLaravelPage,

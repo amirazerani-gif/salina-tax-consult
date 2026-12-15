@@ -8,19 +8,21 @@
 
 export const palette = {
   // ── Brand ────────────────────────────────────────────────────
-  primary: "#2d4a5a",
-  primaryLight: "#3d6070",
-  primaryDark: "#1e3340",
+  // Teal, sampled from the Salina web app's buttons and logo mark.
+  primary: "#0B7972",
+  primaryLight: "#139087",
+  primaryDark: "#075A55",
 
-  secondary: "#E5C37E",
-  secondaryLight: "#EDD49A",
-  secondaryDark: "#C6A664",
+  // Warm amber, used for the notice accent line and highlights.
+  secondary: "#D9A441",
+  secondaryLight: "#E7BD6B",
+  secondaryDark: "#B8862B",
 
   // ── Semantic ─────────────────────────────────────────────────
-  success: "#22C55E",
-  warning: "#F59E0B",
-  error: "#EF4444",
-  info: "#3B82F6",
+  success: "#1F9D6B",
+  warning: "#D97706",
+  error: "#D14343",
+  info: "#2F6FB5",
 
   // ── Neutrals ─────────────────────────────────────────────────
   white: "#FFFFFF",
@@ -67,19 +69,21 @@ interface ThemeTokens {
   tabBarInactive: string;
 }
 
+// Light: a warm off-white page with white cards and slate text, as on the
+// web app. Dark: the same hues pulled down, not a generic grey-blue.
 export const lightTheme: ThemeTokens = {
-  background: "#F8FAFC",
-  backgroundSecondary: "#F1F5F9",
+  background: "#FCFAF8",
+  backgroundSecondary: "#F5F2EE",
   surface: "#FFFFFF",
-  surfaceSecondary: "#F8FAFC",
+  surfaceSecondary: "#F9FBFC",
 
-  textPrimary: "#0F172A",
-  textSecondary: "#475569",
-  textTertiary: "#94A3B8",
+  textPrimary: "#16191C",
+  textSecondary: "#44515A",
+  textTertiary: "#7A858D",
   textInverse: "#FFFFFF",
 
-  border: "#E2E8F0",
-  borderStrong: "#CBD5E1",
+  border: "#E8E8E6",
+  borderStrong: "#D1D3D5",
 
   primary: palette.primary,
   primaryLight: palette.primaryLight,
@@ -93,42 +97,43 @@ export const lightTheme: ThemeTokens = {
   error: palette.error,
   info: palette.info,
 
-  tabBarBg: "#ffffffec",
-  tabBarBorder: "#EFEFEF",
-  tabBarActive: "#1A1A1A",
-  tabBarInactive: "#ADADAD",
+  tabBarBg: "#FFFFFFEC",
+  tabBarBorder: "#E8E8E6",
+  tabBarActive: "#0B7972",
+  tabBarInactive: "#7A858D",
 };
 
 export const darkTheme: ThemeTokens = {
-  background: "#0F172A",
-  backgroundSecondary: "#1E293B",
-  surface: "#1E293B",
-  surfaceSecondary: "#263347",
+  background: "#0E1413",
+  backgroundSecondary: "#141C1B",
+  surface: "#161E1D",
+  surfaceSecondary: "#1B2524",
 
-  textPrimary: "#F8FAFC",
-  textSecondary: "#94A3B8",
-  textTertiary: "#64748B",
-  textInverse: "#0F172A",
+  textPrimary: "#F1EEE9",
+  textSecondary: "#A6B2B5",
+  textTertiary: "#74817F",
+  textInverse: "#FFFFFF",
 
-  border: "#334155",
-  borderStrong: "#475569",
+  border: "#26312F",
+  borderStrong: "#364341",
 
-  primary: palette.primaryLight,
-  primaryLight: "#4d7080",
-  primaryDark: palette.primary,
-  secondary: palette.secondary,
-  secondaryLight: palette.secondaryLight,
-  secondaryDark: palette.secondaryDark,
+  // A touch lighter than the light brand so it holds against the dark page.
+  primary: "#0F9088",
+  primaryLight: "#27AAA1",
+  primaryDark: "#0B7972",
+  secondary: palette.secondaryLight,
+  secondaryLight: "#F0CE8C",
+  secondaryDark: palette.secondary,
 
-  success: palette.success,
-  warning: palette.warning,
-  error: palette.error,
-  info: palette.info,
+  success: "#34B987",
+  warning: "#E8913A",
+  error: "#E5645F",
+  info: "#5B97D6",
 
-  tabBarBg: "#1E293Bec",
-  tabBarBorder: "#334155",
-  tabBarActive: "#F8FAFC",
-  tabBarInactive: "#64748B",
+  tabBarBg: "#161E1DEC",
+  tabBarBorder: "#26312F",
+  tabBarActive: "#27AAA1",
+  tabBarInactive: "#74817F",
 };
 
 /** Border radii — edit once, applies everywhere */
