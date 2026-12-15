@@ -1,6 +1,5 @@
 /**
  * app/(tabs)/index.tsx
- * Route file for the Home tab. The screen lives in screens/dev, which is
- * example-only: point this file at your own screen when you replace it.
+ * Route file for the Home tab. The screen lives in screens/.
  */
-export { default } from "@/screens/dev/HomeScreen";
+export { default } from "@/screens/HomeScreen";

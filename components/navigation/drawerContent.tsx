@@ -101,7 +101,7 @@ export function DrawerContent({ links, onClose }: DrawerContentProps) {
           </View>
           <Button
             title="Open dashboard"
-            onPress={() => go("/(dashboard)/dev")}
+            onPress={() => go("/(dashboard)/user")}
           />
           <Button
             title="Sign out"

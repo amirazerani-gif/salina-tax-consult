@@ -26,9 +26,9 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 
 /** Top-level groups directly under (dashboard) that are valid destinations. */
-const VALID_DASHBOARD_GROUPS = ["dev"];
+const VALID_DASHBOARD_GROUPS = ["user"];
 /** Where signed-in users land when no valid group is in the URL. */
-const DEFAULT_GROUP = "dev";
+const DEFAULT_GROUP = "user";
 
 export default function DashboardLayout() {
   const isAuthenticated = useAuthStore((s) => s.status === "authed");

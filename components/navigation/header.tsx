@@ -75,7 +75,7 @@ export function AppHeader({ title, back }: AppHeaderProps) {
 
         {isAuthenticated ? (
           <Pressable
-            onPress={() => router.push("/(dashboard)/dev")}
+            onPress={() => router.push("/(dashboard)/user")}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Open dashboard"

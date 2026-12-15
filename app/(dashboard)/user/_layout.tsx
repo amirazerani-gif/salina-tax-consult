@@ -1,5 +1,5 @@
 /**
- * app/(dashboard)/dev/_layout.tsx
+ * app/(dashboard)/user/_layout.tsx
  * Navigator for the `dev` dashboard group (example only). A Stack that uses
  * the app header, so each screen only sets a title. Swap the Stack for
  * <Tabs> or a drawer here if the group needs different navigation. The auth
@@ -20,8 +20,6 @@ export default function DevLayout() {
       }}
     >
       <Stack.Screen name="index" options={{ title: "Dashboard" }} />
-      <Stack.Screen name="items" options={{ title: "Items" }} />
-      <Stack.Screen name="profile" options={{ title: "Profile" }} />
     </Stack>
   );
 }

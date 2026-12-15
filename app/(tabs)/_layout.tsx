@@ -34,19 +34,6 @@ export default function TabLayout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="data"
-        options={{
-          title: "Data",
-          tabBarIcon: ({ color }) => (
-            <Ionicons
-              name="server-outline"
-              size={22}
-              color={typeof color === "string" ? color : undefined}
-            />
-          ),
-        }}
-      />
     </Tabs>
   );
 }

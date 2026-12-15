@@ -36,7 +36,7 @@ export default function LoginScreen() {
   const generalError = inline && !hasFieldError ? inline.message : null;
 
   useEffect(() => {
-    if (isAuthenticated) router.replace("/(dashboard)/dev");
+    if (isAuthenticated) router.replace("/(dashboard)/user");
   }, [isAuthenticated]);
 
   return (
