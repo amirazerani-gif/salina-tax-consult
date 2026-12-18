@@ -1,0 +1,69 @@
+/**
+ * app/(dashboard)/owner/_layout.tsx
+ * Navigator for the `owner` dashboard group: the template's floating tab bar
+ * (AppTabBar) with the owner's grouped menu, and the app header.
+ *
+ * A screen becomes a tab when it has a `tabBarIcon` option, so adding a tab
+ * means adding a route file here and a <Tabs.Screen> below (and its row in
+ * lib/constants/DRAWER_CONFIG.ts). Screens without `tabBarIcon` (an invoice, the
+ * invoice form) are not in the bar; they are reached from other screens and
+ * get a back button. `backBehavior="history"` makes back return to the
+ * screen the user came from instead of the first tab.
+ *
+ * The bar floats over the content: scrollable screens add
+ * `insets.bottom + TAB_BAR_CLEARANCE` of bottom padding.
+ *
+ * The role check lives one level up, in app/(dashboard)/_layout.tsx.
+ */
+import { AppHeader } from "@/components/navigation/header";
+import { AppTabBar } from "@/components/navigation/tabbar";
+import { DRAWER_CONFIG } from "@/lib/constants/DRAWER_CONFIG";
+import { Ionicons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
+
+export default function OwnerLayout() {
+  return (
+    <Tabs
+      backBehavior="history"
+      tabBar={(props) => <AppTabBar {...props} menuSections={DRAWER_CONFIG.owner} />}
+      screenOptions={{
+        header: ({ options, route }) => (
+          <AppHeader
+            title={options.title ?? route.name}
+            back={options.tabBarIcon ? false : undefined}
+          />
+        ),
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "Dashboard",
+          tabBarIcon: ({ color }) => (
+            <Ionicons
+              name="grid-outline"
+              size={22}
+              color={typeof color === "string" ? color : undefined}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="invoices"
+        options={{
+          title: "Invoices",
+          tabBarIcon: ({ color }) => (
+            <Ionicons
+              name="document-text-outline"
+              size={22}
+              color={typeof color === "string" ? color : undefined}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen name="createInvoice/index" options={{ title: "New invoice" }} />
+      <Tabs.Screen name="createInvoice/[id]" options={{ title: "Edit invoice" }} />
+      <Tabs.Screen name="invoiceDetails/[id]" options={{ title: "Invoice" }} />
+    </Tabs>
+  );
+}

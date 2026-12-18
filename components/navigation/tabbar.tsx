@@ -8,8 +8,9 @@
  *  - Tabs: every screen registered in the layout with a `tabBarIcon` option
  *    appears here, in layout order, with the title and icon from that screen's
  *    options. Adding a tab never means editing this file.
- *  - Menu: the panel lists the same screens; account actions live in
- *    drawer-content.tsx. Tapping the Menu button again closes it.
+ *  - Menu: the panel lists the same screens, or, when `menuSections` is
+ *    passed, a grouped menu (see DrawerContent); account actions live in
+ *    drawerContent.tsx. Tapping the Menu button again closes it.
  *  - The bar floats over the screens. Give scrollable content bottom padding
  *    of `insets.bottom + TAB_BAR_CLEARANCE` so nothing hides behind it.
  *
@@ -22,19 +23,29 @@ import { useTheme } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import React, { useCallback, useRef, useState } from "react";
-import { Animated, Pressable, StyleSheet, View } from "react-native";
+import {
+  Animated,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import type { DrawerSection } from "@/lib/constants/DRAWER_CONFIG";
 import { DrawerContent, type DrawerLink } from "./drawerContent";
 
-export type AppTabBarProps =
-  NonNullable<React.ComponentProps<typeof Tabs>["tabBar"]> extends (
-    props: infer P,
-  ) => any
-    ? P
-    : never;
+export type AppTabBarProps = (NonNullable<
+  React.ComponentProps<typeof Tabs>["tabBar"]
+> extends (props: infer P) => any
+  ? P
+  : never) & {
+  /** A grouped menu for the panel, instead of one row per tab. */
+  menuSections?: DrawerSection[];
+};
 
 const BAR_HEIGHT = 60;
-/** Height of the open menu panel. Raise it if you add more rows. */
-const DRAWER_HEIGHT = 340;
+/** The open panel takes this share of the screen height, up to MAX_DRAWER_HEIGHT. */
+const DRAWER_SCREEN_SHARE = 0.72;
+const MAX_DRAWER_HEIGHT = 580;
 const MARGIN = 12;
 /** Bottom space a screen should reserve (in addition to the safe-area inset). */
 export const TAB_BAR_CLEARANCE = BAR_HEIGHT + MARGIN + 16;
@@ -44,8 +55,14 @@ export function AppTabBar({
   descriptors,
   navigateToTab,
   insets,
+  menuSections,
 }: AppTabBarProps) {
   const { theme } = useTheme();
+  const { height: screenHeight } = useWindowDimensions();
+  const DRAWER_HEIGHT = Math.min(
+    Math.round(screenHeight * DRAWER_SCREEN_SHARE),
+    MAX_DRAWER_HEIGHT,
+  );
   const [open, setOpen] = useState(false);
   // The panel stays mounted only while open or animating, so its hooks idle otherwise.
   const [mounted, setMounted] = useState(false);
@@ -110,7 +127,11 @@ export function AppTabBar({
       >
         {mounted && (
           <Animated.View style={{ height: DRAWER_HEIGHT, opacity: progress }}>
-            <DrawerContent links={links} onClose={() => setMenu(false)} />
+            <DrawerContent
+              links={links}
+              sections={menuSections}
+              onClose={() => setMenu(false)}
+            />
           </Animated.View>
         )}
 

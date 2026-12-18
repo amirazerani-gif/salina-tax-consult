@@ -9,15 +9,17 @@
  *  - waits for /me (the splash is already gone, so it shows a spinner)
  *  - offers a retry if /me cannot be loaded
  *  - sends accounts whose email is not verified to /verify-email
- *  - sends signed-in users who land outside a known group to DEFAULT_GROUP
+ *  - sends signed-in users who land outside a known group to their home
+ *    group ("owner" for an owner, otherwise "user")
+ *  - keeps everyone but owners out of the owner dashboard
  *
- * Adding a group (e.g. app/(dashboard)/admin/):
+ * Adding a dashboard (e.g. app/(dashboard)/admin/):
  *   1. create the folder with its _layout.tsx and screens
  *   2. add its name to VALID_DASHBOARD_GROUPS
+ *   3. add its role condition below, next to the owner one
  *
- * Roles: they are server state. Per-group role and permission checks go
- * here, reading `me.organizations` / `me.current_organization` (role and
- * permissions) from useMe(), and redirect to the matching group.
+ * The role is server state: `me.current_organization.role` from useMe(). This
+ * only guards navigation; the backend enforces permissions.
  */
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
@@ -28,9 +30,7 @@ import { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
 
 /** Top-level groups directly under (dashboard) that are valid destinations. */
-const VALID_DASHBOARD_GROUPS = ["user"];
-/** Where signed-in users land when no valid group is in the URL. */
-const DEFAULT_GROUP = "user";
+const VALID_DASHBOARD_GROUPS = ["user", "owner"];
 
 export default function DashboardLayout() {
   const { data: me, isPending, isError, refetch, isRefetching } = useMe();
@@ -41,14 +41,18 @@ export default function DashboardLayout() {
   const { theme, spacing } = useTheme();
 
   const verified = !!me?.email_verified;
+  const isOwner = me?.current_organization?.role === "owner";
   const currentGroup = segments[1];
   const knownGroup = VALID_DASHBOARD_GROUPS.includes(currentGroup);
+  // The owner dashboard needs the owner role.
+  const blocked = currentGroup === "owner" && !isOwner;
+  const homeGroup = isOwner ? "owner" : "user";
 
   useEffect(() => {
-    if (verified && !knownGroup) {
-      router.replace(`/(dashboard)/${DEFAULT_GROUP}` as any);
+    if (verified && (!knownGroup || blocked)) {
+      router.replace(`/(dashboard)/${homeGroup}` as any);
     }
-  }, [verified, knownGroup]);
+  }, [verified, knownGroup, blocked, homeGroup]);
 
   if (isError) {
     return (
@@ -95,7 +99,7 @@ export default function DashboardLayout() {
 
   if (!verified) return <Redirect href="/verify-email" />;
 
-  if (!knownGroup) {
+  if (!knownGroup || blocked) {
     // The effect above is redirecting; hold a spinner meanwhile.
     return (
       <View

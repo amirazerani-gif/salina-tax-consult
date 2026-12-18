@@ -54,7 +54,8 @@ export default function VerifyEmailScreen() {
     }
   }, [refetch]);
 
-  if (me?.email_verified) return <Redirect href="/(dashboard)/user" />;
+  // The dashboard layout decides which dashboard this user lands on.
+  if (me?.email_verified) return <Redirect href="/(dashboard)" />;
 
   const send = () =>
     resend(undefined, {

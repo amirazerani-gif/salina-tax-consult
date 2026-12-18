@@ -106,8 +106,26 @@ Built from the starter pack (tag v58.0.0), stripped, then wired to the real back
 ## Owner rules (do not break)
 - **Never change the template's sizing** (`theme/sizes.ts` control heights, the `typography.sizes` scale). It is the standard to build from. Pick from the existing sizes (xs to xxl); do not add new ones.
 - **Every piece of text uses `components/ui/text`.** No separate heading/label component with its own sizes. A compound component (title + eyebrow + icon…) is fine, but it renders the template `Text` inside.
-- **Large multi-section screens are split into section components** by section, in `components/<area>/<screen>/` (for example `components/public/home/heroSection.tsx`). The screen file only arranges the sections; copy/static data sits in a `content.ts` next to them.
+- **Large multi-section screens are split into section components**, one folder per screen (for example `components/public/home/heroSection.tsx`, `components/dashboard/owner/invoices/invoiceRow.tsx`). The screen file only arranges the sections; copy/static data sits in a `content.ts` next to them.
 - **This is an app, not a website:** no website-style footers or "back to the website" links. Auth screens have a back button; the public page ends with the CTA and the copyright line.
 
+## Folder structure (owner rules, do not break)
+- **Role dashboards are grouped under `dashboard`, then the role:** `screens/dashboard/<role>/`, `components/dashboard/<role>/` (for example `screens/dashboard/owner/`, `components/dashboard/user/`). Never `owner/dashboard`.
+- **Components are flat inside a role; only screens become folders.** Each screen has one folder with its own components: `components/dashboard/owner/invoices/` (Invoices screen), `invoiceDetails/` (Invoice details), `createInvoice/` (Create invoice), `dashboard/` (the dashboard home). No sub-groups such as `invoices/list` or `invoices/form`. Something used by one screen only lives in that screen's folder.
+- **Resources are grouped by role:** `hooks/resources/prod/owner/` for the owner's resources (`Dashboard.r.ts`, `Invoices.r.ts`). Resources every role uses (`Auth`, `User`, `Meta`, `Sessions`) stay in `hooks/resources/prod/`.
+- **Routes mirror the screens**, one folder per screen that needs one: `invoices.tsx` (list, a tab), `invoiceDetails/[id].tsx`, `createInvoice/index.tsx` and `createInvoice/[id].tsx` (the dual create/edit form: both render `CreateInvoiceScreen`; `[id]` is the one that gets an `id`). Route files only re-export a screen.
+- **The drawer menu is `lib/constants/DRAWER_CONFIG.ts`:** one entry per role (`DRAWER_CONFIG.owner`). Add a role's entry when its dashboard is created and pass it to `AppTabBar` as `menuSections` in that dashboard's `_layout.tsx`. There is no separate nav file.
+
+## Owner dashboard (`app/(dashboard)/owner`)
+- Role gate: in `app/(dashboard)/_layout.tsx`. The `owner` group needs `me.current_organization.role === "owner"`; anyone else is sent to `user`. Login and email verification only go to `/(dashboard)`; its index and layout decide where the user lands. A new dashboard is a folder under `app/(dashboard)/`, its name in `VALID_DASHBOARD_GROUPS`, and its role condition next to the owner one.
+- Shape: like every dashboard group, `owner/_layout.tsx` holds the navigator and the screens sit directly in the folder. It is `<Tabs>` with the template's `AppTabBar` and the grouped menu (Dashboard and Invoices are tabs). `invoiceDetails/[id]` and `createInvoice/*` are non-tab screens in the same navigator (no `tabBarIcon`: a back button and no bar button).
+- Shared screens for other roles will move to a shared folder later; keep role checks out of screens until then (the permission mapper wraps components later).
+- Menu rows with `ready: false` show as "Soon". To add a screen: route file, set `href`/`activePath` in `DRAWER_CONFIG`, drop `ready: false`, and register a `<Tabs.Screen>` in `owner/_layout.tsx` (with `tabBarIcon` if it is a tab).
+- Actions on a document come from the backend's `can` flags (`submit`, `reopen`, `edit`, `finalize`…), not from the status or role. The dashboard's `can` does the same for quick actions.
+- Every write in `Invoices.r.ts` invalidates the list, the document and the dashboard.
+- Forms: react-hook-form + zod (`components/dashboard/owner/createInvoice/schema.ts`). Drafts save incomplete by design; server 422 field errors are mapped back onto the fields. Kit controls `Select` and `DateField` (`@react-native-community/datetimepicker`) exist; use them instead of building selects or date inputs again.
+- Charts: `react-native-gifted-charts` (monthly documents bar chart).
+- Backend assumptions to confirm: the dashboard "Review" filters (`sending` = problem / not_sent, `status` = draft) against `/meta`; the JSON download takes the version `id` (`/invoices/{invoice}/versions/{version}`); status tones are derived by keyword (`lib/invoiceStatus.ts`) because the spec types statuses as strings.
+
 ## Not done yet
-Organization creation/switching, invitations, 2FA setup (`two_factor_setup_required`), the role dashboards and their permission checks.
+Notifications, received documents, customers & suppliers, legal entities (and the ASP appointment), team, plan & usage, audit log, data export, organization creation/switching, invitations, 2FA setup (`two_factor_setup_required`), credit notes / delete / refresh status on a document, and the other roles' dashboards and permission mapper.

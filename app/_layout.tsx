@@ -62,6 +62,18 @@ NetInfo.configure({
 });
 
 export { ErrorBoundary } from "expo-router";
+/**
+ * Where a guarded screen falls back to. A signed-out user who lands on a path
+ * that belongs to the signed-in side (both (tabs)/index and (dashboard)/index
+ * are "/") is redirected to the anchor, so it must be the public page.
+ * Without it expo-router picks the first screen alphabetically, which is
+ * (auth), and the user lands on the login screen. A signed-in user never gets
+ * here: (tabs) is guarded for them, so they fall back to (dashboard).
+ */
+export const unstable_settings = {
+  anchor: "(tabs)",
+};
+
 SplashScreen.preventAutoHideAsync();
 
 // ─── Root ─────────────────────────────────────────────────────
