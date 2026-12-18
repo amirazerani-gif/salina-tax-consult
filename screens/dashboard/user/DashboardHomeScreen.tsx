@@ -50,9 +50,9 @@ export default function DashboardHomeScreen() {
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.background }}
       contentContainerStyle={{
-        padding: spacing.lg,
+        padding: spacing.md,
         paddingBottom: insets.bottom + spacing.lg,
-        gap: spacing.lg,
+        gap: spacing.md,
         maxWidth: 720,
         width: "100%",
         alignSelf: "center",

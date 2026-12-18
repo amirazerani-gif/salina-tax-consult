@@ -65,7 +65,7 @@ export default function InvoicesScreen() {
   } = useInvoices({ ...filters, q });
 
   const header = (
-    <View style={{ gap: spacing.lg, paddingBottom: spacing.md }}>
+    <View style={{ gap: spacing.sm, paddingBottom: spacing.md }}>
       <InvoicesHeader canCreate={data?.canCreate ?? true} />
       <InvoiceFilterBar
         search={search}
@@ -80,7 +80,7 @@ export default function InvoicesScreen() {
     <FlatList
       style={{ flex: 1, backgroundColor: theme.background }}
       contentContainerStyle={{
-        padding: spacing.lg,
+        padding: spacing.md,
         paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
         gap: spacing.sm,
         maxWidth: 720,

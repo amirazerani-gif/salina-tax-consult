@@ -25,7 +25,9 @@ export default function OwnerLayout() {
   return (
     <Tabs
       backBehavior="history"
-      tabBar={(props) => <AppTabBar {...props} menuSections={DRAWER_CONFIG.owner} />}
+      tabBar={(props) => (
+        <AppTabBar {...props} menuSections={DRAWER_CONFIG.owner} />
+      )}
       screenOptions={{
         header: ({ options, route }) => (
           <AppHeader
@@ -61,8 +63,68 @@ export default function OwnerLayout() {
           ),
         }}
       />
-      <Tabs.Screen name="createInvoice/index" options={{ title: "New invoice" }} />
-      <Tabs.Screen name="createInvoice/[id]" options={{ title: "Edit invoice" }} />
+      <Tabs.Screen
+        name="createInvoice/index"
+        options={{ title: "New invoice" }}
+      />
+      <Tabs.Screen name="received" options={{ title: "Received" }} />
+      <Tabs.Screen
+        name="receivedDetails/[id]"
+        options={{ title: "Received invoice" }}
+      />
+      <Tabs.Screen
+        name="participants"
+        options={{
+          title: "Participants",
+          tabBarIcon: ({ color }) => (
+            <Ionicons
+              name="id-card-outline"
+              size={22}
+              color={typeof color === "string" ? color : undefined}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="createParticipant/index"
+        options={{ title: "Add customer or supplier" }}
+      />
+      <Tabs.Screen
+        name="createParticipant/[id]"
+        options={{ title: "Edit customer or supplier" }}
+      />
+      <Tabs.Screen
+        name="legal-entities"
+        options={{ title: "Legal entities" }}
+      />
+      <Tabs.Screen
+        name="createLegalEntity/index"
+        options={{ title: "Add legal entity" }}
+      />
+      <Tabs.Screen
+        name="createLegalEntity/[id]"
+        options={{ title: "Edit legal entity" }}
+      />
+      <Tabs.Screen
+        name="team"
+        options={{
+          title: "Team",
+          tabBarIcon: ({ color }) => (
+            <Ionicons
+              name="people-outline"
+              size={22}
+              color={typeof color === "string" ? color : undefined}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen name="billing" options={{ title: "Plan & usage" }} />
+      <Tabs.Screen name="audit-log" options={{ title: "Audit log" }} />
+      <Tabs.Screen name="data-export" options={{ title: "Data export" }} />
+      <Tabs.Screen
+        name="createInvoice/[id]"
+        options={{ title: "Edit invoice" }}
+      />
       <Tabs.Screen name="invoiceDetails/[id]" options={{ title: "Invoice" }} />
     </Tabs>
   );

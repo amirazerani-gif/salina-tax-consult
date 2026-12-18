@@ -112,7 +112,7 @@ Built from the starter pack (tag v58.0.0), stripped, then wired to the real back
 ## Folder structure (owner rules, do not break)
 - **Role dashboards are grouped under `dashboard`, then the role:** `screens/dashboard/<role>/`, `components/dashboard/<role>/` (for example `screens/dashboard/owner/`, `components/dashboard/user/`). Never `owner/dashboard`.
 - **Components are flat inside a role; only screens become folders.** Each screen has one folder with its own components: `components/dashboard/owner/invoices/` (Invoices screen), `invoiceDetails/` (Invoice details), `createInvoice/` (Create invoice), `dashboard/` (the dashboard home). No sub-groups such as `invoices/list` or `invoices/form`. Something used by one screen only lives in that screen's folder.
-- **Resources are grouped by role:** `hooks/resources/prod/owner/` for the owner's resources (`Dashboard.r.ts`, `Invoices.r.ts`). Resources every role uses (`Auth`, `User`, `Meta`, `Sessions`) stay in `hooks/resources/prod/`.
+- **Resources are grouped by role:** `hooks/resources/prod/owner/` for the owner's resources (`Dashboard`, `Invoices`, `Received`, `Participants`, `LegalEntities`, `Team`, `Billing`, `AuditLog`, `DataExports`). Resources every role uses (`Auth`, `User`, `Meta`, `Sessions`) stay in `hooks/resources/prod/`.
 - **Routes mirror the screens**, one folder per screen that needs one: `invoices.tsx` (list, a tab), `invoiceDetails/[id].tsx`, `createInvoice/index.tsx` and `createInvoice/[id].tsx` (the dual create/edit form: both render `CreateInvoiceScreen`; `[id]` is the one that gets an `id`). Route files only re-export a screen.
 - **The drawer menu is `lib/constants/DRAWER_CONFIG.ts`:** one entry per role (`DRAWER_CONFIG.owner`). Add a role's entry when its dashboard is created and pass it to `AppTabBar` as `menuSections` in that dashboard's `_layout.tsx`. There is no separate nav file.
 
@@ -127,5 +127,10 @@ Built from the starter pack (tag v58.0.0), stripped, then wired to the real back
 - Charts: `react-native-gifted-charts` (monthly documents bar chart).
 - Backend assumptions to confirm: the dashboard "Review" filters (`sending` = problem / not_sent, `status` = draft) against `/meta`; the JSON download takes the version `id` (`/invoices/{invoice}/versions/{version}`); status tones are derived by keyword (`lib/invoiceStatus.ts`) because the spec types statuses as strings.
 
+## Owner screens added in the second pass
+- Routes: `received`, `receivedDetails/[id]`, `participants`, `createParticipant/index|[id]`, `legal-entities`, `createLegalEntity/index|[id]`, `team`, `billing`, `audit-log`, `data-export`. All are non-tab screens in the owner navigator, reached from the drawer.
+- Role-level shared pieces (flat in `components/dashboard/owner/`): `pagedList` (infinite list shell), `screenHeader`, `screenState`, `confirmModal`, `filterDropdown`, `formFields` (`createFormFields<T>()` binds the kit controls to react-hook-form; `setServerErrors` maps 422s).
+- Backend assumptions to confirm: received `status` filter values `new | reviewed`; billing "documents this month" = `usage.plan_allowance` of `subscription.included_documents`; the ASP appointment card (shown only once `meta.partner` is set) posts `{ appointed_on: today, confirm: true }`; the export ZIP is read with `parseAs: "arrayBuffer"`; export "preparing" is read from the status text (`isPreparing` in `DataExports.r.ts`).
+
 ## Not done yet
-Notifications, received documents, customers & suppliers, legal entities (and the ASP appointment), team, plan & usage, audit log, data export, organization creation/switching, invitations, 2FA setup (`two_factor_setup_required`), credit notes / delete / refresh status on a document, and the other roles' dashboards and permission mapper.
+Notifications (shared by all roles), organization creation/switching, invitations (accepting), 2FA setup (`two_factor_setup_required`), profile/password/2FA settings, credit notes / delete / refresh status on a document, and the other roles' dashboards and permission mapper.

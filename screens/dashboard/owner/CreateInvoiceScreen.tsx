@@ -19,7 +19,7 @@ import {
   useInvoiceFormOptions,
 } from "@/hooks/resources/prod/owner/Invoices.r";
 import { useTheme } from "@/theme";
-import { router, Tabs, useLocalSearchParams } from "expo-router";
+import { router, Tabs, useIsFocused, useLocalSearchParams } from "expo-router";
 import React from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -33,7 +33,7 @@ function Centered({ children }: { children: React.ReactNode }) {
         alignItems: "center",
         justifyContent: "center",
         gap: spacing.md,
-        padding: spacing.lg,
+        padding: spacing.md,
         backgroundColor: theme.background,
       }}
     >
@@ -47,6 +47,9 @@ export default function InvoiceFormScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const editing = !!id;
+  // Tab screens stay mounted when you leave them, so the form is mounted only
+  // while this screen is focused and keyed by record: every visit starts fresh.
+  const focused = useIsFocused();
 
   const options = useInvoiceFormOptions();
   const detail = useInvoice(id);
@@ -101,9 +104,9 @@ export default function InvoiceFormScreen() {
           style={{ flex: 1, backgroundColor: theme.background }}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
-            padding: spacing.lg,
+            padding: spacing.md,
             paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
-            gap: spacing.lg,
+            gap: spacing.md,
             maxWidth: 720,
             width: "100%",
             alignSelf: "center",
@@ -118,7 +121,13 @@ export default function InvoiceFormScreen() {
               finalise.
             </Text>
           </View>
-          <InvoiceForm options={options.data} invoice={detail.data?.invoice} />
+          {focused ? (
+            <InvoiceForm
+              key={id ?? "new"}
+              options={options.data}
+              invoice={detail.data?.invoice}
+            />
+          ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
     );

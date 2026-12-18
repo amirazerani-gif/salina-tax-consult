@@ -77,9 +77,9 @@ export default function InvoiceDetailScreen() {
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.background }}
       contentContainerStyle={{
-        padding: spacing.lg,
+        padding: spacing.md,
         paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
-        gap: spacing.lg,
+        gap: spacing.md,
         maxWidth: 720,
         width: "100%",
         alignSelf: "center",
