@@ -5,7 +5,8 @@
  *   Links      `links`: one row per tab screen, with the account block under
  *              them. The tab bar builds it from its own screens.
  *   Sections   `sections`: a grouped menu (Overview, Invoicing, Company…)
- *              under the current organization's name and role, then the
+ *              under the organization switcher (the current organization's
+ *              name and role; opens the list of organizations), then the
  *              account block. The sections come from DRAWER_CONFIG
  *              (lib/constants/DRAWER_CONFIG.ts), one entry per role.
  *
@@ -19,6 +20,7 @@
  * It only navigates and renders. Sizing and animation belong to the tab bar;
  * content that overflows scrolls.
  */
+import { OrganizationSwitcher } from "@/components/navigation/organizationSwitcher";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -53,7 +55,6 @@ export function DrawerContent({ links, sections, onClose }: DrawerContentProps) 
   const pathname = usePathname();
   const { data: me } = useMe();
   const { mutate: logout, isPending } = useLogout();
-  const organization = me?.current_organization;
 
   const go = (href: Href) => {
     onClose();
@@ -73,41 +74,7 @@ export function DrawerContent({ links, sections, onClose }: DrawerContentProps) 
     >
       {sections ? (
         <>
-          {organization ? (
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: spacing.sm,
-                padding: spacing.sm,
-                borderRadius: radius.md,
-                borderWidth: 1,
-                borderColor: theme.border,
-                backgroundColor: theme.surfaceSecondary,
-              }}
-            >
-              <View
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: radius.sm,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: `${theme.primary}1F`,
-                }}
-              >
-                <Icon name="business-outline" size={18} color={theme.primary} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text semibold numberOfLines={1}>
-                  {organization.name}
-                </Text>
-                <Text size="sm" dim>
-                  {organization.role_label}
-                </Text>
-              </View>
-            </View>
-          ) : null}
+          <OrganizationSwitcher onClose={onClose} />
 
           {sections.map((section) => (
             <View key={section.title} style={{ gap: 2 }}>

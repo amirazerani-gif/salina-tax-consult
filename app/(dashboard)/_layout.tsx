@@ -9,9 +9,13 @@
  *  - waits for /me (the splash is already gone, so it shows a spinner)
  *  - offers a retry if /me cannot be loaded
  *  - sends accounts whose email is not verified to /verify-email
+ *  - holds users with no current organization on the organization setup
+ *    screen (create one, or pick one) before any dashboard can open
  *  - sends signed-in users who land outside a known group to their home
  *    group ("owner" for an owner, otherwise "user")
  *  - keeps everyone but owners out of the owner dashboard
+ *  - remounts the dashboard when the current organization changes
+ *  - lets every role open the shared routes (SHARED_ROUTES), e.g. newOrganization
  *
  * Adding a dashboard (e.g. app/(dashboard)/admin/):
  *   1. create the folder with its _layout.tsx and screens
@@ -24,6 +28,7 @@
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useMe } from "@/hooks/resources/prod/User.r";
+import OrganizationSetupScreen from "@/screens/dashboard/shared/OrganizationSetupScreen";
 import { useTheme } from "@/theme";
 import { Redirect, Slot, useRouter, useSegments } from "expo-router";
 import { useEffect } from "react";
@@ -31,6 +36,8 @@ import { ActivityIndicator, View } from "react-native";
 
 /** Top-level groups directly under (dashboard) that are valid destinations. */
 const VALID_DASHBOARD_GROUPS = ["user", "owner"];
+/** Routes directly under (dashboard) that every role can open. */
+const SHARED_ROUTES = ["newOrganization"];
 
 export default function DashboardLayout() {
   const { data: me, isPending, isError, refetch, isRefetching } = useMe();
@@ -41,18 +48,21 @@ export default function DashboardLayout() {
   const { theme, spacing } = useTheme();
 
   const verified = !!me?.email_verified;
+  const hasOrganization = !!me?.current_organization;
   const isOwner = me?.current_organization?.role === "owner";
   const currentGroup = segments[1];
-  const knownGroup = VALID_DASHBOARD_GROUPS.includes(currentGroup);
+  const knownGroup =
+    VALID_DASHBOARD_GROUPS.includes(currentGroup) ||
+    SHARED_ROUTES.includes(currentGroup);
   // The owner dashboard needs the owner role.
   const blocked = currentGroup === "owner" && !isOwner;
   const homeGroup = isOwner ? "owner" : "user";
 
   useEffect(() => {
-    if (verified && (!knownGroup || blocked)) {
+    if (verified && hasOrganization && (!knownGroup || blocked)) {
       router.replace(`/(dashboard)/${homeGroup}` as any);
     }
-  }, [verified, knownGroup, blocked, homeGroup]);
+  }, [verified, hasOrganization, knownGroup, blocked, homeGroup]);
 
   if (isError) {
     return (
@@ -99,6 +109,9 @@ export default function DashboardLayout() {
 
   if (!verified) return <Redirect href="/verify-email" />;
 
+  // No current organization: nothing else can load, so block here first.
+  if (!hasOrganization) return <OrganizationSetupScreen me={me} />;
+
   if (!knownGroup || blocked) {
     // The effect above is redirecting; hold a spinner meanwhile.
     return (
@@ -115,5 +128,7 @@ export default function DashboardLayout() {
     );
   }
 
-  return <Slot />;
+  // Keyed by the organization: switching remounts every dashboard screen, so
+  // no tab, filter or form of the old organization survives the switch.
+  return <Slot key={me.current_organization?.id} />;
 }
