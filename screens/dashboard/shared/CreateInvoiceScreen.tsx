@@ -33,7 +33,7 @@ function Centered({ children }: { children: React.ReactNode }) {
         alignItems: "center",
         justifyContent: "center",
         gap: spacing.md,
-        padding: spacing.md,
+        padding: spacing.lg,
         backgroundColor: theme.background,
       }}
     >
@@ -54,7 +54,12 @@ export default function InvoiceFormScreen() {
   const options = useInvoiceFormOptions();
   const detail = useInvoice(id);
 
-  const title = editing ? "Edit invoice" : "New invoice";
+  const original = detail.data?.invoice.original_invoice;
+  const title = !editing
+    ? "New invoice"
+    : original
+      ? `Edit credit note for ${original.invoice_number}`
+      : "Edit invoice";
   const loading = options.isPending || (editing && detail.isPending);
   const failed = options.isError || (editing && detail.isError);
 
@@ -104,9 +109,9 @@ export default function InvoiceFormScreen() {
           style={{ flex: 1, backgroundColor: theme.background }}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
-            padding: spacing.md,
+            padding: spacing.lg,
             paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
-            gap: spacing.md,
+            gap: spacing.lg,
             maxWidth: 720,
             width: "100%",
             alignSelf: "center",

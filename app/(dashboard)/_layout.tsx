@@ -11,8 +11,9 @@
  *  - sends accounts whose email is not verified to /verify-email
  *  - holds users with no current organization on the organization setup
  *    screen (create one, or pick one) before any dashboard can open
- *  - sends signed-in users who land outside a known group to their home
- *    group ("owner" for an owner, otherwise "user")
+ *  - sends signed-in users who land outside a known group to their role's
+ *    dashboard group
+ *  - shows NoDashboardScreen when the role has no mobile dashboard (admin)
  *  - keeps each role in its own dashboard (owner, accountant, member, viewer)
  *  - remounts the dashboard when the current organization changes
  *  - lets every role open the shared routes (SHARED_ROUTES), e.g. newOrganization
@@ -28,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useMe } from "@/hooks/resources/prod/User.r";
 import { setDashboardGroup } from "@/lib/dashboardPath";
+import NoDashboardScreen from "@/screens/dashboard/shared/NoDashboardScreen";
 import OrganizationSetupScreen from "@/screens/dashboard/shared/OrganizationSetupScreen";
 import { useTheme } from "@/theme";
 import { Redirect, Slot, useRouter, useSegments } from "expo-router";
@@ -37,11 +39,11 @@ import { ActivityIndicator, View } from "react-native";
 /**
  * The role dashboards. A role's group has the role's name; the role comes
  * from `me.current_organization.role`. Roles without a mobile dashboard
- * (admin) fall back to the "user" group.
+ * (admin) get NoDashboardScreen.
  */
 const ROLE_GROUPS = ["owner", "accountant", "member", "viewer"];
 /** Top-level groups directly under (dashboard) that are valid destinations. */
-const VALID_DASHBOARD_GROUPS = ["user", ...ROLE_GROUPS];
+const VALID_DASHBOARD_GROUPS = ROLE_GROUPS;
 /** Routes directly under (dashboard) that every role can open. */
 const SHARED_ROUTES = ["newOrganization"];
 
@@ -63,15 +65,15 @@ export default function DashboardLayout() {
     SHARED_ROUTES.includes(currentGroup);
   // A role dashboard needs that role: everyone else is sent to their own.
   const blocked = ROLE_GROUPS.includes(currentGroup) && currentGroup !== roleGroup;
-  const homeGroup = roleGroup ?? "user";
+  const homeGroup = roleGroup ?? "";
   // Shared screens build their routes from this (lib/dashboardPath.ts).
-  setDashboardGroup(homeGroup);
+  if (roleGroup) setDashboardGroup(roleGroup);
 
   useEffect(() => {
-    if (verified && hasOrganization && (!knownGroup || blocked)) {
+    if (verified && hasOrganization && roleGroup && (!knownGroup || blocked)) {
       router.replace(`/(dashboard)/${homeGroup}` as any);
     }
-  }, [verified, hasOrganization, knownGroup, blocked, homeGroup]);
+  }, [verified, hasOrganization, roleGroup, knownGroup, blocked, homeGroup]);
 
   if (isError) {
     return (
@@ -120,6 +122,9 @@ export default function DashboardLayout() {
 
   // No current organization: nothing else can load, so block here first.
   if (!hasOrganization) return <OrganizationSetupScreen me={me} />;
+
+  // A role with no mobile dashboard has nowhere to be sent.
+  if (!roleGroup) return <NoDashboardScreen me={me} />;
 
   if (!knownGroup || blocked) {
     // The effect above is redirecting; hold a spinner meanwhile.

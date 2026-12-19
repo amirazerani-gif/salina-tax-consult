@@ -1,8 +1,8 @@
 /**
  * components/dashboard/shared/invoiceDetails/documentHeader.tsx
  * The title block of a document: "Tax invoice INV-000002" (or "(draft)" while
- * it has no number), its status badges and, on a credit note, the link to the
- * invoice it credits.
+ * it has no number), its status badges, on a credit note the link to the
+ * invoice it credits and, on an invoice, links to the credit notes made from it.
  */
 import { dashboardPath } from "@/lib/dashboardPath";
 import { TextLink } from "@/components/auth/textLink";
@@ -52,6 +52,27 @@ export function DocumentHeader({ invoice }: { invoice: Invoice }) {
           >
             {original.invoice_number}
           </TextLink>
+        </View>
+      ) : null}
+      {invoice.credit_notes.length > 0 ? (
+        <View style={{ flexDirection: "row", gap: spacing.xs, flexWrap: "wrap" }}>
+          <Text size="sm" dim>
+            Credit notes
+          </Text>
+          {invoice.credit_notes.map((note) => (
+            <TextLink
+              key={note.id}
+              size="sm"
+              onPress={() =>
+                router.push({
+                  pathname: dashboardPath("invoiceDetails/[id]"),
+                  params: { id: note.id },
+                })
+              }
+            >
+              {note.invoice_number ?? "Draft"}
+            </TextLink>
+          ))}
         </View>
       ) : null}
     </View>

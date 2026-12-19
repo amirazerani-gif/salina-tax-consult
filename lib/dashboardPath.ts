@@ -16,7 +16,7 @@
  * React. The result is loosely typed on purpose: the typed-routes union
  * cannot know the group.
  */
-let group = "user";
+let group = "owner";
 
 export function setDashboardGroup(next: string) {
   group = next;
@@ -26,3 +26,4 @@ export function dashboardPath(path = ""): any {
   const rest = path.replace(/^\//, "");
   return rest ? `/(dashboard)/${group}/${rest}` : `/(dashboard)/${group}`;
 }
+

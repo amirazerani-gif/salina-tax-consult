@@ -47,8 +47,8 @@ export type DrawerLink = {
 type DrawerContentProps = {
   links: DrawerLink[];
   sections?: DrawerSection[];
-  /** The role's settings screen. Without it the button opens the account home. */
-  settingsHref?: Href;
+  /** The role's settings screen; the account button opens it. */
+  settingsHref: Href;
   /** Closes the panel. Called before navigating away. */
   onClose: () => void;
 };
@@ -167,20 +167,12 @@ export function DrawerContent({ links, sections, settingsHref, onClose }: Drawer
         </View>
         <View style={{ flexDirection: "row", gap: spacing.sm }}>
           <View style={{ flex: 1 }}>
-            {settingsHref ? (
-              <Button
-                title="Settings"
-                leftIcon="settings-outline"
-                variant="outline"
-                onPress={() => go(settingsHref)}
-              />
-            ) : (
-              <Button
-                title="Account"
-                variant="outline"
-                onPress={() => go("/(dashboard)/user")}
-              />
-            )}
+            <Button
+              title="Settings"
+              leftIcon="settings-outline"
+              variant="outline"
+              onPress={() => go(settingsHref)}
+            />
           </View>
           <View style={{ flex: 1 }}>
             <Button

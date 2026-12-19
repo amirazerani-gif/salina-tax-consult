@@ -72,6 +72,7 @@ export default function AccountantLayout() {
       <Tabs.Screen name="createParticipant/[id]" options={{ title: "Edit customer or supplier" }} />
       <Tabs.Screen name="legal-entities" options={{ title: "Legal entities" }} />
       <Tabs.Screen name="audit-log" options={{ title: "Audit log" }} />
+      <Tabs.Screen name="notifications" options={{ title: "Notifications" }} />
       <Tabs.Screen name="profile" options={{ title: "Settings" }} />
       <Tabs.Screen name="createInvoice/[id]" options={{ title: "Edit invoice" }} />
       <Tabs.Screen name="invoiceDetails/[id]" options={{ title: "Invoice" }} />

@@ -8,15 +8,22 @@
  *   can.reopen    "Reopen"     asks for a reason (ReopenModal), reopens as draft
  *   can.edit      "Edit"       opens the form on this document
  *   can.finalize  "Finalise"   finalises straight away
+ *   can.creditNote "Create credit note" creates a credit note draft from this
+ *                 invoice and opens it in the form to adjust and give a reason
+ *   can.delete    "Delete"     asks to confirm (ConfirmModal), deletes the
+ *                 draft and returns to the list
  *
  * After each action the hooks refresh the document, the list and the
  * dashboard; the screen re-renders with the new status and `can`.
  */
 import { dashboardPath } from "@/lib/dashboardPath";
 import { inlineErrors } from "@/components/auth/formError";
+import { ConfirmModal } from "@/components/dashboard/shared/confirmModal";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import {
+  useCreateCreditNote,
+  useDeleteInvoice,
   useFinalizeInvoice,
   useReopenInvoice,
   useSubmitInvoice,
@@ -30,7 +37,7 @@ import { ReopenModal } from "./reopenModal";
 import { SubmitModal } from "./submitModal";
 
 export function DocumentActions({ detail }: { detail: InvoiceDetail }) {
-  const { spacing } = useTheme();
+  const { theme, spacing } = useTheme();
   const { invoice, can } = detail;
   const path = { params: { path: { invoice: invoice.id } } };
   const name = `${invoice.document_type_label} ${invoice.invoice_number ?? ""}`.trim();
@@ -40,8 +47,22 @@ export function DocumentActions({ detail }: { detail: InvoiceDetail }) {
   const submit = useSubmitInvoice();
   const reopen = useReopenInvoice();
   const finalize = useFinalizeInvoice();
+  const creditNote = useCreateCreditNote();
+  const remove = useDeleteInvoice();
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
-  if (!(can.submit || can.reopen || can.edit || can.finalize)) return null;
+  if (
+    !(
+      can.submit ||
+      can.reopen ||
+      can.edit ||
+      can.finalize ||
+      can.creditNote ||
+      can.delete
+    )
+  ) {
+    return null;
+  }
 
   return (
     <>
@@ -89,7 +110,56 @@ export function DocumentActions({ detail }: { detail: InvoiceDetail }) {
             }
           />
         ) : null}
+        {can.creditNote ? (
+          <Button
+            title="Create credit note"
+            variant="outline"
+            fullWidth={false}
+            loading={creditNote.isPending}
+            onPress={() =>
+              creditNote.mutate(path, {
+                onSuccess: (res) => {
+                  toast.success("Credit note draft created", res.message);
+                  router.push({
+                    pathname: dashboardPath("createInvoice/[id]"),
+                    params: { id: res.data.invoice.id },
+                  });
+                },
+              })
+            }
+          />
+        ) : null}
+        {can.delete ? (
+          <Button
+            title="Delete"
+            fullWidth={false}
+            style={{ backgroundColor: theme.error }}
+            onPress={() => setDeleteOpen(true)}
+            variant="ghost"
+            labelColor={theme.textInverse}
+          />
+        ) : null}
       </View>
+
+      <ConfirmModal
+        visible={deleteOpen}
+        title={`Delete ${invoice.invoice_number ? name : "this draft"}`}
+        message="This draft will be deleted for good. This can't be undone."
+        confirmLabel="Delete"
+        destructive
+        loading={remove.isPending}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={() =>
+          remove.mutate(path, {
+            onSuccess: (res) => {
+              setDeleteOpen(false);
+              toast.success("Draft deleted", res.message);
+              router.replace(dashboardPath("invoices"));
+            },
+            onError: () => setDeleteOpen(false),
+          })
+        }
+      />
 
       <SubmitModal
         visible={submitOpen}

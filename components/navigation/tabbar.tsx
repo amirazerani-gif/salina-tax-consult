@@ -41,7 +41,7 @@ export type AppTabBarProps = (NonNullable<
   /** A grouped menu for the panel, instead of one row per tab. */
   menuSections?: DrawerSection[];
   /** The role's settings screen; the drawer's account button opens it. */
-  settingsHref?: Href;
+  settingsHref: Href;
 };
 
 const BAR_HEIGHT = 60;

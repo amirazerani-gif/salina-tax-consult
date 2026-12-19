@@ -1,8 +1,8 @@
 /**
  * components/navigation/header.tsx
  * The signed-in header: a back button (when there is somewhere to go back
- * to), the screen title, and on the right an avatar that opens the account
- * area. The public side has its own header (publicHeader.tsx).
+ * to), the screen title, and on the right a bell with the unread
+ * notifications count and an avatar that opens the Settings screen. The public side has its own header (publicHeader.tsx).
  *
  * Use it as the `header` option of any navigator, passing only a title:
  *   <Stack screenOptions={{ header: ({ options, route }) => (
@@ -17,7 +17,9 @@
  */
 import { Avatar } from "@/components/ui/avatar";
 import { Text } from "@/components/ui/text";
+import { useUnreadCount } from "@/hooks/resources/prod/Notifications.r";
 import { useMe } from "@/hooks/resources/prod/User.r";
+import { dashboardPath } from "@/lib/dashboardPath";
 import { useTheme } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useCanGoBack } from "expo-router";
@@ -37,6 +39,7 @@ export function AppHeader({ title, back }: AppHeaderProps) {
   const { data: me } = useMe();
   const canGoBack = useCanGoBack();
   const showBack = back ?? canGoBack;
+  const { data: unread = 0 } = useUnreadCount();
 
   return (
     <View
@@ -71,11 +74,48 @@ export function AppHeader({ title, back }: AppHeaderProps) {
           {title}
         </Text>
 
+        {(
+          <Pressable
+            onPress={() => router.push(dashboardPath("notifications"))}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={
+              unread > 0 ? `Notifications, ${unread} unread` : "Notifications"
+            }
+          >
+            <Ionicons
+              name="notifications-outline"
+              size={22}
+              color={theme.textPrimary}
+            />
+            {unread > 0 ? (
+              <View
+                style={{
+                  position: "absolute",
+                  top: -5,
+                  right: -6,
+                  minWidth: 16,
+                  height: 16,
+                  paddingHorizontal: 4,
+                  borderRadius: 8,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: theme.error,
+                }}
+              >
+                <Text size="xs" semibold style={{ color: "#fff", fontSize: 10, lineHeight: 12 }}>
+                  {unread > 99 ? "99+" : unread}
+                </Text>
+              </View>
+            ) : null}
+          </Pressable>
+        )}
+
         <Pressable
-          onPress={() => router.push("/(dashboard)/user")}
+          onPress={() => router.push(dashboardPath("profile"))}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Open account"
+          accessibilityLabel="Open settings"
         >
           <Avatar name={me?.name} size={32} />
         </Pressable>

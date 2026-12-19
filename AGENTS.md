@@ -110,7 +110,7 @@ Built from the starter pack (tag v58.0.0), stripped, then wired to the real back
 - **This is an app, not a website:** no website-style footers or "back to the website" links. Auth screens have a back button; the public page ends with the CTA and the copyright line.
 
 ## Folder structure (owner rules, do not break)
-- **Role dashboards are grouped under `dashboard`, then the role:** `screens/dashboard/<role>/`, `components/dashboard/<role>/` (for example `screens/dashboard/owner/`, `components/dashboard/user/`). Never `owner/dashboard`.
+- **Role dashboards are grouped under `dashboard`, then the role:** `screens/dashboard/<role>/`, `components/dashboard/<role>/` (for example `screens/dashboard/owner/`, `components/dashboard/shared/`). Never `owner/dashboard`.
 - **Components are flat inside a role; only screens become folders.** Each screen has one folder with its own components: `components/dashboard/owner/invoices/` (Invoices screen), `invoiceDetails/` (Invoice details), `createInvoice/` (Create invoice), `dashboard/` (the dashboard home). No sub-groups such as `invoices/list` or `invoices/form`. Something used by one screen only lives in that screen's folder.
 - **Resources are grouped by role:** `hooks/resources/prod/owner/` for the owner's resources (`Dashboard`, `Invoices`, `Received`, `Participants`, `LegalEntities`, `Team`, `Billing`, `AuditLog`, `DataExports`). Resources every role uses (`Auth`, `User`, `Meta`, `Sessions`) stay in `hooks/resources/prod/`.
 - **Routes mirror the screens**, one folder per screen that needs one: `invoices.tsx` (list, a tab), `invoiceDetails/[id].tsx`, `createInvoice/index.tsx` and `createInvoice/[id].tsx` (the dual create/edit form: both render `CreateInvoiceScreen`; `[id]` is the one that gets an `id`). Route files only re-export a screen.
@@ -137,7 +137,7 @@ Notifications (shared by all roles), organization creation/switching, invitation
 
 ## Shared screens and permissions
 - Screens that more than one role uses live in `screens/dashboard/shared/`, their components in `components/dashboard/shared/<screen>/` and their resources in `hooks/resources/prod/`. Role-only screens (team, plan & usage, data export, the legal entity form) stay in the role's folder.
-- Routes stay per dashboard: `app/(dashboard)/<role>/<route>.tsx` re-exports the shared screen. The role groups are owner, accountant, member and viewer (`ROLE_GROUPS` in `app/(dashboard)/_layout.tsx`); admin has no mobile dashboard yet and lands on `user`.
+- Routes stay per dashboard: `app/(dashboard)/<role>/<route>.tsx` re-exports the shared screen. The role groups are owner, accountant, member and viewer (`ROLE_GROUPS` in `app/(dashboard)/_layout.tsx`); admin has no mobile dashboard yet and sees `NoDashboardScreen` (switch organization or log out). There is no `user` group.
 - Never hard-code `/(dashboard)/owner/…` in a shared file. Use `dashboardPath("invoiceDetails/[id]")` (`lib/dashboardPath.ts`), which builds the route in the dashboard the user is in.
 - Permissions: ask for a permission, never a role. Wrap UI in `<Can permission="invoices.create">…</Can>` (`components/permissions/can.tsx`), or use `usePermissions().can(…)` for decisions in code. The vocabulary and the mapper are in `lib/permissions.ts`; the permissions come from `me.current_organization.permissions`. This only hides UI: the backend enforces.
 - To add a role dashboard: a folder `app/(dashboard)/<role>/` with its `_layout.tsx` and route files, the role in `ROLE_GROUPS`, and a menu in `DRAWER_CONFIG`.

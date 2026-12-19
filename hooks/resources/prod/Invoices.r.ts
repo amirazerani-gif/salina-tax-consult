@@ -12,14 +12,16 @@
  *   useFinalizeInvoice()         mutate({ params: { path: { invoice } } })
  *   useReopenInvoice()           mutate({ params: { path: { invoice } }, body: { reason } })
  *   useSubmitInvoice()           mutate({ params: { path: { invoice } } })
+ *   useCreateCreditNote()        mutate({ params: { path: { invoice } } }) → a credit note draft
+ *   useDeleteInvoice()           mutate({ params: { path: { invoice } } }) (drafts never finalised)
  *   useDownloadInvoiceVersion()  mutate({ invoiceId, version }) → saves and shares the JSON
  *
  * Every write invalidates the list, the document and the dashboard, which
  * show the same numbers. Form hooks set `skipGlobalError` so the form shows
  * 4xx inline; the action hooks (finalise, reopen, submit) leave the toast on.
  *
- * Not here yet: delete, credit note, refresh status (see `can` on a
- * document), and the received-documents resource.
+ * Not here yet: refresh status (see `can` on a document). Received
+ * documents have their own resource (Received.r.ts).
  */
 import { client } from "@/api/client";
 import { nextLaravelPage } from "@/api/pagination";
@@ -149,6 +151,36 @@ export function useSubmitInvoice() {
   const refresh = useRefreshAfterWrite();
   return $api.useMutation("post", "/invoices/{invoice}/submit", {
     onSuccess: (_res, vars) => refresh(vars.params.path.invoice),
+  });
+}
+
+/**
+ * Creates a credit note draft copying an invoice's lines (`can.creditNote`).
+ * The invoice's own `credit_notes` list changes, so it is refreshed too.
+ */
+export function useCreateCreditNote() {
+  const refresh = useRefreshAfterWrite();
+  return $api.useMutation("post", "/invoices/{invoice}/credit-note", {
+    onSuccess: (_res, vars) => refresh(vars.params.path.invoice),
+  });
+}
+
+/**
+ * Deletes a draft that was never finalised (`can.delete`). The document no
+ * longer exists, so its cache entry is removed rather than refetched (that
+ * would 404); the list, the dashboard and, for a credit note, the invoice it
+ * credited are refreshed.
+ */
+export function useDeleteInvoice() {
+  const queryClient = useQueryClient();
+  const refresh = useRefreshAfterWrite();
+  return $api.useMutation("delete", "/invoices/{invoice}", {
+    onSuccess: (_res, vars) => {
+      queryClient.removeQueries({
+        queryKey: invoiceOptions(vars.params.path.invoice).queryKey,
+      });
+      return refresh();
+    },
   });
 }
 

@@ -75,6 +75,7 @@ export default function OwnerLayout() {
       <Tabs.Screen name="team" options={{ title: "Team" }} />
       <Tabs.Screen name="billing" options={{ title: "Plan & usage" }} />
       <Tabs.Screen name="audit-log" options={{ title: "Audit log" }} />
+      <Tabs.Screen name="notifications" options={{ title: "Notifications" }} />
       <Tabs.Screen name="profile" options={{ title: "Settings" }} />
       <Tabs.Screen name="data-export" options={{ title: "Data export" }} />
       <Tabs.Screen name="createInvoice/[id]" options={{ title: "Edit invoice" }} />
