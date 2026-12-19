@@ -21,7 +21,7 @@
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { Tabs } from "expo-router";
+import { Tabs, type Href } from "expo-router";
 import React, { useCallback, useRef, useState } from "react";
 import {
   Animated,
@@ -40,6 +40,8 @@ export type AppTabBarProps = (NonNullable<
   : never) & {
   /** A grouped menu for the panel, instead of one row per tab. */
   menuSections?: DrawerSection[];
+  /** The role's settings screen; the drawer's account button opens it. */
+  settingsHref?: Href;
 };
 
 const BAR_HEIGHT = 60;
@@ -56,6 +58,7 @@ export function AppTabBar({
   navigateToTab,
   insets,
   menuSections,
+  settingsHref,
 }: AppTabBarProps) {
   const { theme } = useTheme();
   const { height: screenHeight } = useWindowDimensions();
@@ -130,6 +133,7 @@ export function AppTabBar({
             <DrawerContent
               links={links}
               sections={menuSections}
+              settingsHref={settingsHref}
               onClose={() => setMenu(false)}
             />
           </Animated.View>

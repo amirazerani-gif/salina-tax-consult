@@ -14,8 +14,9 @@
  * does nothing, so the whole menu can be laid out before every screen exists;
  * flip `ready` when the screen lands.
  *
- * The account block: avatar, name, email, an "Account" button (the account
- * page every role can open) and "Sign out".
+ * The account block: avatar, name, email, a "Settings" button with a gear
+ * (the role's settings screen; a role without one keeps an "Account" button)
+ * and "Sign out".
  *
  * It only navigates and renders. Sizing and animation belong to the tab bar;
  * content that overflows scrolls.
@@ -46,11 +47,13 @@ export type DrawerLink = {
 type DrawerContentProps = {
   links: DrawerLink[];
   sections?: DrawerSection[];
+  /** The role's settings screen. Without it the button opens the account home. */
+  settingsHref?: Href;
   /** Closes the panel. Called before navigating away. */
   onClose: () => void;
 };
 
-export function DrawerContent({ links, sections, onClose }: DrawerContentProps) {
+export function DrawerContent({ links, sections, settingsHref, onClose }: DrawerContentProps) {
   const { theme, spacing, radius } = useTheme();
   const pathname = usePathname();
   const { data: me } = useMe();
@@ -164,11 +167,20 @@ export function DrawerContent({ links, sections, onClose }: DrawerContentProps) 
         </View>
         <View style={{ flexDirection: "row", gap: spacing.sm }}>
           <View style={{ flex: 1 }}>
-            <Button
-              title="Account"
-              variant="outline"
-              onPress={() => go("/(dashboard)/user")}
-            />
+            {settingsHref ? (
+              <Button
+                title="Settings"
+                leftIcon="settings-outline"
+                variant="outline"
+                onPress={() => go(settingsHref)}
+              />
+            ) : (
+              <Button
+                title="Account"
+                variant="outline"
+                onPress={() => go("/(dashboard)/user")}
+              />
+            )}
           </View>
           <View style={{ flex: 1 }}>
             <Button
