@@ -21,12 +21,12 @@ import {
   useAppointAsp,
   useRemoveAspAppointment,
   type LegalEntity,
-} from "@/hooks/resources/prod/owner/LegalEntities.r";
+} from "@/hooks/resources/prod/LegalEntities.r";
 import { formatDate, toDateOnly } from "@/lib/format";
 import { useTheme } from "@/theme";
 import React from "react";
 import { View } from "react-native";
-import { aspStatus } from "../legalEntities/content";
+import { aspStatus } from "@/components/dashboard/shared/legalEntities/content";
 
 export function AspAppointment({
   entity,

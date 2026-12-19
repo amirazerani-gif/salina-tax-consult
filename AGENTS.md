@@ -134,3 +134,10 @@ Built from the starter pack (tag v58.0.0), stripped, then wired to the real back
 
 ## Not done yet
 Notifications (shared by all roles), organization creation/switching, invitations (accepting), 2FA setup (`two_factor_setup_required`), profile/password/2FA settings, credit notes / delete / refresh status on a document, and the other roles' dashboards and permission mapper.
+
+## Shared screens and permissions
+- Screens that more than one role uses live in `screens/dashboard/shared/`, their components in `components/dashboard/shared/<screen>/` and their resources in `hooks/resources/prod/`. Role-only screens (team, plan & usage, data export, the legal entity form) stay in the role's folder.
+- Routes stay per dashboard: `app/(dashboard)/<role>/<route>.tsx` re-exports the shared screen. The role groups are owner, accountant, member and viewer (`ROLE_GROUPS` in `app/(dashboard)/_layout.tsx`); admin has no mobile dashboard yet and lands on `user`.
+- Never hard-code `/(dashboard)/owner/…` in a shared file. Use `dashboardPath("invoiceDetails/[id]")` (`lib/dashboardPath.ts`), which builds the route in the dashboard the user is in.
+- Permissions: ask for a permission, never a role. Wrap UI in `<Can permission="invoices.create">…</Can>` (`components/permissions/can.tsx`), or use `usePermissions().can(…)` for decisions in code. The vocabulary and the mapper are in `lib/permissions.ts`; the permissions come from `me.current_organization.permissions`. This only hides UI: the backend enforces.
+- To add a role dashboard: a folder `app/(dashboard)/<role>/` with its `_layout.tsx` and route files, the role in `ROLE_GROUPS`, and a menu in `DRAWER_CONFIG`.

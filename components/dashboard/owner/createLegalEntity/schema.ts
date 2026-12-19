@@ -13,7 +13,7 @@
 import type {
   LegalEntity,
   LegalEntityBody,
-} from "@/hooks/resources/prod/owner/LegalEntities.r";
+} from "@/hooks/resources/prod/LegalEntities.r";
 import { z } from "zod";
 
 export const legalEntitySchema = z.object({

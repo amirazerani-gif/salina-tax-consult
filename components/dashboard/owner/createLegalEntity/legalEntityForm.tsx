@@ -15,14 +15,14 @@ import { FormError } from "@/components/auth/formError";
 import {
   createFormFields,
   setServerErrors,
-} from "@/components/dashboard/owner/formFields";
+} from "@/components/dashboard/shared/formFields";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import {
   useCreateLegalEntity,
   useUpdateLegalEntity,
   type LegalEntity,
-} from "@/hooks/resources/prod/owner/LegalEntities.r";
+} from "@/hooks/resources/prod/LegalEntities.r";
 import { useTheme } from "@/theme";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";

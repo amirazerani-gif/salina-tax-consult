@@ -3,4 +3,4 @@
  * dashboard for now and moves to the shared screens later. The screen is in
  * screens/dashboard/owner.
  */
-export { default } from "@/screens/dashboard/owner/ProfileScreen";
+export { default } from "@/screens/dashboard/shared/ProfileScreen";

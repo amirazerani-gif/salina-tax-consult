@@ -34,6 +34,89 @@ export type DrawerSection = { title: string; items: DrawerNavItem[] };
 
 const OWNER = "/(dashboard)/owner" as const;
 
+/**
+ * The menu of the roles that share the same screens: Overview, Invoicing and
+ * a short Company section (Legal entities, plus the Audit log for a role with
+ * `audit.view`). What a role may do inside each screen is decided by the
+ * permission wrappers, not here.
+ */
+function roleMenu(group: string, opts: { auditLog: boolean }): DrawerSection[] {
+  const base = `/(dashboard)/${group}`;
+  const at = (path = "") => `${base}${path}` as Href;
+  return [
+    {
+      title: "Overview",
+      items: [
+        {
+          key: "dashboard",
+          title: "Dashboard",
+          icon: "grid-outline",
+          href: at(),
+          activePath: `/${group}`,
+          exact: true,
+        },
+        {
+          key: "notifications",
+          title: "Notifications",
+          icon: "notifications-outline",
+          href: at(),
+          activePath: `/${group}/notifications`,
+          ready: false,
+        },
+      ],
+    },
+    {
+      title: "Invoicing",
+      items: [
+        {
+          key: "invoices",
+          title: "Invoices",
+          icon: "document-text-outline",
+          href: at("/invoices"),
+          activePath: `/${group}/invoices`,
+        },
+        {
+          key: "received",
+          title: "Received",
+          icon: "file-tray-outline",
+          href: at("/received"),
+          activePath: `/${group}/received`,
+        },
+        {
+          key: "participants",
+          title: "Customers & suppliers",
+          icon: "id-card-outline",
+          href: at("/participants"),
+          activePath: `/${group}/participants`,
+        },
+      ],
+    },
+    {
+      title: "Company",
+      items: [
+        {
+          key: "legal-entities",
+          title: "Legal entities",
+          icon: "business-outline",
+          href: at("/legal-entities"),
+          activePath: `/${group}/legal-entities`,
+        },
+        ...(opts.auditLog
+          ? [
+              {
+                key: "audit",
+                title: "Audit log",
+                icon: "reader-outline" as const,
+                href: at("/audit-log"),
+                activePath: `/${group}/audit-log`,
+              },
+            ]
+          : []),
+      ],
+    },
+  ];
+}
+
 export const DRAWER_CONFIG = {
   owner: [
     {
@@ -124,4 +207,7 @@ export const DRAWER_CONFIG = {
       ],
     },
   ],
+  accountant: roleMenu("accountant", { auditLog: true }),
+  member: roleMenu("member", { auditLog: false }),
+  viewer: roleMenu("viewer", { auditLog: false }),
 } satisfies Record<string, DrawerSection[]>;

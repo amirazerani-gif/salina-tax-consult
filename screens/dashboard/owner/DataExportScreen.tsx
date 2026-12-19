@@ -8,8 +8,8 @@
  */
 import { ExportRequest } from "@/components/dashboard/owner/dataExport/exportRequest";
 import { ExportRow } from "@/components/dashboard/owner/dataExport/exportRow";
-import { ScreenError, ScreenLoading } from "@/components/dashboard/owner/screenState";
-import { ScreenHeader } from "@/components/dashboard/owner/screenHeader";
+import { ScreenError, ScreenLoading } from "@/components/dashboard/shared/screenState";
+import { ScreenHeader } from "@/components/dashboard/shared/screenHeader";
 import { TAB_BAR_CLEARANCE } from "@/components/navigation/tabbar";
 import { Text } from "@/components/ui/text";
 import { isPreparing, useDataExports } from "@/hooks/resources/prod/owner/DataExports.r";

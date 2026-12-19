@@ -12,7 +12,7 @@ import { FormError } from "@/components/auth/formError";
 import {
   createFormFields,
   setServerErrors,
-} from "@/components/dashboard/owner/formFields";
+} from "@/components/dashboard/shared/formFields";
 import { Button } from "@/components/ui/button";
 import { useMeta } from "@/hooks/resources/prod/Meta.r";
 import { useCreateOrganization } from "@/hooks/resources/prod/Organizations.r";

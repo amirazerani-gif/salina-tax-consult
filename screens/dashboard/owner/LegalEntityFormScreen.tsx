@@ -9,14 +9,14 @@
  */
 import { AspAppointment } from "@/components/dashboard/owner/createLegalEntity/aspAppointment";
 import { LegalEntityForm } from "@/components/dashboard/owner/createLegalEntity/legalEntityForm";
-import { ScreenError, ScreenLoading } from "@/components/dashboard/owner/screenState";
+import { ScreenError, ScreenLoading } from "@/components/dashboard/shared/screenState";
 import { TAB_BAR_CLEARANCE } from "@/components/navigation/tabbar";
 import { Text } from "@/components/ui/text";
 import { useMeta } from "@/hooks/resources/prod/Meta.r";
 import {
   useLegalEntities,
   useLegalEntity,
-} from "@/hooks/resources/prod/owner/LegalEntities.r";
+} from "@/hooks/resources/prod/LegalEntities.r";
 import { useTheme } from "@/theme";
 import { Tabs, useIsFocused, useLocalSearchParams } from "expo-router";
 import React from "react";

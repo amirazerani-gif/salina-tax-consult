@@ -1,2 +1,2 @@
 /** Route file: one received document. The screen is in screens/dashboard/owner. */
-export { default } from "@/screens/dashboard/owner/ReceivedDetailsScreen";
+export { default } from "@/screens/dashboard/shared/ReceivedDetailsScreen";

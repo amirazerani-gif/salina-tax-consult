@@ -5,9 +5,9 @@
  * "Invite someone" form. Removing a member and revoking an invitation both
  * ask for confirmation first. Pull down to refresh.
  */
-import { ConfirmModal } from "@/components/dashboard/owner/confirmModal";
-import { ScreenError, ScreenLoading } from "@/components/dashboard/owner/screenState";
-import { ScreenHeader } from "@/components/dashboard/owner/screenHeader";
+import { ConfirmModal } from "@/components/dashboard/shared/confirmModal";
+import { ScreenError, ScreenLoading } from "@/components/dashboard/shared/screenState";
+import { ScreenHeader } from "@/components/dashboard/shared/screenHeader";
 import { InvitationRow } from "@/components/dashboard/owner/team/invitationRow";
 import { InviteForm } from "@/components/dashboard/owner/team/inviteForm";
 import { MemberRow } from "@/components/dashboard/owner/team/memberRow";

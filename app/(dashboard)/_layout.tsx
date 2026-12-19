@@ -13,14 +13,13 @@
  *    screen (create one, or pick one) before any dashboard can open
  *  - sends signed-in users who land outside a known group to their home
  *    group ("owner" for an owner, otherwise "user")
- *  - keeps everyone but owners out of the owner dashboard
+ *  - keeps each role in its own dashboard (owner, accountant, member, viewer)
  *  - remounts the dashboard when the current organization changes
  *  - lets every role open the shared routes (SHARED_ROUTES), e.g. newOrganization
  *
  * Adding a dashboard (e.g. app/(dashboard)/admin/):
  *   1. create the folder with its _layout.tsx and screens
- *   2. add its name to VALID_DASHBOARD_GROUPS
- *   3. add its role condition below, next to the owner one
+ *   2. add its name to ROLE_GROUPS (the group has the role's name)
  *
  * The role is server state: `me.current_organization.role` from useMe(). This
  * only guards navigation; the backend enforces permissions.
@@ -28,14 +27,21 @@
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useMe } from "@/hooks/resources/prod/User.r";
+import { setDashboardGroup } from "@/lib/dashboardPath";
 import OrganizationSetupScreen from "@/screens/dashboard/shared/OrganizationSetupScreen";
 import { useTheme } from "@/theme";
 import { Redirect, Slot, useRouter, useSegments } from "expo-router";
 import { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
 
+/**
+ * The role dashboards. A role's group has the role's name; the role comes
+ * from `me.current_organization.role`. Roles without a mobile dashboard
+ * (admin) fall back to the "user" group.
+ */
+const ROLE_GROUPS = ["owner", "accountant", "member", "viewer"];
 /** Top-level groups directly under (dashboard) that are valid destinations. */
-const VALID_DASHBOARD_GROUPS = ["user", "owner"];
+const VALID_DASHBOARD_GROUPS = ["user", ...ROLE_GROUPS];
 /** Routes directly under (dashboard) that every role can open. */
 const SHARED_ROUTES = ["newOrganization"];
 
@@ -49,14 +55,17 @@ export default function DashboardLayout() {
 
   const verified = !!me?.email_verified;
   const hasOrganization = !!me?.current_organization;
-  const isOwner = me?.current_organization?.role === "owner";
+  const role = me?.current_organization?.role;
+  const roleGroup = role && ROLE_GROUPS.includes(role) ? role : null;
   const currentGroup = segments[1];
   const knownGroup =
     VALID_DASHBOARD_GROUPS.includes(currentGroup) ||
     SHARED_ROUTES.includes(currentGroup);
-  // The owner dashboard needs the owner role.
-  const blocked = currentGroup === "owner" && !isOwner;
-  const homeGroup = isOwner ? "owner" : "user";
+  // A role dashboard needs that role: everyone else is sent to their own.
+  const blocked = ROLE_GROUPS.includes(currentGroup) && currentGroup !== roleGroup;
+  const homeGroup = roleGroup ?? "user";
+  // Shared screens build their routes from this (lib/dashboardPath.ts).
+  setDashboardGroup(homeGroup);
 
   useEffect(() => {
     if (verified && hasOrganization && (!knownGroup || blocked)) {

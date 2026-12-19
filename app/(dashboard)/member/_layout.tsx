@@ -1,0 +1,79 @@
+/**
+ * app/(dashboard)/member/_layout.tsx
+ * Navigator for the `member` dashboard group: the floating tab bar
+ * (AppTabBar) with this role's grouped menu, and the app header. Same shape
+ * as the owner's: Dashboard and Invoices are tabs (they have a `tabBarIcon`),
+ * every other screen is reached from the menu or from other screens and gets
+ * a back button.
+ *
+ * The screens are the shared ones (screens/dashboard/shared); the routes are
+ * this folder's files, each re-exporting its screen. What this role may do
+ * inside a screen is decided there by the permission wrappers (<Can>).
+ *
+ * The role check lives one level up, in app/(dashboard)/_layout.tsx.
+ */
+import { AppHeader } from "@/components/navigation/header";
+import { AppTabBar } from "@/components/navigation/tabbar";
+import { DRAWER_CONFIG } from "@/lib/constants/DRAWER_CONFIG";
+import { Ionicons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
+
+export default function MemberLayout() {
+  return (
+    <Tabs
+      backBehavior="history"
+      tabBar={(props) => (
+        <AppTabBar
+          {...props}
+          menuSections={DRAWER_CONFIG.member}
+          settingsHref="/(dashboard)/member/profile"
+        />
+      )}
+      screenOptions={{
+        header: ({ options, route }) => (
+          <AppHeader
+            title={options.title ?? route.name}
+            back={options.tabBarIcon ? false : undefined}
+          />
+        ),
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "Dashboard",
+          tabBarIcon: ({ color }) => (
+            <Ionicons
+              name="grid-outline"
+              size={22}
+              color={typeof color === "string" ? color : undefined}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="invoices"
+        options={{
+          title: "Invoices",
+          tabBarIcon: ({ color }) => (
+            <Ionicons
+              name="document-text-outline"
+              size={22}
+              color={typeof color === "string" ? color : undefined}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen name="createInvoice/index" options={{ title: "New invoice" }} />
+      <Tabs.Screen name="received" options={{ title: "Received" }} />
+      <Tabs.Screen name="receivedDetails/[id]" options={{ title: "Received invoice" }} />
+      <Tabs.Screen name="participants" options={{ title: "Customers & suppliers" }} />
+      <Tabs.Screen name="createParticipant/index" options={{ title: "Add customer or supplier" }} />
+      <Tabs.Screen name="createParticipant/[id]" options={{ title: "Edit customer or supplier" }} />
+      <Tabs.Screen name="legal-entities" options={{ title: "Legal entities" }} />
+      <Tabs.Screen name="profile" options={{ title: "Settings" }} />
+      <Tabs.Screen name="createInvoice/[id]" options={{ title: "Edit invoice" }} />
+      <Tabs.Screen name="invoiceDetails/[id]" options={{ title: "Invoice" }} />
+    </Tabs>
+  );
+}

@@ -10,9 +10,9 @@ import { EntryRow } from "@/components/dashboard/owner/billing/entryRow";
 import { PeriodSelect, currentPeriod } from "@/components/dashboard/owner/billing/periodSelect";
 import { PlanCards } from "@/components/dashboard/owner/billing/planCards";
 import { PlanHistory } from "@/components/dashboard/owner/billing/planHistory";
-import { PagedList } from "@/components/dashboard/owner/pagedList";
-import { ScreenError, ScreenLoading } from "@/components/dashboard/owner/screenState";
-import { ScreenHeader } from "@/components/dashboard/owner/screenHeader";
+import { PagedList } from "@/components/dashboard/shared/pagedList";
+import { ScreenError, ScreenLoading } from "@/components/dashboard/shared/screenState";
+import { ScreenHeader } from "@/components/dashboard/shared/screenHeader";
 import { Text } from "@/components/ui/text";
 import {
   useBilling,

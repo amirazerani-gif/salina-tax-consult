@@ -9,7 +9,7 @@ import { FormError } from "@/components/auth/formError";
 import {
   createFormFields,
   setServerErrors,
-} from "@/components/dashboard/owner/formFields";
+} from "@/components/dashboard/shared/formFields";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { toast } from "@/components/ui/toast";

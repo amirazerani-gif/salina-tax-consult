@@ -3,4 +3,4 @@
  * (index = create, [id] = edit that draft) render the same screen, which
  * reads the optional `id` param. The screen is in screens/dashboard/owner.
  */
-export { default } from "@/screens/dashboard/owner/CreateInvoiceScreen";
+export { default } from "@/screens/dashboard/shared/CreateInvoiceScreen";
