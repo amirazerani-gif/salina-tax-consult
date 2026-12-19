@@ -21,7 +21,8 @@ import {
 import { useTheme } from "@/theme";
 import { router, Tabs, useIsFocused, useLocalSearchParams } from "expo-router";
 import React from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 function Centered({ children }: { children: React.ReactNode }) {
@@ -101,40 +102,36 @@ export default function InvoiceFormScreen() {
     );
   } else {
     body = (
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      <KeyboardAwareScrollView
+        bottomOffset={spacing.lg}
+        style={{ flex: 1, backgroundColor: theme.background }}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          padding: spacing.lg,
+          paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
+          gap: spacing.lg,
+          maxWidth: 720,
+          width: "100%",
+          alignSelf: "center",
+        }}
       >
-        <ScrollView
-          style={{ flex: 1, backgroundColor: theme.background }}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{
-            padding: spacing.lg,
-            paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
-            gap: spacing.lg,
-            maxWidth: 720,
-            width: "100%",
-            alignSelf: "center",
-          }}
-        >
-          <View style={{ gap: spacing.xs }}>
-            <Text family="heading" size="xxl" accessibilityRole="header">
-              {title}
-            </Text>
-            <Text size="sm" dim>
-              Drafts can be saved incomplete. All tax checks run when you
-              finalise.
-            </Text>
-          </View>
-          {focused ? (
-            <InvoiceForm
-              key={id ?? "new"}
-              options={options.data}
-              invoice={detail.data?.invoice}
-            />
-          ) : null}
-        </ScrollView>
-      </KeyboardAvoidingView>
+        <View style={{ gap: spacing.xs }}>
+          <Text family="heading" size="xxl" accessibilityRole="header">
+            {title}
+          </Text>
+          <Text size="sm" dim>
+            Drafts can be saved incomplete. All tax checks run when you
+            finalise.
+          </Text>
+        </View>
+        {focused ? (
+          <InvoiceForm
+            key={id ?? "new"}
+            options={options.data}
+            invoice={detail.data?.invoice}
+          />
+        ) : null}
+      </KeyboardAwareScrollView>
     );
   }
 

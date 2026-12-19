@@ -28,7 +28,8 @@ import { TAB_BAR_CLEARANCE } from "@/components/navigation/tabbar";
 import { useMe } from "@/hooks/resources/prod/User.r";
 import { useTheme } from "@/theme";
 import React, { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function ProfileScreen() {
@@ -40,39 +41,40 @@ export default function ProfileScreen() {
   if (!me) return <ScreenLoading />;
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    <KeyboardAwareScrollView
+      bottomOffset={spacing.lg}
+      style={{ flex: 1, backgroundColor: theme.background }}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{
+        padding: spacing.md,
+        paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
+        gap: spacing.md,
+        maxWidth: 720,
+        width: "100%",
+        alignSelf: "center",
+      }}
     >
-      <ScrollView
-        style={{ flex: 1, backgroundColor: theme.background }}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          padding: spacing.md,
-          paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
+      <ScreenHeader
+        title="Settings"
+        description="Manage your profile and account settings"
+      />
+      <SectionTabs value={section} onChange={setSection} />
+      {/* Keyed by the user so the fields start from the current profile. */}
+      <View
+        style={{
           gap: spacing.md,
-          maxWidth: 720,
-          width: "100%",
-          alignSelf: "center",
+          display: section === "profile" ? "flex" : "none",
         }}
       >
-        <ScreenHeader
-          title="Settings"
-          description="Manage your profile and account settings"
-        />
-        <SectionTabs value={section} onChange={setSection} />
-        {/* Keyed by the user so the fields start from the current profile. */}
-        <View style={{ gap: spacing.md, display: section === "profile" ? "flex" : "none" }}>
-          <ProfileSection key={`${me.id}:${me.email}`} me={me} />
-          <DeleteAccountSection />
-        </View>
-        <View style={{ display: section === "password" ? "flex" : "none" }}>
-          <PasswordSection />
-        </View>
-        <View style={{ display: section === "twoFactor" ? "flex" : "none" }}>
-          <TwoFactorSection />
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        <ProfileSection key={`${me.id}:${me.email}`} me={me} />
+        <DeleteAccountSection />
+      </View>
+      <View style={{ display: section === "password" ? "flex" : "none" }}>
+        <PasswordSection />
+      </View>
+      <View style={{ display: section === "twoFactor" ? "flex" : "none" }}>
+        <TwoFactorSection />
+      </View>
+    </KeyboardAwareScrollView>
   );
 }

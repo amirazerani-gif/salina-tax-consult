@@ -3,7 +3,9 @@
  * The shared frame of every auth screen (login, register, forgot and reset
  * password, two-factor, verify email): a back button and the logo, a serif
  * title with a subtitle, the form in a card, an optional line under the card,
- * and the copyright footer. It scrolls and lifts above the keyboard.
+ * and the copyright footer. The title, card and footer are centred vertically
+ * between the logo row and the copyright. It scrolls and the focused field
+ * lifts above the keyboard (react-native-keyboard-controller).
  *
  *   <AuthScreen title="Log in to your account" subtitle="…" footer={<…/>}>
  *     <Input … />
@@ -25,13 +27,8 @@ import { Text } from "@/components/ui/text";
 import { useTheme } from "@/theme";
 import { router, type Href } from "expo-router";
 import React from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  View,
-} from "react-native";
+import { Pressable, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export interface AuthScreenProps {
@@ -60,11 +57,9 @@ export function AuthScreen({
     router.canGoBack() ? router.back() : router.replace(backFallback);
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: theme.background }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <ScrollView
+    <View style={{ flex: 1, backgroundColor: theme.background }}>
+      <KeyboardAwareScrollView
+        bottomOffset={spacing.lg}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           flexGrow: 1,
@@ -109,33 +104,34 @@ export function AuthScreen({
           {topLink}
         </View>
 
-        <View style={{ marginTop: spacing.xl + spacing.md, gap: spacing.sm }}>
-          <Text family="heading" size="xxl" accessibilityRole="header">
-            {title}
-          </Text>
-          {subtitle ? (
-            <Text dim>{subtitle}</Text>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: "center",
+            gap: spacing.lg,
+            paddingVertical: spacing.lg,
+          }}
+        >
+          <View style={{ gap: spacing.sm }}>
+            <Text family="heading" size="xxl" accessibilityRole="header">
+              {title}
+            </Text>
+            {subtitle ? <Text dim>{subtitle}</Text> : null}
+          </View>
+
+          <Card padding={spacing.lg} style={{ gap: spacing.md + 2 }}>
+            {children}
+          </Card>
+
+          {footer ? (
+            <View style={{ alignItems: "center" }}>{footer}</View>
           ) : null}
         </View>
 
-        <Card
-          padding={spacing.lg}
-          style={{ marginTop: spacing.lg, gap: spacing.md + 2 }}
-        >
-          {children}
-        </Card>
-
-        {footer ? (
-          <View style={{ marginTop: spacing.lg, alignItems: "center" }}>
-            {footer}
-          </View>
-        ) : null}
-
-        <View style={{ flex: 1, minHeight: spacing.xl }} />
         <Text size="sm" dim style={{ textAlign: "center" }}>
           © {new Date().getFullYear()} {COMPANY_NAME}
         </Text>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
+    </View>
   );
 }

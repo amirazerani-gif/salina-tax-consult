@@ -7,7 +7,10 @@
  * components/dashboard/shared/createParticipant. The header title follows the mode.
  */
 import { ParticipantForm } from "@/components/dashboard/shared/createParticipant/participantForm";
-import { ScreenError, ScreenLoading } from "@/components/dashboard/shared/screenState";
+import {
+  ScreenError,
+  ScreenLoading,
+} from "@/components/dashboard/shared/screenState";
 import { TAB_BAR_CLEARANCE } from "@/components/navigation/tabbar";
 import { Text } from "@/components/ui/text";
 import { useMeta } from "@/hooks/resources/prod/Meta.r";
@@ -15,7 +18,8 @@ import { useParticipant } from "@/hooks/resources/prod/Participants.r";
 import { useTheme } from "@/theme";
 import { Tabs, useIsFocused, useLocalSearchParams } from "expo-router";
 import React from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function ParticipantFormScreen() {
@@ -30,7 +34,9 @@ export default function ParticipantFormScreen() {
   const meta = useMeta();
   const detail = useParticipant(id);
 
-  const title = editing ? "Edit customer or supplier" : "Add customer or supplier";
+  const title = editing
+    ? "Edit customer or supplier"
+    : "Add customer or supplier";
   const loading = meta.isPending || (editing && detail.isPending);
   const failed = meta.isError || (editing && detail.isError);
 
@@ -49,36 +55,34 @@ export default function ParticipantFormScreen() {
     );
   } else {
     body = (
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      <KeyboardAwareScrollView
+        bottomOffset={spacing.lg}
+        style={{ flex: 1, backgroundColor: theme.background }}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          padding: spacing.lg,
+          paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
+          gap: spacing.lg,
+          maxWidth: 720,
+          width: "100%",
+          alignSelf: "center",
+        }}
       >
-        <ScrollView
-          style={{ flex: 1, backgroundColor: theme.background }}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{
-            padding: spacing.md,
-            paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
-            gap: spacing.md,
-            maxWidth: 720,
-            width: "100%",
-            alignSelf: "center",
-          }}
-        >
-          <View style={{ gap: spacing.xs }}>
-            <Text family="heading" size="xxl" accessibilityRole="header">
-              {editing && detail.data ? `Edit ${detail.data.name}` : "Add customer or supplier"}
-            </Text>
-          </View>
-          {focused ? (
-            <ParticipantForm
-              key={id ?? "new"}
-              emirates={meta.data.emirates}
-              participant={detail.data}
-            />
-          ) : null}
-        </ScrollView>
-      </KeyboardAvoidingView>
+        <View style={{ gap: spacing.xs }}>
+          <Text family="heading" size="xxl" accessibilityRole="header">
+            {editing && detail.data
+              ? `Edit ${detail.data.name}`
+              : "Add customer or supplier"}
+          </Text>
+        </View>
+        {focused ? (
+          <ParticipantForm
+            key={id ?? "new"}
+            emirates={meta.data.emirates}
+            participant={detail.data}
+          />
+        ) : null}
+      </KeyboardAwareScrollView>
     );
   }
 

@@ -33,9 +33,9 @@ import { ToastHost } from "@/components/ui/toast";
 import { usePresence } from "@/hooks/core/usePresence";
 import { OVERLAY_COLOR, useTheme } from "@/theme";
 import React from "react";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import {
   Animated,
-  KeyboardAvoidingView,
   Modal as RNModal,
   Pressable,
   StyleSheet,
@@ -186,6 +186,7 @@ export function Modal({
       transparent
       animationType="none"
       statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={onClose}
     >
       <View style={{ flex: 1 }}>

@@ -14,7 +14,7 @@
  * no-internet and modal are reachable in both states.
  * The fonts to load are `appFonts` in theme/typography.ts.
  *
- * Provider tree: gestures > query client > safe area > navigation theme.
+ * Provider tree: gestures > keyboard > query client > safe area > navigation theme.
  * <ErrorToastListener /> and <ToastHost /> sit inside it to display global
  * errors. useConnectivityGuard sends the user to /no-internet while offline
  * and back to the previous route when the connection returns.
@@ -43,6 +43,7 @@ import {
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useRef } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 // Silence console output in production builds.
@@ -162,47 +163,52 @@ function RootLayoutNav() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <QueryClientProvider client={queryClient}>
-        <SafeAreaProvider>
-          <ThemeProvider value={isDark ? navDark : navLight}>
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                gestureEnabled: true,
-                gestureDirection: "horizontal",
-                animation: "slide_from_right",
-              }}
-            >
-              {/* Public side: only while there is no session. */}
-              <Stack.Protected guard={!isAuthed}>
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="(auth)" />
-              </Stack.Protected>
-
-              {/* Signed-in side: only while there is a session. */}
-              <Stack.Protected guard={isAuthed}>
-                <Stack.Screen name="(dashboard)" />
-                <Stack.Screen
-                  name="verify-email"
-                  options={{ gestureEnabled: false }}
-                />
-              </Stack.Protected>
-
-              <Stack.Screen
-                name="no-internet"
-                options={{
+      <KeyboardProvider>
+        <QueryClientProvider client={queryClient}>
+          <SafeAreaProvider>
+            <ThemeProvider value={isDark ? navDark : navLight}>
+              <Stack
+                screenOptions={{
                   headerShown: false,
-                  gestureEnabled: false,
-                  animation: "fade",
+                  gestureEnabled: true,
+                  gestureDirection: "horizontal",
+                  animation: "slide_from_right",
                 }}
-              />
-              <Stack.Screen name="modal" options={{ presentation: "modal" }} />
-            </Stack>
-            <ErrorToastListener />
-            <ToastHost />
-          </ThemeProvider>
-        </SafeAreaProvider>
-      </QueryClientProvider>
+              >
+                {/* Public side: only while there is no session. */}
+                <Stack.Protected guard={!isAuthed}>
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="(auth)" />
+                </Stack.Protected>
+
+                {/* Signed-in side: only while there is a session. */}
+                <Stack.Protected guard={isAuthed}>
+                  <Stack.Screen name="(dashboard)" />
+                  <Stack.Screen
+                    name="verify-email"
+                    options={{ gestureEnabled: false }}
+                  />
+                </Stack.Protected>
+
+                <Stack.Screen
+                  name="no-internet"
+                  options={{
+                    headerShown: false,
+                    gestureEnabled: false,
+                    animation: "fade",
+                  }}
+                />
+                <Stack.Screen
+                  name="modal"
+                  options={{ presentation: "modal" }}
+                />
+              </Stack>
+              <ErrorToastListener />
+              <ToastHost />
+            </ThemeProvider>
+          </SafeAreaProvider>
+        </QueryClientProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }

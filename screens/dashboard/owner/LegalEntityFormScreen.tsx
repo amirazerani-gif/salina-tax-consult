@@ -9,7 +9,10 @@
  */
 import { AspAppointment } from "@/components/dashboard/owner/createLegalEntity/aspAppointment";
 import { LegalEntityForm } from "@/components/dashboard/owner/createLegalEntity/legalEntityForm";
-import { ScreenError, ScreenLoading } from "@/components/dashboard/shared/screenState";
+import {
+  ScreenError,
+  ScreenLoading,
+} from "@/components/dashboard/shared/screenState";
 import { TAB_BAR_CLEARANCE } from "@/components/navigation/tabbar";
 import { Text } from "@/components/ui/text";
 import { useMeta } from "@/hooks/resources/prod/Meta.r";
@@ -20,7 +23,8 @@ import {
 import { useTheme } from "@/theme";
 import { Tabs, useIsFocused, useLocalSearchParams } from "expo-router";
 import React from "react";
-import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import {} from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function LegalEntityFormScreen() {
@@ -56,37 +60,33 @@ export default function LegalEntityFormScreen() {
     );
   } else {
     body = (
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      <KeyboardAwareScrollView
+        bottomOffset={spacing.lg}
+        style={{ flex: 1, backgroundColor: theme.background }}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          padding: spacing.lg,
+          paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
+          gap: spacing.lg,
+          maxWidth: 720,
+          width: "100%",
+          alignSelf: "center",
+        }}
       >
-        <ScrollView
-          style={{ flex: 1, backgroundColor: theme.background }}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{
-            padding: spacing.md,
-            paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
-            gap: spacing.md,
-            maxWidth: 720,
-            width: "100%",
-            alignSelf: "center",
-          }}
-        >
-          <Text family="heading" size="xxl" accessibilityRole="header">
-            {title}
-          </Text>
-          {focused ? (
-            <LegalEntityForm
-              key={id ?? "new"}
-              emirates={meta.data.emirates}
-              entity={detail.data}
-            />
-          ) : null}
-          {focused && detail.data && partner ? (
-            <AspAppointment entity={detail.data} partner={partner} />
-          ) : null}
-        </ScrollView>
-      </KeyboardAvoidingView>
+        <Text family="heading" size="xxl" accessibilityRole="header">
+          {title}
+        </Text>
+        {focused ? (
+          <LegalEntityForm
+            key={id ?? "new"}
+            emirates={meta.data.emirates}
+            entity={detail.data}
+          />
+        ) : null}
+        {focused && detail.data && partner ? (
+          <AspAppointment entity={detail.data} partner={partner} />
+        ) : null}
+      </KeyboardAwareScrollView>
     );
   }
 

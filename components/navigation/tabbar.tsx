@@ -18,6 +18,7 @@
  * own types. Navigation goes through `navigateToTab(route.key)`: it takes the
  * route KEY, not the route name.
  */
+import { useKeyboardState } from "react-native-keyboard-controller";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
@@ -61,6 +62,7 @@ export function AppTabBar({
   settingsHref,
 }: AppTabBarProps) {
   const { theme } = useTheme();
+  const keyboardVisible = useKeyboardState((k) => k.isVisible);
   const { height: screenHeight } = useWindowDimensions();
   const DRAWER_HEIGHT = Math.min(
     Math.round(screenHeight * DRAWER_SCREEN_SHARE),
@@ -110,6 +112,10 @@ export function AppTabBar({
     inputRange: [0, 1],
     outputRange: [BAR_HEIGHT, BAR_HEIGHT + DRAWER_HEIGHT],
   });
+
+  // The bar floats over the content: hide it while the keyboard is up so it
+  // never sits on the keys or covers the field being typed in.
+  if (keyboardVisible) return null;
 
   return (
     <View

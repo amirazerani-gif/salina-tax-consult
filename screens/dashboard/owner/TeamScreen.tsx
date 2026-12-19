@@ -6,7 +6,10 @@
  * ask for confirmation first. Pull down to refresh.
  */
 import { ConfirmModal } from "@/components/dashboard/shared/confirmModal";
-import { ScreenError, ScreenLoading } from "@/components/dashboard/shared/screenState";
+import {
+  ScreenError,
+  ScreenLoading,
+} from "@/components/dashboard/shared/screenState";
 import { ScreenHeader } from "@/components/dashboard/shared/screenHeader";
 import { InvitationRow } from "@/components/dashboard/owner/team/invitationRow";
 import { InviteForm } from "@/components/dashboard/owner/team/inviteForm";
@@ -24,7 +27,8 @@ import {
 import { useTheme } from "@/theme";
 import { useIsFocused } from "expo-router";
 import React, { useState } from "react";
-import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View } from "react-native";
+import { RefreshControl, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function TeamScreen() {
@@ -50,66 +54,62 @@ export default function TeamScreen() {
 
   return (
     <>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <ScrollView
-          style={{ flex: 1, backgroundColor: theme.background }}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{
-            padding: spacing.md,
-            paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
-            gap: spacing.sm,
-            maxWidth: 720,
-            width: "100%",
-            alignSelf: "center",
-          }}
-          refreshControl={
-            <RefreshControl
-              refreshing={isRefetching}
-              onRefresh={() => void refetch()}
-              tintColor={theme.primary}
-            />
-          }
-        >
-          <ScreenHeader
-            title="Team"
-            description="Who can access this organization, and what they can do."
+      <KeyboardAwareScrollView
+        bottomOffset={spacing.lg}
+        style={{ flex: 1, backgroundColor: theme.background }}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          padding: spacing.lg,
+          paddingBottom: insets.bottom + TAB_BAR_CLEARANCE,
+          gap: spacing.md,
+          maxWidth: 720,
+          width: "100%",
+          alignSelf: "center",
+        }}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => void refetch()}
+            tintColor={theme.primary}
           />
-          {data.members.map((member) => (
-            <MemberRow
-              key={member.id}
-              member={member}
-              roles={data.roles}
-              canManage={data.is_owner}
-              onRemove={setRemoving}
-            />
-          ))}
+        }
+      >
+        <ScreenHeader
+          title="Team"
+          description="Who can access this organization, and what they can do."
+        />
+        {data.members.map((member) => (
+          <MemberRow
+            key={member.id}
+            member={member}
+            roles={data.roles}
+            canManage={data.is_owner}
+            onRemove={setRemoving}
+          />
+        ))}
 
-          {data.invitations.length > 0 ? (
-            <View style={{ gap: spacing.md, marginTop: spacing.md }}>
-              <Text family="heading" size="xl" accessibilityRole="header">
-                Pending invitations
-              </Text>
-              {data.invitations.map((invitation) => (
-                <InvitationRow
-                  key={invitation.id}
-                  invitation={invitation}
-                  canManage={data.is_owner}
-                  onRevoke={setRevoking}
-                />
-              ))}
-            </View>
-          ) : null}
+        {data.invitations.length > 0 ? (
+          <View style={{ gap: spacing.md, marginTop: spacing.md }}>
+            <Text family="heading" size="xl" accessibilityRole="header">
+              Pending invitations
+            </Text>
+            {data.invitations.map((invitation) => (
+              <InvitationRow
+                key={invitation.id}
+                invitation={invitation}
+                canManage={data.is_owner}
+                onRevoke={setRevoking}
+              />
+            ))}
+          </View>
+        ) : null}
 
-          {data.is_owner && focused ? (
-            <View style={{ marginTop: spacing.lg }}>
-              <InviteForm roles={data.roles} />
-            </View>
-          ) : null}
-        </ScrollView>
-      </KeyboardAvoidingView>
+        {data.is_owner && focused ? (
+          <View style={{ marginTop: spacing.lg }}>
+            <InviteForm roles={data.roles} />
+          </View>
+        ) : null}
+      </KeyboardAwareScrollView>
 
       <ConfirmModal
         visible={!!removing}
@@ -143,7 +143,8 @@ export default function TeamScreen() {
           revoke.mutate(
             { params: { path: { invitation: revoking.id } } },
             {
-              onSuccess: (res) => toast.success("Invitation revoked", res.message),
+              onSuccess: (res) =>
+                toast.success("Invitation revoked", res.message),
               onSettled: () => setRevoking(null),
             },
           );
