@@ -13,6 +13,7 @@
  *   useReopenInvoice()           mutate({ params: { path: { invoice } }, body: { reason } })
  *   useSubmitInvoice()           mutate({ params: { path: { invoice } } })
  *   useCreateCreditNote()        mutate({ params: { path: { invoice } } }) → a credit note draft
+ *   useRefreshInvoiceStatus()    mutate({ params: { path: { invoice } } }) asks the partner for the latest status
  *   useDeleteInvoice()           mutate({ params: { path: { invoice } } }) (drafts never finalised)
  *   useDownloadInvoiceVersion()  mutate({ invoiceId, version }) → saves and shares the JSON
  *
@@ -20,8 +21,7 @@
  * show the same numbers. Form hooks set `skipGlobalError` so the form shows
  * 4xx inline; the action hooks (finalise, reopen, submit) leave the toast on.
  *
- * Not here yet: refresh status (see `can` on a document). Received
- * documents have their own resource (Received.r.ts).
+ * Received documents have their own resource (Received.r.ts).
  */
 import { client } from "@/api/client";
 import { nextLaravelPage } from "@/api/pagination";
@@ -161,6 +161,14 @@ export function useSubmitInvoice() {
 export function useCreateCreditNote() {
   const refresh = useRefreshAfterWrite();
   return $api.useMutation("post", "/invoices/{invoice}/credit-note", {
+    onSuccess: (_res, vars) => refresh(vars.params.path.invoice),
+  });
+}
+
+/** Asks the partner for the document's latest sending status (`can.refresh`). */
+export function useRefreshInvoiceStatus() {
+  const refresh = useRefreshAfterWrite();
+  return $api.useMutation("post", "/invoices/{invoice}/refresh-status", {
     onSuccess: (_res, vars) => refresh(vars.params.path.invoice),
   });
 }

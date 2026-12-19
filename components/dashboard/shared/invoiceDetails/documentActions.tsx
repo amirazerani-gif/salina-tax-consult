@@ -4,7 +4,10 @@
  * buttons show is decided by the backend (`can` on the document), so this
  * never guesses from the status or the role:
  *
- *   can.submit    "Submit"     asks to confirm (SubmitModal), then submits
+ *   can.submit    "Submit"     asks to confirm (SubmitModal), then submits.
+ *                 After the partner rejected it (it already has a sending
+ *                 status) the same action reads "Submit again"
+ *   can.refresh   "Check status" asks the partner for the latest sending status
  *   can.reopen    "Reopen"     asks for a reason (ReopenModal), reopens as draft
  *   can.edit      "Edit"       opens the form on this document
  *   can.finalize  "Finalise"   finalises straight away
@@ -25,6 +28,7 @@ import {
   useCreateCreditNote,
   useDeleteInvoice,
   useFinalizeInvoice,
+  useRefreshInvoiceStatus,
   useReopenInvoice,
   useSubmitInvoice,
   type InvoiceDetail,
@@ -49,6 +53,9 @@ export function DocumentActions({ detail }: { detail: InvoiceDetail }) {
   const finalize = useFinalizeInvoice();
   const creditNote = useCreateCreditNote();
   const remove = useDeleteInvoice();
+  const refreshStatus = useRefreshInvoiceStatus();
+  // A document that already has a sending status and can be submitted again was rejected.
+  const resubmit = can.submit && !!invoice.transmission_status;
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   if (
@@ -57,6 +64,7 @@ export function DocumentActions({ detail }: { detail: InvoiceDetail }) {
       can.reopen ||
       can.edit ||
       can.finalize ||
+      can.refresh ||
       can.creditNote ||
       can.delete
     )
@@ -69,9 +77,22 @@ export function DocumentActions({ detail }: { detail: InvoiceDetail }) {
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
         {can.submit ? (
           <Button
-            title="Submit"
+            title={resubmit ? "Submit again" : "Submit"}
             fullWidth={false}
             onPress={() => setSubmitOpen(true)}
+          />
+        ) : null}
+        {can.refresh ? (
+          <Button
+            title="Check status"
+            variant="outline"
+            fullWidth={false}
+            loading={refreshStatus.isPending}
+            onPress={() =>
+              refreshStatus.mutate(path, {
+                onSuccess: (res) => toast.success("Status checked", res.message),
+              })
+            }
           />
         ) : null}
         {can.reopen ? (
@@ -135,8 +156,6 @@ export function DocumentActions({ detail }: { detail: InvoiceDetail }) {
             fullWidth={false}
             style={{ backgroundColor: theme.error }}
             onPress={() => setDeleteOpen(true)}
-            variant="ghost"
-            labelColor={theme.textInverse}
           />
         ) : null}
       </View>
@@ -165,6 +184,7 @@ export function DocumentActions({ detail }: { detail: InvoiceDetail }) {
         visible={submitOpen}
         loading={submit.isPending}
         documentName={name}
+        again={resubmit}
         onClose={() => setSubmitOpen(false)}
         onConfirm={() =>
           submit.mutate(path, {
