@@ -5,7 +5,7 @@
  * and no menu: the public side is a single page.
  *
  * It applies the top safe-area inset itself. On narrow phones the company
- * name is dropped and only the mark stays, so the two actions always fit.
+ * name is dropped and only the logo stays, so the two actions always fit.
  */
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
@@ -42,11 +42,15 @@ export function PublicHeader() {
           accessibilityLabel="Home"
           style={{ flexShrink: 1 }}
         >
-          <Logo showName={width >= SHOW_NAME_FROM} />
+          <Logo size={48} showName={width >= SHOW_NAME_FROM} />
         </Pressable>
 
         <View
-          style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: spacing.md,
+          }}
         >
           <Pressable
             onPress={() => router.push("/(auth)/login")}
