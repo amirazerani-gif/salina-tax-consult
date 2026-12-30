@@ -5,6 +5,7 @@
  * and the emirate are optional, and the TRN, when given, is 15 digits (the
  * backend checks it again and its 422 messages are put on the fields).
  */
+import type { JsonBody } from "@/api/types";
 import { z } from "zod";
 
 export const organizationSchema = z.object({
@@ -27,9 +28,11 @@ export const organizationDefaults: OrganizationFormValues = {
 };
 
 /** Optional fields that were left empty are not sent. */
+type Emirate = NonNullable<JsonBody<"/organizations", "post">["emirate"]>;
+
 export const toOrganizationBody = (v: OrganizationFormValues) => ({
   name: v.name.trim(),
   legal_name: v.legal_name.trim(),
   ...(v.trn.trim() ? { trn: v.trn.trim() } : {}),
-  ...(v.emirate ? { emirate: v.emirate } : {}),
+  ...(v.emirate ? { emirate: v.emirate as Emirate } : {}),
 });

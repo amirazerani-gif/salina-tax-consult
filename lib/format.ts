@@ -50,7 +50,9 @@ export function toDateOnly(date: Date): string {
 
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return "—";
-  return parseDateOnly(iso).toLocaleDateString(LOCALE, {
+  // A full timestamp is shown on the phone's own day; a plain date never shifts.
+  const date = iso.length > 10 ? new Date(iso) : parseDateOnly(iso);
+  return date.toLocaleDateString(LOCALE, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -83,4 +85,10 @@ export function formatToday(): string {
 /** Shows `value` as it is when it is already a phrase ("1 week ago"), formats it when it is an ISO date. */
 export function formatUpdated(value: string): string {
   return /^\d{4}-\d{2}-\d{2}/.test(value) ? formatDateTime(value) : value;
+}
+
+/** 309248 → "302 KB", 1363148 → "1.3 MB". */
+export function formatBytes(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }

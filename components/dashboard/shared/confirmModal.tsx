@@ -31,6 +31,7 @@ export function ConfirmModal({
   loading,
   onConfirm,
   onClose,
+  children,
 }: {
   visible: boolean;
   title: string;
@@ -40,12 +41,15 @@ export function ConfirmModal({
   loading?: boolean;
   onConfirm: () => void;
   onClose: () => void;
+  /** Extra fields shown under the message, such as an optional reason. */
+  children?: React.ReactNode;
 }) {
   const { theme, spacing } = useTheme();
   return (
     <Modal visible={visible} onClose={onClose} variant="center" title={title}>
       <View style={{ gap: spacing.lg }}>
         <Text>{message}</Text>
+        {children}
         <View style={{ flexDirection: "row", gap: spacing.sm }}>
           <View style={{ flex: 1 }}>
             <Button

@@ -80,6 +80,12 @@ export default function OwnerLayout() {
       <Tabs.Screen name="data-export" options={{ title: "Data export" }} />
       <Tabs.Screen name="createInvoice/[id]" options={{ title: "Edit invoice" }} />
       <Tabs.Screen name="invoiceDetails/[id]" options={{ title: "Invoice" }} />
+      <Tabs.Screen name="vat" options={{ title: "VAT calculation" }} />
+      <Tabs.Screen name="vatClassifications" options={{ title: "Customer & supplier classifications" }} />
+      <Tabs.Screen name="vatCalculation/[id]" options={{ title: "VAT calculation" }} />
+      <Tabs.Screen name="services" options={{ title: "Services" }} />
+      <Tabs.Screen name="requestService/[id]" options={{ title: "Request a service" }} />
+      <Tabs.Screen name="serviceRequest/[id]" options={{ title: "Service request" }} />
     </Tabs>
   );
 }

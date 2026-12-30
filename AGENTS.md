@@ -40,7 +40,7 @@ Expo SDK 58 template (React Native 0.88, React 19.3, TypeScript strict, New Arch
 8. Errors: the client throws `ApiError` for every non-2xx. Queries are silent unless `meta: { reportErrors: true }`. Mutations toast unless `meta: { skipGlobalError: true }`, which covers 4xx only. Forms set `skipGlobalError` and show `error.fieldErrors` inline.
 9. A hook's `error` is typed from the spec and may be `never`: read it as `unknown` and narrow with `isApiError`.
 10. A string option that names a spec field (like `pageParamName`) needs a `satisfies QueryParamName<...>` guard.
-11. Uploads: `multipart({ field: { uri, name, type } })`.
+11. Uploads: `multipart({ field: { uri, name, mimeType } })`, or `filePart(file)` when building the form yourself. Never append a bare `{ uri }` object: Expo's fetch rejects it.
 12. After a schema change, run `npm run gen:api` and fix every type error.
 
 ## UI rules
@@ -104,9 +104,11 @@ Built from the starter pack (tag v58.0.0), stripped, then wired to the real back
 `theme/tokens.ts` (light and dark), `theme/typography.ts` (IBM Plex Sans for body, Source Serif 4 for titles via `<Text family="heading">`). Inputs use the tinted `surfaceSecondary` fill and `borderStrong` border, matching the web app.
 
 ## Owner rules (do not break)
+- **Never modify `components/ui`.** Style a component where it is used.
 - **Never change the template's sizing** (`theme/sizes.ts` control heights, the `typography.sizes` scale). It is the standard to build from. Pick from the existing sizes (xs to xxl); do not add new ones.
 - **Every piece of text uses `components/ui/text`.** No separate heading/label component with its own sizes. A compound component (title + eyebrow + icon…) is fine, but it renders the template `Text` inside.
 - **Large multi-section screens are split into section components**, one folder per screen (for example `components/public/home/heroSection.tsx`, `components/dashboard/owner/invoices/invoiceRow.tsx`). The screen file only arranges the sections; copy/static data sits in a `content.ts` next to them.
+- **No underlined text as a control** in dashboard screens: use `Button` (`size="sm"`; for Remove / Delete / Cancel style it red where it is used: `variant="ghost"`, `labelColor={theme.error}` and a red border in `style`), `Chip` for small choices, or `components/dashboard/shared/actionRow` for a file or report row.
 - **This is an app, not a website:** no website-style footers or "back to the website" links. Auth screens have a back button; the public page ends with the CTA and the copyright line.
 
 ## Folder structure (owner rules, do not break)

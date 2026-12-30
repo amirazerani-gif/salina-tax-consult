@@ -15,8 +15,7 @@ import { Text } from "@/components/ui/text";
 import { toast } from "@/components/ui/toast";
 import {
   useInviteMember,
-  type Team,
-} from "@/hooks/resources/prod/owner/Team.r";
+  type Team, type Role } from "@/hooks/resources/prod/owner/Team.r";
 import { useTheme } from "@/theme";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useState } from "react";
@@ -48,7 +47,7 @@ export function InviteForm({ roles }: { roles: Team["roles"] }) {
   const send = form.handleSubmit((values) => {
     setFormError(null);
     invite.mutate(
-      { body: values },
+      { body: { ...values, role: values.role as Role } },
       {
         onSuccess: (res) => {
           toast.success("Invitation sent", res.message);

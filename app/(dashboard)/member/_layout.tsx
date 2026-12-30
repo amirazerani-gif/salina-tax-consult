@@ -75,6 +75,9 @@ export default function MemberLayout() {
       <Tabs.Screen name="profile" options={{ title: "Settings" }} />
       <Tabs.Screen name="createInvoice/[id]" options={{ title: "Edit invoice" }} />
       <Tabs.Screen name="invoiceDetails/[id]" options={{ title: "Invoice" }} />
+      <Tabs.Screen name="vat" options={{ title: "VAT calculation" }} />
+      <Tabs.Screen name="vatClassifications" options={{ title: "Customer & supplier classifications" }} />
+      <Tabs.Screen name="vatCalculation/[id]" options={{ title: "VAT calculation" }} />
     </Tabs>
   );
 }

@@ -21,6 +21,7 @@
  * base URL must include it, for example https://api.example.com/api/v1
  */
 import { useAuthStore } from "@/stores/prod/auth.store";
+import { File } from "expo-file-system";
 import createClient, { type Middleware } from "openapi-fetch";
 import { ApiError, type ErrorBody } from "./errors";
 import type { paths } from "./schema";
@@ -95,19 +96,36 @@ export async function unwrap<T>(
 }
 
 /**
+ * A picked file as one part of a multipart upload. Expo's fetch does not
+ * accept React Native's `{ uri, name, type }` objects ("Unsupported
+ * FormDataPart implementation"): a part must expose `bytes()`, so this reads
+ * the file when the request is sent. The name is reduced to plain characters
+ * because Expo percent-encodes it in the request.
+ *
+ *   form.append("file", filePart({ uri, name, mimeType }))
+ */
+export type PickedFile = { uri: string; name: string; mimeType?: string };
+
+export function filePart({ uri, name, mimeType }: PickedFile): Blob {
+  return {
+    name: name.replace(/[^A-Za-z0-9._-]+/g, "-"),
+    type: mimeType ?? "application/octet-stream",
+    bytes: () => new File(uri).bytes(),
+  } as unknown as Blob;
+}
+
+/**
  * Builds a multipart/form-data request for file uploads. The generated type
- * for a file field is `string`, which a React Native file object is not, so
- * the typed body is bypassed and the FormData is assembled here.
+ * for a file field is `string`, which a picked file is not, so the typed body
+ * is bypassed and the FormData is assembled here.
  *
  *   // with $api.useMutation("post", "/some/upload"):
  *   mutate(multipart({ avatar: file }))
  *   // when the endpoint also has path params:
  *   mutate({ params: { path: { id } }, ...multipart({ avatar: file }) })
  */
-export type RNFile = { uri: string; name: string; type: string };
-
 export function multipart(
-  fields: Record<string, RNFile | string | number | boolean | null | undefined>,
+  fields: Record<string, PickedFile | string | number | boolean | null | undefined>,
 ) {
   return {
     body: {} as never,
@@ -115,11 +133,7 @@ export function multipart(
       const form = new FormData();
       for (const [key, value] of Object.entries(fields)) {
         if (value == null) continue;
-        // React Native's FormData accepts { uri, name, type } as a file part.
-        form.append(
-          key,
-          typeof value === "object" ? (value as any) : String(value),
-        );
+        form.append(key, typeof value === "object" ? filePart(value) : String(value));
       }
       return form;
     },

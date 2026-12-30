@@ -16,8 +16,7 @@ import { TextLink } from "@/components/auth/textLink";
 import {
   useUpdateMemberRole,
   type Team,
-  type TeamMember,
-} from "@/hooks/resources/prod/owner/Team.r";
+  type TeamMember, type Role } from "@/hooks/resources/prod/owner/Team.r";
 import { useTheme } from "@/theme";
 import React from "react";
 import { View } from "react-native";
@@ -83,7 +82,7 @@ export function MemberRow({
               update.mutate(
                 {
                   params: { path: { membership: String(member.id) } },
-                  body: { role },
+                  body: { role: role as Role },
                 },
                 { onSuccess: (res) => toast.success("Role updated", res.message) },
               );

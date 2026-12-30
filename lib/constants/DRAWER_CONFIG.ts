@@ -40,7 +40,10 @@ const OWNER = "/(dashboard)/owner" as const;
  * `audit.view`). What a role may do inside each screen is decided by the
  * permission wrappers, not here.
  */
-function roleMenu(group: string, opts: { auditLog: boolean }): DrawerSection[] {
+function roleMenu(
+  group: string,
+  opts: { auditLog: boolean; services: boolean },
+): DrawerSection[] {
   const base = `/(dashboard)/${group}`;
   const at = (path = "") => `${base}${path}` as Href;
   return [
@@ -88,6 +91,29 @@ function roleMenu(group: string, opts: { auditLog: boolean }): DrawerSection[] {
           href: at("/participants"),
           activePath: `/${group}/participants`,
         },
+      ],
+    },
+    {
+      title: "VAT",
+      items: [
+        {
+          key: "vat",
+          title: "VAT calculation",
+          icon: "calculator-outline",
+          href: at("/vat"),
+          activePath: `/${group}/vat`,
+        },
+        ...(opts.services
+          ? [
+              {
+                key: "services",
+                title: "Services",
+                icon: "briefcase-outline" as const,
+                href: at("/services"),
+                activePath: `/${group}/services`,
+              },
+            ]
+          : []),
       ],
     },
     {
@@ -165,6 +191,25 @@ export const DRAWER_CONFIG = {
       ],
     },
     {
+      title: "VAT",
+      items: [
+        {
+          key: "vat",
+          title: "VAT calculation",
+          icon: "calculator-outline",
+          href: `${OWNER}/vat`,
+          activePath: "/owner/vat",
+        },
+        {
+          key: "services",
+          title: "Services",
+          icon: "briefcase-outline",
+          href: `${OWNER}/services`,
+          activePath: "/owner/services",
+        },
+      ],
+    },
+    {
       title: "Company",
       items: [
         {
@@ -205,7 +250,7 @@ export const DRAWER_CONFIG = {
       ],
     },
   ],
-  accountant: roleMenu("accountant", { auditLog: true }),
-  member: roleMenu("member", { auditLog: false }),
-  viewer: roleMenu("viewer", { auditLog: false }),
+  accountant: roleMenu("accountant", { auditLog: true, services: true }),
+  member: roleMenu("member", { auditLog: false, services: false }),
+  viewer: roleMenu("viewer", { auditLog: false, services: true }),
 } satisfies Record<string, DrawerSection[]>;

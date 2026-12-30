@@ -16,10 +16,11 @@
  * invitations included).
  */
 import { $api } from "@/api/query";
-import type { ResData } from "@/api/types";
+import type { JsonBody, ResData } from "@/api/types";
 import { useQueryClient } from "@tanstack/react-query";
 
 export type Team = ResData<"/members">;
+export type Role = JsonBody<"/members/invitations", "post">["role"];
 export type TeamMember = Team["members"][number];
 export type TeamInvitation = Team["invitations"][number];
 
