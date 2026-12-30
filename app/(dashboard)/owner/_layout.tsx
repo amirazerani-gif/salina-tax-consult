@@ -84,6 +84,8 @@ export default function OwnerLayout() {
       <Tabs.Screen name="vatClassifications" options={{ title: "Customer & supplier classifications" }} />
       <Tabs.Screen name="vatCalculation/[id]" options={{ title: "VAT calculation" }} />
       <Tabs.Screen name="services" options={{ title: "Services" }} />
+      <Tabs.Screen name="corporateTax" options={{ title: "Corporate tax" }} />
+      <Tabs.Screen name="taxReturn/[id]" options={{ title: "Tax return" }} />
       <Tabs.Screen name="requestService/[id]" options={{ title: "Request a service" }} />
       <Tabs.Screen name="serviceRequest/[id]" options={{ title: "Service request" }} />
     </Tabs>

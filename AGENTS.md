@@ -143,3 +143,7 @@ Notifications (shared by all roles), organization creation/switching, invitation
 - Never hard-code `/(dashboard)/owner/…` in a shared file. Use `dashboardPath("invoiceDetails/[id]")` (`lib/dashboardPath.ts`), which builds the route in the dashboard the user is in.
 - Permissions: ask for a permission, never a role. Wrap UI in `<Can permission="invoices.create">…</Can>` (`components/permissions/can.tsx`), or use `usePermissions().can(…)` for decisions in code. The vocabulary and the mapper are in `lib/permissions.ts`; the permissions come from `me.current_organization.permissions`. This only hides UI: the backend enforces.
 - To add a role dashboard: a folder `app/(dashboard)/<role>/` with its `_layout.tsx` and route files, the role in `ROLE_GROUPS`, and a menu in `DRAWER_CONFIG`.
+
+## Corporate tax
+- Routes `corporateTax` and `taxReturn/[id]` for owner, accountant and viewer (not member). Actions follow `can_manage`, `is_draft` and `review.status`. The form is built from `/tax/form`.
+- To confirm with the backend: yes/no values (`yes` / `no` when a field has no `options`); 422 keys are `data.<field>[.period]`.

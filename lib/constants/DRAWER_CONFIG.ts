@@ -112,6 +112,13 @@ function roleMenu(
                 href: at("/services"),
                 activePath: `/${group}/services`,
               },
+              {
+                key: "corporate-tax",
+                title: "Corporate tax",
+                icon: "library-outline" as const,
+                href: at("/corporateTax"),
+                activePath: `/${group}/corporateTax`,
+              },
             ]
           : []),
       ],
@@ -206,6 +213,13 @@ export const DRAWER_CONFIG = {
           icon: "briefcase-outline",
           href: `${OWNER}/services`,
           activePath: "/owner/services",
+        },
+        {
+          key: "corporate-tax",
+          title: "Corporate tax",
+          icon: "library-outline",
+          href: `${OWNER}/corporateTax`,
+          activePath: "/owner/corporateTax",
         },
       ],
     },
