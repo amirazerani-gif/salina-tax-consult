@@ -149,7 +149,43 @@ function roleMenu(
   ];
 }
 
+const row = (key: string, title: string, icon: IconName, path: string): DrawerNavItem => ({
+  key,
+  title,
+  icon,
+  href: `/(dashboard)/provider${path}` as Href,
+  activePath: `/provider${path}`,
+  exact: !path,
+});
+const soon = (key: string, title: string, icon: IconName): DrawerNavItem => ({
+  ...row(key, title, icon, `/${key}`),
+  ready: false,
+});
+
+const providerMenu: DrawerSection[] = [
+  {
+    title: "Overview",
+    items: [row("notifications", "Notifications", "notifications-outline", "/notifications")],
+  },
+  {
+    title: "Service provider",
+    items: [
+      row("dashboard", "Provider dashboard", "grid-outline", ""),
+      row("marketplace", "Marketplace", "storefront-outline", "/marketplace"),
+      row("jobs", "My jobs", "clipboard-outline", "/jobs"),
+      soon("customers", "My customers", "people-outline"),
+      soon("services", "My services", "pricetags-outline"),
+      soon("messages", "Messages", "chatbubbles-outline"),
+      soon("invoices", "Invoices", "receipt-outline"),
+      soon("earnings", "Earnings", "wallet-outline"),
+      soon("providerProfile", "Provider profile", "person-outline"),
+      soon("registration", "Registration", "id-card-outline"),
+    ],
+  },
+];
+
 export const DRAWER_CONFIG = {
+  provider: providerMenu,
   owner: [
     {
       title: "Overview",

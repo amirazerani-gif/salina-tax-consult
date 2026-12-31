@@ -70,6 +70,7 @@ export default function RegisterScreen() {
           <TextLink href="/(auth)/login" replace>
             Log in
           </TextLink>
+          <TextLink href="/(auth)/register-provider">Register as a service provider</TextLink>
         </View>
       }
     >

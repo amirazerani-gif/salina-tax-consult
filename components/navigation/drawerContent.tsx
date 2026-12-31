@@ -59,6 +59,28 @@ export function DrawerContent({ links, sections, settingsHref, onClose }: Drawer
   const { data: me } = useMe();
   const { mutate: logout, isPending } = useLogout();
 
+  const inProvider = pathname.startsWith("/provider");
+  // Accounts that are both a provider and in an organization can move between the two.
+  const switchRow: DrawerSection[] =
+    me?.provider && me.current_organization
+      ? [
+          {
+            title: "Switch",
+            items: [
+              {
+                key: "switch",
+                title: inProvider ? "Organization dashboard" : "Provider dashboard",
+                icon: "swap-horizontal-outline",
+                href: (inProvider
+                  ? `/(dashboard)/${me.current_organization.role}`
+                  : "/(dashboard)/provider") as Href,
+                activePath: "-",
+              },
+            ],
+          },
+        ]
+      : [];
+
   const go = (href: Href) => {
     onClose();
     router.push(href);
@@ -77,9 +99,9 @@ export function DrawerContent({ links, sections, settingsHref, onClose }: Drawer
     >
       {sections ? (
         <>
-          <OrganizationSwitcher onClose={onClose} />
+          {inProvider ? null : <OrganizationSwitcher onClose={onClose} />}
 
-          {sections.map((section) => (
+          {[...sections, ...switchRow].map((section) => (
             <View key={section.title} style={{ gap: 2 }}>
               <Text size="xs" semibold dim style={{ paddingVertical: spacing.xs }}>
                 {section.title}

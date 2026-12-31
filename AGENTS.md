@@ -147,3 +147,7 @@ Notifications (shared by all roles), organization creation/switching, invitation
 ## Corporate tax
 - Routes `corporateTax` and `taxReturn/[id]` for owner, accountant and viewer (not member). Actions follow `can_manage`, `is_draft` and `review.status`. The form is built from `/tax/form`.
 - To confirm with the backend: yes/no values (`yes` / `no` when a field has no `options`); 422 keys are `data.<field>[.period]`.
+
+## Service provider
+- `me.provider` (not a role) opens `app/(dashboard)/provider`; unapproved providers see ProviderStatusScreen. Public sign-up: `(auth)/register-provider`.
+- The job VAT calculation reuses the organization components through `VatJobContext` (hooks/resources/prod/Vat.r.ts).
