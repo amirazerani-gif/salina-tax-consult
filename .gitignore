@@ -49,3 +49,6 @@ yarn-error.*
 
 # git patches
 /patches/
+
+# eas builds
+/assets/build/
