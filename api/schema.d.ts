@@ -2035,6 +2035,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/services/orders/{order}/verify-payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify order payment
+         * @description Asks Stripe whether the card payment of the order went through and records it, then answers with the order. Call it when the payer comes back from the checkout page; the Stripe webhook and a check every 15 minutes record it anyway. `message` says whether it is paid. For a monthly plan it also records renewals Stripe charged.
+         */
+        post: operations["servicesOrdersVerifyPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/services/orders/{order}/cancel": {
         parameters: {
             query?: never;
@@ -2599,6 +2619,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/provider-invoices/{invoice}/verify-payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify provider invoice payment
+         * @description Asks Stripe whether the last card payment of the invoice went through and records it, then answers with the invoice (see `payment_status`).
+         */
+        post: operations["receivedInvoicesVerifyPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/provider-invitations/{token}": {
         parameters: {
             query?: never;
@@ -2885,6 +2925,26 @@ export interface paths {
          * @description A Stripe link to save a card and pay the fee every month. Open it in a browser.
          */
         post: operations["providerFeeCheckout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/provider/fee/verify-payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify monthly fee payment
+         * @description Approved providers. Asks Stripe about the monthly fee: the first card checkout and the monthly charges since. Records what was paid and answers with the fee, like Get monthly fee.
+         */
+        post: operations["providerFeeVerifyPayment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4349,9 +4409,9 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "token": "5|xjYjVWBkIPOLMckHrbNa1ZNlM4Q4FwZNOczdwhin69690663",
+                     *         "token": "5|sJJgRMqlVt3kjcVV1Jn2N7MrjX2aJxF5jzACys9A6c779566",
                      *         "token_type": "Bearer",
-                     *         "expires_at": "2027-01-29T07:38:21+00:00",
+                     *         "expires_at": "2027-01-29T11:36:15+00:00",
                      *         "user": {
                      *           "id": 68,
                      *           "name": "Amina Khan",
@@ -4487,13 +4547,13 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "two_factor_required": false,
-                     *         "token": "6|rVJhvizOa8L17krWL1GmNMBSfLdndKBrUPuAJadpf8cd235a",
+                     *         "token": "6|RIa3DixQjCPagw1vt1C5fntpdaBtrm6YzpeLtpyBa613459d",
                      *         "token_type": "Bearer",
-                     *         "expires_at": "2027-01-29T07:38:21+00:00",
+                     *         "expires_at": "2027-01-29T11:36:15+00:00",
                      *         "user": {
                      *           "id": 69,
-                     *           "name": "Sonia Green",
-                     *           "email": "dan57@example.org",
+                     *           "name": "Cesar Ledner",
+                     *           "email": "thomas41@example.org",
                      *           "phone": null,
                      *           "phone_parts": {
                      *             "country": "AE",
@@ -4503,8 +4563,8 @@ export interface operations {
                      *           "two_factor_enabled": false,
                      *           "two_factor_required": false,
                      *           "current_organization": {
-                     *             "id": "01mb2y5g2m18abg538kyyjqt38",
-                     *             "name": "Gusikowski-Bartoletti",
+                     *             "id": "01mb3bs3ask6wze9dvs7q56bvk",
+                     *             "name": "Pouros, Marks and Rippin",
                      *             "status": "active",
                      *             "is_current": true,
                      *             "role": "accountant",
@@ -4516,8 +4576,8 @@ export interface operations {
                      *           },
                      *           "organizations": [
                      *             {
-                     *               "id": "01mb2y5g2m18abg538kyyjqt38",
-                     *               "name": "Gusikowski-Bartoletti",
+                     *               "id": "01mb3bs3ask6wze9dvs7q56bvk",
+                     *               "name": "Pouros, Marks and Rippin",
                      *               "status": "active",
                      *               "is_current": true,
                      *               "role": "accountant",
@@ -4644,13 +4704,13 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "two_factor_required": false,
-                     *         "token": "7|GKjQPUruZyujqPVktpbxTKz3SN0PnQ6gr8HvnrNYd65881e4",
+                     *         "token": "7|bwcb59Q1EGfRvJWzlDFH39pqNXEjOo0TRUkgNZvW67e306b2",
                      *         "token_type": "Bearer",
-                     *         "expires_at": "2027-01-29T07:38:22+00:00",
+                     *         "expires_at": "2027-01-29T11:36:17+00:00",
                      *         "user": {
                      *           "id": 71,
-                     *           "name": "Dr. Meghan Nicolas",
-                     *           "email": "emonahan@example.net",
+                     *           "name": "Edwardo Reichert",
+                     *           "email": "grady57@example.com",
                      *           "phone": null,
                      *           "phone_parts": {
                      *             "country": "AE",
@@ -4660,8 +4720,8 @@ export interface operations {
                      *           "two_factor_enabled": true,
                      *           "two_factor_required": true,
                      *           "current_organization": {
-                     *             "id": "01mb2y5h1j5jt8ftxebdn4zb2t",
-                     *             "name": "Mann and Sons",
+                     *             "id": "01mb3bs4j1mz2ytsnkfcqh0s24",
+                     *             "name": "Breitenberg Ltd",
                      *             "status": "active",
                      *             "is_current": true,
                      *             "role": "owner",
@@ -4673,8 +4733,8 @@ export interface operations {
                      *           },
                      *           "organizations": [
                      *             {
-                     *               "id": "01mb2y5h1j5jt8ftxebdn4zb2t",
-                     *               "name": "Mann and Sons",
+                     *               "id": "01mb3bs4j1mz2ytsnkfcqh0s24",
+                     *               "name": "Breitenberg Ltd",
                      *               "status": "active",
                      *               "is_current": true,
                      *               "role": "owner",
@@ -4879,8 +4939,8 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "id": 18,
-                     *         "name": "Mr. Marcos Wiza DDS",
-                     *         "email": "meagan54@example.net",
+                     *         "name": "Darian Lemke",
+                     *         "email": "schuppe.pink@example.org",
                      *         "phone": null,
                      *         "phone_parts": {
                      *           "country": "AE",
@@ -4890,8 +4950,8 @@ export interface operations {
                      *         "two_factor_enabled": false,
                      *         "two_factor_required": false,
                      *         "current_organization": {
-                     *           "id": "01mb2y4v4syc0xstyq2dstyxf6",
-                     *           "name": "Haley-Thompson",
+                     *           "id": "01mb3brazda7k01y0fjn99rwb2",
+                     *           "name": "Ledner-Stoltenberg",
                      *           "status": "active",
                      *           "is_current": true,
                      *           "role": "accountant",
@@ -4903,8 +4963,8 @@ export interface operations {
                      *         },
                      *         "organizations": [
                      *           {
-                     *             "id": "01mb2y4v4syc0xstyq2dstyxf6",
-                     *             "name": "Haley-Thompson",
+                     *             "id": "01mb3brazda7k01y0fjn99rwb2",
+                     *             "name": "Ledner-Stoltenberg",
                      *             "status": "active",
                      *             "is_current": true,
                      *             "role": "accountant",
@@ -5046,17 +5106,17 @@ export interface operations {
                      *           "id": 14,
                      *           "device_name": "phone",
                      *           "is_current": true,
-                     *           "last_used_at": "2026-12-30T07:38:24+00:00",
-                     *           "created_at": "2026-12-30T07:38:24+00:00",
-                     *           "expires_at": "2027-01-29T07:38:24+00:00"
+                     *           "last_used_at": "2026-12-30T11:36:19+00:00",
+                     *           "created_at": "2026-12-30T11:36:19+00:00",
+                     *           "expires_at": "2027-01-29T11:36:19+00:00"
                      *         },
                      *         {
                      *           "id": 15,
                      *           "device_name": "tablet",
                      *           "is_current": false,
                      *           "last_used_at": null,
-                     *           "created_at": "2026-12-30T07:38:24+00:00",
-                     *           "expires_at": "2027-01-29T07:38:24+00:00"
+                     *           "created_at": "2026-12-30T11:36:19+00:00",
+                     *           "expires_at": "2027-01-29T11:36:19+00:00"
                      *         }
                      *       ]
                      *     }
@@ -5260,7 +5320,7 @@ export interface operations {
                      *       "data": {
                      *         "id": 15,
                      *         "name": "Aisha Rahman",
-                     *         "email": "adaugherty@example.org",
+                     *         "email": "towne.letitia@example.org",
                      *         "phone": "+971501234567",
                      *         "phone_parts": {
                      *           "country": "AE",
@@ -5270,8 +5330,8 @@ export interface operations {
                      *         "two_factor_enabled": false,
                      *         "two_factor_required": false,
                      *         "current_organization": {
-                     *           "id": "01mb2y4sszew2pjdwetpct86ak",
-                     *           "name": "Cummings, Kemmer and Armstrong",
+                     *           "id": "01mb3br8exkgzs96etdq9pcbs7",
+                     *           "name": "Harris Inc",
                      *           "status": "active",
                      *           "is_current": true,
                      *           "role": "accountant",
@@ -5283,8 +5343,8 @@ export interface operations {
                      *         },
                      *         "organizations": [
                      *           {
-                     *             "id": "01mb2y4sszew2pjdwetpct86ak",
-                     *             "name": "Cummings, Kemmer and Armstrong",
+                     *             "id": "01mb3br8exkgzs96etdq9pcbs7",
+                     *             "name": "Harris Inc",
                      *             "status": "active",
                      *             "is_current": true,
                      *             "role": "accountant",
@@ -5493,8 +5553,8 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "setup_key": "LRCAEDQONMHOIW5SU6U6AFJPYQVWIZFY",
-                     *         "otpauth_url": "otpauth://totp/UAE%20Desk:ben.murazik%40example.org?secret=LRCAEDQONMHOIW5SU6U6AFJPYQVWIZFY&issuer=UAE%20Desk&algorithm=SHA1&digits=6&period=30",
+                     *         "setup_key": "HRWNA2Z7GZGU5ZH72HH4QUF2YDLL2ISO",
+                     *         "otpauth_url": "otpauth://totp/UAE%20Desk:enid93%40example.net?secret=HRWNA2Z7GZGU5ZH72HH4QUF2YDLL2ISO&issuer=UAE%20Desk&algorithm=SHA1&digits=6&period=30",
                      *         "qr_code_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" width=\"192\" height=\"192\" viewBox=\"0 0 192 192\"><rect x=\"0\" y=\"0\" width=\"192\" height=\"192\" fill=\"#ffffff..."
                      *       },
                      *       "message": "Add this key to your authenticator app, then confirm with a code."
@@ -5588,8 +5648,8 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "recovery_codes": [
-                     *           "abgur-yrrbx",
-                     *           "r2uz8-psulz"
+                     *           "zvnzc-ovtzd",
+                     *           "0yzj8-r3vog"
                      *         ]
                      *       },
                      *       "message": "Two-factor authentication is on. Keep these recovery codes somewhere safe."
@@ -5639,8 +5699,8 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "recovery_codes": [
-                     *           "6juej-jhv5k",
-                     *           "ui6ou-tlhpy"
+                     *           "dklcc-2qva5",
+                     *           "rwtiz-intqg"
                      *         ]
                      *       },
                      *       "message": "New recovery codes created. The old ones no longer work."
@@ -5692,12 +5752,12 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "c47ad50d-cfe8-4b21-839a-482a880c78f1",
+                     *           "id": "47f376b8-a502-4c5d-93f0-5979aed77f1f",
                      *           "title": "Invoice accepted",
                      *           "message": "INV-1 was accepted.",
-                     *           "url": "/invoices/01mb2y4y38xwtgvrq6gzf2abex",
+                     *           "url": "/invoices/01mb3breh26fdm01sazd58d6qy",
                      *           "read": false,
-                     *           "created_at": "2026-12-30T07:38:04+00:00"
+                     *           "created_at": "2026-12-30T11:35:55+00:00"
                      *         }
                      *       ],
                      *       "meta": {
@@ -5855,8 +5915,8 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01mb2y5m7vj9a7gv1q87tmqf1v",
-                     *           "name": "Boyer-Lehner",
+                     *           "id": "01mb3bs8z3bee0dwhakc7vjahp",
+                     *           "name": "Nolan PLC",
                      *           "status": "active",
                      *           "is_current": false,
                      *           "role": "accountant",
@@ -5867,8 +5927,8 @@ export interface operations {
                      *           ]
                      *         },
                      *         {
-                     *           "id": "01mb2y5m890e30wvy6tkhmrdez",
-                     *           "name": "Towne, Lynch and Hudson",
+                     *           "id": "01mb3bs8zmcnj1zfp7b9az8er6",
+                     *           "name": "Schultz, Grimes and Hoeger",
                      *           "status": "active",
                      *           "is_current": true,
                      *           "role": "viewer",
@@ -5938,8 +5998,8 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "id": 78,
-                     *         "name": "Adrian McKenzie V",
-                     *         "email": "legros.delbert@example.net",
+                     *         "name": "Theodora Heller",
+                     *         "email": "seichmann@example.com",
                      *         "phone": null,
                      *         "phone_parts": {
                      *           "country": "AE",
@@ -5949,7 +6009,7 @@ export interface operations {
                      *         "two_factor_enabled": false,
                      *         "two_factor_required": true,
                      *         "current_organization": {
-                     *           "id": "01mb2y5kgkspky6nf7xd34necs",
+                     *           "id": "01mb3bs82m3exjctkwf605jpgp",
                      *           "name": "Gulf Traders",
                      *           "status": "active",
                      *           "is_current": true,
@@ -5962,7 +6022,7 @@ export interface operations {
                      *         },
                      *         "organizations": [
                      *           {
-                     *             "id": "01mb2y5kgkspky6nf7xd34necs",
+                     *             "id": "01mb3bs82m3exjctkwf605jpgp",
                      *             "name": "Gulf Traders",
                      *             "status": "active",
                      *             "is_current": true,
@@ -6085,8 +6145,8 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "id": 82,
-                     *         "name": "Camron Kertzmann",
-                     *         "email": "easton04@example.net",
+                     *         "name": "Ms. Christina Pollich",
+                     *         "email": "lstrosin@example.net",
                      *         "phone": null,
                      *         "phone_parts": {
                      *           "country": "AE",
@@ -6096,8 +6156,8 @@ export interface operations {
                      *         "two_factor_enabled": false,
                      *         "two_factor_required": false,
                      *         "current_organization": {
-                     *           "id": "01mb2y5m890e30wvy6tkhmrdez",
-                     *           "name": "Towne, Lynch and Hudson",
+                     *           "id": "01mb3bs8zmcnj1zfp7b9az8er6",
+                     *           "name": "Schultz, Grimes and Hoeger",
                      *           "status": "active",
                      *           "is_current": true,
                      *           "role": "viewer",
@@ -6109,8 +6169,8 @@ export interface operations {
                      *         },
                      *         "organizations": [
                      *           {
-                     *             "id": "01mb2y5m7vj9a7gv1q87tmqf1v",
-                     *             "name": "Boyer-Lehner",
+                     *             "id": "01mb3bs8z3bee0dwhakc7vjahp",
+                     *             "name": "Nolan PLC",
                      *             "status": "active",
                      *             "is_current": false,
                      *             "role": "accountant",
@@ -6121,8 +6181,8 @@ export interface operations {
                      *             ]
                      *           },
                      *           {
-                     *             "id": "01mb2y5m890e30wvy6tkhmrdez",
-                     *             "name": "Towne, Lynch and Hudson",
+                     *             "id": "01mb3bs8zmcnj1zfp7b9az8er6",
+                     *             "name": "Schultz, Grimes and Hoeger",
                      *             "status": "active",
                      *             "is_current": true,
                      *             "role": "viewer",
@@ -6236,11 +6296,11 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "valid": true,
-                     *         "organization_name": "Baumbach, Lind and Mann",
+                     *         "organization_name": "Deckow-Quigley",
                      *         "role": "member",
                      *         "role_label": "Member",
                      *         "invited_email": "joiner@example.com",
-                     *         "expires_at": "2027-01-06T07:38:00+00:00"
+                     *         "expires_at": "2027-01-06T11:35:51+00:00"
                      *       }
                      *     }
                      */
@@ -6283,7 +6343,7 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "id": 20,
-                     *         "name": "Mrs. Maribel Schuster",
+                     *         "name": "Wilhelmine Berge",
                      *         "email": "joiner@example.com",
                      *         "phone": null,
                      *         "phone_parts": {
@@ -6294,8 +6354,8 @@ export interface operations {
                      *         "two_factor_enabled": false,
                      *         "two_factor_required": false,
                      *         "current_organization": {
-                     *           "id": "01mb2y4vqq6s9ez35j1g6khyvw",
-                     *           "name": "Baumbach, Lind and Mann",
+                     *           "id": "01mb3brbm758v53a33qrmshvz7",
+                     *           "name": "Deckow-Quigley",
                      *           "status": "active",
                      *           "is_current": true,
                      *           "role": "member",
@@ -6307,8 +6367,8 @@ export interface operations {
                      *         },
                      *         "organizations": [
                      *           {
-                     *             "id": "01mb2y4vqq6s9ez35j1g6khyvw",
-                     *             "name": "Baumbach, Lind and Mann",
+                     *             "id": "01mb3brbm758v53a33qrmshvz7",
+                     *             "name": "Deckow-Quigley",
                      *             "status": "active",
                      *             "is_current": true,
                      *             "role": "member",
@@ -6321,7 +6381,7 @@ export interface operations {
                      *         ],
                      *         "provider": null
                      *       },
-                     *       "message": "You've joined Baumbach, Lind and Mann."
+                     *       "message": "You've joined Deckow-Quigley."
                      *     }
                      */
                     "application/json": {
@@ -6419,7 +6479,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "greeting_name": "Dr.",
+                     *         "greeting_name": "Gay",
                      *         "setup": [
                      *           {
                      *             "key": "legal_entity",
@@ -6473,7 +6533,7 @@ export interface operations {
                      *           ],
                      *           "recent": [
                      *             {
-                     *               "id": "01mb2y4y38xwtgvrq6gzf2abex",
+                     *               "id": "01mb3breh26fdm01sazd58d6qy",
                      *               "number": "INV-000001",
                      *               "type": "Tax invoice",
                      *               "customer": "Gulf Paper",
@@ -6484,7 +6544,7 @@ export interface operations {
                      *               "updated": "1 second ago"
                      *             },
                      *             {
-                     *               "id": "01mb2y4yfayq5c7qy9fcm16gvy",
+                     *               "id": "01mb3brf101h99t14xd9bvyf6y",
                      *               "number": null,
                      *               "type": "Tax credit note",
                      *               "customer": "Gulf Paper",
@@ -6497,7 +6557,7 @@ export interface operations {
                      *           ]
                      *         },
                      *         "usage": {
-                     *           "plan": "molestiae",
+                     *           "plan": "beatae",
                      *           "included": 10,
                      *           "used": 0,
                      *           "overage": 0,
@@ -6619,8 +6679,8 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01mb2y4xk3yjp5g59cjtj7ptnh",
-                     *           "legal_name": "Labadie Group LLC",
+                     *           "id": "01mb3brdtr8338xv57a44ksqgw",
+                     *           "legal_name": "Reinger, Ankunding and Satterfield LLC",
                      *           "trade_name": null,
                      *           "trade_licence_number": null,
                      *           "trn": "100000000000003",
@@ -6769,7 +6829,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4w80drwa462xpkh97acg",
+                     *         "id": "01mb3brcb9ke3s30z8kx22njpa",
                      *         "legal_name": "Example Advisory LLC",
                      *         "trade_name": null,
                      *         "trade_licence_number": null,
@@ -6889,7 +6949,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4w80drwa462xpkh97acg",
+                     *         "id": "01mb3brcb9ke3s30z8kx22njpa",
                      *         "legal_name": "Example Advisory LLC",
                      *         "trade_name": null,
                      *         "trade_licence_number": null,
@@ -7034,7 +7094,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4w80drwa462xpkh97acg",
+                     *         "id": "01mb3brcb9ke3s30z8kx22njpa",
                      *         "legal_name": "Example Advisory L.L.C",
                      *         "trade_name": null,
                      *         "trade_licence_number": null,
@@ -7169,7 +7229,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4w80drwa462xpkh97acg",
+                     *         "id": "01mb3brcb9ke3s30z8kx22njpa",
                      *         "legal_name": "Example Advisory L.L.C",
                      *         "trade_name": null,
                      *         "trade_licence_number": null,
@@ -7290,7 +7350,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4w80drwa462xpkh97acg",
+                     *         "id": "01mb3brcb9ke3s30z8kx22njpa",
                      *         "legal_name": "Example Advisory L.L.C",
                      *         "trade_name": null,
                      *         "trade_licence_number": null,
@@ -7423,8 +7483,8 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y5cxs2bpz1dyrhvztbb04",
-                     *         "legal_name": "Gibson-Powlowski LLC",
+                     *         "id": "01mb3bs02aybfs2wkx2fhj3s0d",
+                     *         "legal_name": "Rempel-Padberg LLC",
                      *         "trade_name": null,
                      *         "trade_licence_number": null,
                      *         "trn": "100200300400503",
@@ -7455,8 +7515,8 @@ export interface operations {
                      *             "webhook_set": false,
                      *             "webhook_received_at": null,
                      *             "base_url": "https://trustbill.ae/api",
-                     *             "verified_at": "2026-12-30T07:38:19+00:00",
-                     *             "saved_at": "2026-12-30T07:38:19+00:00"
+                     *             "verified_at": "2026-12-30T11:36:12+00:00",
+                     *             "saved_at": "2026-12-30T11:36:12+00:00"
                      *           },
                      *           "sandbox": {
                      *             "provider": "TrustBill",
@@ -7473,7 +7533,7 @@ export interface operations {
                      *             "webhook_received_at": null,
                      *             "base_url": "https://trustbill.ae/api",
                      *             "verified_at": null,
-                     *             "saved_at": "2026-12-30T07:38:19+00:00"
+                     *             "saved_at": "2026-12-30T11:36:13+00:00"
                      *           }
                      *         }
                      *       },
@@ -7595,7 +7655,7 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01mb2y4y0mv6jmbx6e0feadydw",
+                     *           "id": "01mb3brecj1bmce0s4bd09cpnd",
                      *           "name": "Gulf Paper",
                      *           "legal_name": "Gulf Paper LLC",
                      *           "is_customer": true,
@@ -7719,7 +7779,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4y0mv6jmbx6e0feadydw",
+                     *         "id": "01mb3brecj1bmce0s4bd09cpnd",
                      *         "name": "Gulf Paper",
                      *         "legal_name": "Gulf Paper LLC",
                      *         "is_customer": true,
@@ -7792,15 +7852,15 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4wh2zqba2vdrcvw6241q",
-                     *         "name": "McKenzie Inc",
+                     *         "id": "01mb3brcmjnn255c531qz8cdet",
+                     *         "name": "Anderson-Baumbach",
                      *         "legal_name": null,
                      *         "is_customer": true,
                      *         "is_supplier": false,
-                     *         "trn": "100278551324054",
+                     *         "trn": "100463152947996",
                      *         "trade_licence_number": null,
                      *         "peppol_participant_id": null,
-                     *         "email": "beth61@waelchi.com",
+                     *         "email": "lia05@johns.biz",
                      *         "phone": null,
                      *         "address_line": null,
                      *         "city": null,
@@ -7899,7 +7959,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4wh2zqba2vdrcvw6241q",
+                     *         "id": "01mb3brcmjnn255c531qz8cdet",
                      *         "name": "Gulf Hospitality Group",
                      *         "legal_name": null,
                      *         "is_customer": true,
@@ -7907,7 +7967,7 @@ export interface operations {
                      *         "trn": "100000000000011",
                      *         "trade_licence_number": null,
                      *         "peppol_participant_id": null,
-                     *         "email": "beth61@waelchi.com",
+                     *         "email": "lia05@johns.biz",
                      *         "phone": null,
                      *         "address_line": null,
                      *         "city": "Sharjah",
@@ -7973,7 +8033,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y5mh06mfepxrdgtsbqh5q",
+                     *         "id": "01mb3bs9f8e45h95581zdq2dwm",
                      *         "name": "Desert Rose",
                      *         "legal_name": null,
                      *         "is_customer": true,
@@ -7989,7 +8049,7 @@ export interface operations {
                      *         "country": "AE",
                      *         "notes": null,
                      *         "archived": true,
-                     *         "archived_at": "2026-12-30T07:38:26+00:00"
+                     *         "archived_at": "2026-12-30T11:36:21+00:00"
                      *       },
                      *       "message": "Desert Rose archived."
                      *     }
@@ -8047,7 +8107,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y5mh06mfepxrdgtsbqh5q",
+                     *         "id": "01mb3bs9f8e45h95581zdq2dwm",
                      *         "name": "Desert Rose",
                      *         "legal_name": null,
                      *         "is_customer": true,
@@ -8120,17 +8180,17 @@ export interface operations {
                      *       "data": {
                      *         "legalEntities": [
                      *           {
-                     *             "id": "01mb2y5msk5n7k0w72z1ghw7wk",
-                     *             "legal_name": "Watsica, Bednar and Ortiz LLC",
+                     *             "id": "01mb3bs9ww8tvd3zh1h5997tw6",
+                     *             "legal_name": "Wiegand, McKenzie and Von LLC",
                      *             "trn": "100000000000003",
                      *             "is_default": false
                      *           }
                      *         ],
                      *         "customers": [
                      *           {
-                     *             "id": "01mb2y5mstxaswbryrt63cb669",
-                     *             "name": "King Ltd",
-                     *             "trn": "100559895278775"
+                     *             "id": "01mb3bs9xa41gtzdypzc7wk6st",
+                     *             "name": "Schuster-Weimann",
+                     *             "trn": "100558089192395"
                      *           }
                      *         ],
                      *         "currencies": [
@@ -8362,10 +8422,10 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "invoice": {
-                     *           "id": "01mb2y4wswm2vmh9wazk09pch7",
+                     *           "id": "01mb3brcy7wkjvq92gtyp1yy66",
                      *           "document_type": "invoice",
-                     *           "legal_entity_id": "01mb2y4wqzn2q0sra7apnsrws1",
-                     *           "customer_id": "01mb2y4wr6ea54dhwphfq0gvf3",
+                     *           "legal_entity_id": "01mb3brctzge6std2zd4859bnk",
+                     *           "customer_id": "01mb3brcv51ymksxk2xytqxy0x",
                      *           "issue_date": "2026-12-30",
                      *           "supply_date": null,
                      *           "due_date": null,
@@ -8440,7 +8500,7 @@ export interface operations {
                      *         },
                      *         "parties": {
                      *           "seller": {
-                     *             "legal_name": "Fisher Inc LLC",
+                     *             "legal_name": "Hegmann, Schamberger and Schaefer LLC",
                      *             "trn": "100000000000003",
                      *             "address_line": null,
                      *             "city": null,
@@ -8448,9 +8508,9 @@ export interface operations {
                      *             "country": "AE"
                      *           },
                      *           "buyer": {
-                     *             "name": "Turner and Sons",
+                     *             "name": "McDermott PLC",
                      *             "legal_name": null,
-                     *             "trn": "100946985877490",
+                     *             "trn": "100720713555064",
                      *             "peppol_participant_id": null,
                      *             "address_line": null,
                      *             "city": null,
@@ -8461,12 +8521,12 @@ export interface operations {
                      *         "versions": [],
                      *         "history": [
                      *           {
-                     *             "id": "01mb2y4wtwcdc9sktrn9kps9dq",
+                     *             "id": "01mb3brczmgwzdxd8hkjhrawvp",
                      *             "from": null,
                      *             "to": "Draft",
                      *             "note": null,
-                     *             "user": "Louisa Heidenreich",
-                     *             "recorded_at": "2026-12-30T07:38:01+00:00"
+                     *             "user": "Mrs. Alexandrine Lehner",
+                     *             "recorded_at": "2026-12-30T11:35:52+00:00"
                      *           }
                      *         ],
                      *         "transmissions": [],
@@ -8664,10 +8724,10 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "invoice": {
-                     *           "id": "01mb2y4wswm2vmh9wazk09pch7",
+                     *           "id": "01mb3brcy7wkjvq92gtyp1yy66",
                      *           "document_type": "invoice",
-                     *           "legal_entity_id": "01mb2y4wqzn2q0sra7apnsrws1",
-                     *           "customer_id": "01mb2y4wr6ea54dhwphfq0gvf3",
+                     *           "legal_entity_id": "01mb3brctzge6std2zd4859bnk",
+                     *           "customer_id": "01mb3brcv51ymksxk2xytqxy0x",
                      *           "issue_date": "2026-12-30",
                      *           "supply_date": null,
                      *           "due_date": null,
@@ -8742,7 +8802,7 @@ export interface operations {
                      *         },
                      *         "parties": {
                      *           "seller": {
-                     *             "legal_name": "Fisher Inc LLC",
+                     *             "legal_name": "Hegmann, Schamberger and Schaefer LLC",
                      *             "trn": "100000000000003",
                      *             "address_line": null,
                      *             "city": null,
@@ -8750,9 +8810,9 @@ export interface operations {
                      *             "country": "AE"
                      *           },
                      *           "buyer": {
-                     *             "name": "Turner and Sons",
+                     *             "name": "McDermott PLC",
                      *             "legal_name": null,
-                     *             "trn": "100946985877490",
+                     *             "trn": "100720713555064",
                      *             "peppol_participant_id": null,
                      *             "address_line": null,
                      *             "city": null,
@@ -8763,12 +8823,12 @@ export interface operations {
                      *         "versions": [],
                      *         "history": [
                      *           {
-                     *             "id": "01mb2y4wtwcdc9sktrn9kps9dq",
+                     *             "id": "01mb3brczmgwzdxd8hkjhrawvp",
                      *             "from": null,
                      *             "to": "Draft",
                      *             "note": null,
-                     *             "user": "Louisa Heidenreich",
-                     *             "recorded_at": "2026-12-30T07:38:01+00:00"
+                     *             "user": "Mrs. Alexandrine Lehner",
+                     *             "recorded_at": "2026-12-30T11:35:52+00:00"
                      *           }
                      *         ],
                      *         "transmissions": [],
@@ -9039,10 +9099,10 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "invoice": {
-                     *           "id": "01mb2y4wswm2vmh9wazk09pch7",
+                     *           "id": "01mb3brcy7wkjvq92gtyp1yy66",
                      *           "document_type": "invoice",
-                     *           "legal_entity_id": "01mb2y4wqzn2q0sra7apnsrws1",
-                     *           "customer_id": "01mb2y4wr6ea54dhwphfq0gvf3",
+                     *           "legal_entity_id": "01mb3brctzge6std2zd4859bnk",
+                     *           "customer_id": "01mb3brcv51ymksxk2xytqxy0x",
                      *           "issue_date": "2026-12-30",
                      *           "supply_date": null,
                      *           "due_date": null,
@@ -9117,7 +9177,7 @@ export interface operations {
                      *         },
                      *         "parties": {
                      *           "seller": {
-                     *             "legal_name": "Fisher Inc LLC",
+                     *             "legal_name": "Hegmann, Schamberger and Schaefer LLC",
                      *             "trn": "100000000000003",
                      *             "address_line": null,
                      *             "city": null,
@@ -9125,9 +9185,9 @@ export interface operations {
                      *             "country": "AE"
                      *           },
                      *           "buyer": {
-                     *             "name": "Turner and Sons",
+                     *             "name": "McDermott PLC",
                      *             "legal_name": null,
-                     *             "trn": "100946985877490",
+                     *             "trn": "100720713555064",
                      *             "peppol_participant_id": null,
                      *             "address_line": null,
                      *             "city": null,
@@ -9138,12 +9198,12 @@ export interface operations {
                      *         "versions": [],
                      *         "history": [
                      *           {
-                     *             "id": "01mb2y4wtwcdc9sktrn9kps9dq",
+                     *             "id": "01mb3brczmgwzdxd8hkjhrawvp",
                      *             "from": null,
                      *             "to": "Draft",
                      *             "note": null,
-                     *             "user": "Louisa Heidenreich",
-                     *             "recorded_at": "2026-12-30T07:38:01+00:00"
+                     *             "user": "Mrs. Alexandrine Lehner",
+                     *             "recorded_at": "2026-12-30T11:35:52+00:00"
                      *           }
                      *         ],
                      *         "transmissions": [],
@@ -9377,10 +9437,10 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "invoice": {
-                     *           "id": "01mb2y4wswm2vmh9wazk09pch7",
+                     *           "id": "01mb3brcy7wkjvq92gtyp1yy66",
                      *           "document_type": "invoice",
-                     *           "legal_entity_id": "01mb2y4wqzn2q0sra7apnsrws1",
-                     *           "customer_id": "01mb2y4wr6ea54dhwphfq0gvf3",
+                     *           "legal_entity_id": "01mb3brctzge6std2zd4859bnk",
+                     *           "customer_id": "01mb3brcv51ymksxk2xytqxy0x",
                      *           "issue_date": "2026-12-30",
                      *           "supply_date": null,
                      *           "due_date": null,
@@ -9399,7 +9459,7 @@ export interface operations {
                      *           "gross_total": "2075.00",
                      *           "tax_total_aed": "75.00",
                      *           "current_version": 1,
-                     *           "finalized_at": "2026-12-30T07:38:02+00:00",
+                     *           "finalized_at": "2026-12-30T11:35:52+00:00",
                      *           "transmission_status": null,
                      *           "transmission_label": null,
                      *           "reporting_status": null,
@@ -9455,8 +9515,8 @@ export interface operations {
                      *         },
                      *         "parties": {
                      *           "seller": {
-                     *             "legal_entity_id": "01mb2y4wqzn2q0sra7apnsrws1",
-                     *             "legal_name": "Fisher Inc LLC",
+                     *             "legal_entity_id": "01mb3brctzge6std2zd4859bnk",
+                     *             "legal_name": "Hegmann, Schamberger and Schaefer LLC",
                      *             "trade_name": null,
                      *             "trn": "100000000000003",
                      *             "trade_licence_number": null,
@@ -9466,12 +9526,12 @@ export interface operations {
                      *             "country": "AE"
                      *           },
                      *           "buyer": {
-                     *             "participant_id": "01mb2y4wr6ea54dhwphfq0gvf3",
-                     *             "name": "Turner and Sons",
+                     *             "participant_id": "01mb3brcv51ymksxk2xytqxy0x",
+                     *             "name": "McDermott PLC",
                      *             "legal_name": null,
-                     *             "trn": "100946985877490",
+                     *             "trn": "100720713555064",
                      *             "peppol_participant_id": null,
-                     *             "email": "fbaumbach@maggio.com",
+                     *             "email": "ursula.vandervort@zulauf.net",
                      *             "address_line": null,
                      *             "city": null,
                      *             "emirate": "Dubai",
@@ -9480,30 +9540,30 @@ export interface operations {
                      *         },
                      *         "versions": [
                      *           {
-                     *             "id": "01mb2y4x0pyq5jre4tjfs4yjv1",
+                     *             "id": "01mb3brd5vad6f9phwsg0f6z5p",
                      *             "version_number": 1,
-                     *             "payload_hash": "484b1536016902e7608a3e233c542fbe0f3f690ef8a4edc80df22b3cd588436a",
+                     *             "payload_hash": "9c87e1c96cf3743d96c24e77204ecb1a4f89311133e8bda52cacaa8b5e13825c",
                      *             "intact": true,
-                     *             "created_at": "2026-12-30T07:38:02+00:00",
-                     *             "created_by": "Louisa Heidenreich"
+                     *             "created_at": "2026-12-30T11:35:52+00:00",
+                     *             "created_by": "Mrs. Alexandrine Lehner"
                      *           }
                      *         ],
                      *         "history": [
                      *           {
-                     *             "id": "01mb2y4wtwcdc9sktrn9kps9dq",
+                     *             "id": "01mb3brczmgwzdxd8hkjhrawvp",
                      *             "from": null,
                      *             "to": "Draft",
                      *             "note": null,
-                     *             "user": "Louisa Heidenreich",
-                     *             "recorded_at": "2026-12-30T07:38:01+00:00"
+                     *             "user": "Mrs. Alexandrine Lehner",
+                     *             "recorded_at": "2026-12-30T11:35:52+00:00"
                      *           },
                      *           {
-                     *             "id": "01mb2y4x0s5msbet2ejqgpekyw",
+                     *             "id": "01mb3brd5zw7fksggh5fpfxf84",
                      *             "from": "Draft",
                      *             "to": "Finalised",
                      *             "note": "Version 1",
-                     *             "user": "Louisa Heidenreich",
-                     *             "recorded_at": "2026-12-30T07:38:02+00:00"
+                     *             "user": "Mrs. Alexandrine Lehner",
+                     *             "recorded_at": "2026-12-30T11:35:52+00:00"
                      *           }
                      *         ],
                      *         "transmissions": [],
@@ -9718,10 +9778,10 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "invoice": {
-                     *           "id": "01mb2y4wswm2vmh9wazk09pch7",
+                     *           "id": "01mb3brcy7wkjvq92gtyp1yy66",
                      *           "document_type": "invoice",
-                     *           "legal_entity_id": "01mb2y4wqzn2q0sra7apnsrws1",
-                     *           "customer_id": "01mb2y4wr6ea54dhwphfq0gvf3",
+                     *           "legal_entity_id": "01mb3brctzge6std2zd4859bnk",
+                     *           "customer_id": "01mb3brcv51ymksxk2xytqxy0x",
                      *           "issue_date": "2026-12-30",
                      *           "supply_date": null,
                      *           "due_date": null,
@@ -9796,7 +9856,7 @@ export interface operations {
                      *         },
                      *         "parties": {
                      *           "seller": {
-                     *             "legal_name": "Fisher Inc LLC",
+                     *             "legal_name": "Hegmann, Schamberger and Schaefer LLC",
                      *             "trn": "100000000000003",
                      *             "address_line": null,
                      *             "city": null,
@@ -9804,9 +9864,9 @@ export interface operations {
                      *             "country": "AE"
                      *           },
                      *           "buyer": {
-                     *             "name": "Turner and Sons",
+                     *             "name": "McDermott PLC",
                      *             "legal_name": null,
-                     *             "trn": "100946985877490",
+                     *             "trn": "100720713555064",
                      *             "peppol_participant_id": null,
                      *             "address_line": null,
                      *             "city": null,
@@ -9816,30 +9876,30 @@ export interface operations {
                      *         },
                      *         "versions": [
                      *           {
-                     *             "id": "01mb2y4x0pyq5jre4tjfs4yjv1",
+                     *             "id": "01mb3brd5vad6f9phwsg0f6z5p",
                      *             "version_number": 1,
-                     *             "payload_hash": "484b1536016902e7608a3e233c542fbe0f3f690ef8a4edc80df22b3cd588436a",
+                     *             "payload_hash": "9c87e1c96cf3743d96c24e77204ecb1a4f89311133e8bda52cacaa8b5e13825c",
                      *             "intact": true,
-                     *             "created_at": "2026-12-30T07:38:02+00:00",
-                     *             "created_by": "Louisa Heidenreich"
+                     *             "created_at": "2026-12-30T11:35:52+00:00",
+                     *             "created_by": "Mrs. Alexandrine Lehner"
                      *           }
                      *         ],
                      *         "history": [
                      *           {
-                     *             "id": "01mb2y4wtwcdc9sktrn9kps9dq",
+                     *             "id": "01mb3brczmgwzdxd8hkjhrawvp",
                      *             "from": null,
                      *             "to": "Draft",
                      *             "note": null,
-                     *             "user": "Louisa Heidenreich",
-                     *             "recorded_at": "2026-12-30T07:38:01+00:00"
+                     *             "user": "Mrs. Alexandrine Lehner",
+                     *             "recorded_at": "2026-12-30T11:35:52+00:00"
                      *           },
                      *           {
-                     *             "id": "01mb2y4x0s5msbet2ejqgpekyw",
+                     *             "id": "01mb3brd5zw7fksggh5fpfxf84",
                      *             "from": "Draft",
                      *             "to": "Finalised",
                      *             "note": "Version 1",
-                     *             "user": "Louisa Heidenreich",
-                     *             "recorded_at": "2026-12-30T07:38:02+00:00"
+                     *             "user": "Mrs. Alexandrine Lehner",
+                     *             "recorded_at": "2026-12-30T11:35:52+00:00"
                      *           }
                      *         ],
                      *         "transmissions": [],
@@ -10038,10 +10098,10 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "invoice": {
-                     *           "id": "01mb2y4yfayq5c7qy9fcm16gvy",
+                     *           "id": "01mb3brf101h99t14xd9bvyf6y",
                      *           "document_type": "credit_note",
-                     *           "legal_entity_id": "01mb2y4xzkkf654q186mh32gg2",
-                     *           "customer_id": "01mb2y4y0mv6jmbx6e0feadydw",
+                     *           "legal_entity_id": "01mb3breb7pzxp9y7x3qc83kqj",
+                     *           "customer_id": "01mb3brecj1bmce0s4bd09cpnd",
                      *           "issue_date": "2026-12-30",
                      *           "supply_date": "2026-12-30",
                      *           "due_date": null,
@@ -10068,7 +10128,7 @@ export interface operations {
                      *           "partner_transaction_id": null,
                      *           "submitted_at": null,
                      *           "original_invoice": {
-                     *             "id": "01mb2y4y38xwtgvrq6gzf2abex",
+                     *             "id": "01mb3breh26fdm01sazd58d6qy",
                      *             "invoice_number": "INV-000001"
                      *           },
                      *           "credit_notes": [],
@@ -10140,12 +10200,12 @@ export interface operations {
                      *         "versions": [],
                      *         "history": [
                      *           {
-                     *             "id": "01mb2y4yftshr35stnsaa5389h",
+                     *             "id": "01mb3brf1sf6ccx9xn7hkmp0xk",
                      *             "from": null,
                      *             "to": "Draft",
                      *             "note": "Credit note for INV-000001",
-                     *             "user": "Dr. Ethelyn Mueller PhD",
-                     *             "recorded_at": "2026-12-30T07:38:03+00:00"
+                     *             "user": "Gay Morissette",
+                     *             "recorded_at": "2026-12-30T11:35:54+00:00"
                      *           }
                      *         ],
                      *         "transmissions": [],
@@ -10344,10 +10404,10 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "invoice": {
-                     *           "id": "01mb2y4wswm2vmh9wazk09pch7",
+                     *           "id": "01mb3brcy7wkjvq92gtyp1yy66",
                      *           "document_type": "invoice",
-                     *           "legal_entity_id": "01mb2y4wqzn2q0sra7apnsrws1",
-                     *           "customer_id": "01mb2y4wr6ea54dhwphfq0gvf3",
+                     *           "legal_entity_id": "01mb3brctzge6std2zd4859bnk",
+                     *           "customer_id": "01mb3brcv51ymksxk2xytqxy0x",
                      *           "issue_date": "2026-12-30",
                      *           "supply_date": null,
                      *           "due_date": null,
@@ -10366,13 +10426,13 @@ export interface operations {
                      *           "gross_total": "2075.00",
                      *           "tax_total_aed": "75.00",
                      *           "current_version": 2,
-                     *           "finalized_at": "2026-12-30T07:38:02+00:00",
+                     *           "finalized_at": "2026-12-30T11:35:52+00:00",
                      *           "transmission_status": "submitted",
                      *           "transmission_label": "Submitted",
                      *           "reporting_status": "pending",
                      *           "reporting_label": "Reporting pending",
-                     *           "partner_transaction_id": "FAKE-K1O3SKMEJZI6",
-                     *           "submitted_at": "2026-12-30T07:38:02+00:00",
+                     *           "partner_transaction_id": "FAKE-4IE3IY9RWMTF",
+                     *           "submitted_at": "2026-12-30T11:35:53+00:00",
                      *           "original_invoice": null,
                      *           "credit_notes": [],
                      *           "lines": [
@@ -10422,8 +10482,8 @@ export interface operations {
                      *         },
                      *         "parties": {
                      *           "seller": {
-                     *             "legal_entity_id": "01mb2y4wqzn2q0sra7apnsrws1",
-                     *             "legal_name": "Fisher Inc LLC",
+                     *             "legal_entity_id": "01mb3brctzge6std2zd4859bnk",
+                     *             "legal_name": "Hegmann, Schamberger and Schaefer LLC",
                      *             "trade_name": null,
                      *             "trn": "100000000000003",
                      *             "trade_licence_number": null,
@@ -10433,12 +10493,12 @@ export interface operations {
                      *             "country": "AE"
                      *           },
                      *           "buyer": {
-                     *             "participant_id": "01mb2y4wr6ea54dhwphfq0gvf3",
-                     *             "name": "Turner and Sons",
+                     *             "participant_id": "01mb3brcv51ymksxk2xytqxy0x",
+                     *             "name": "McDermott PLC",
                      *             "legal_name": null,
-                     *             "trn": "100946985877490",
+                     *             "trn": "100720713555064",
                      *             "peppol_participant_id": null,
-                     *             "email": "fbaumbach@maggio.com",
+                     *             "email": "ursula.vandervort@zulauf.net",
                      *             "address_line": null,
                      *             "city": null,
                      *             "emirate": "Dubai",
@@ -10447,62 +10507,62 @@ export interface operations {
                      *         },
                      *         "versions": [
                      *           {
-                     *             "id": "01mb2y4x4pht5v6pv3qjvy9vn4",
+                     *             "id": "01mb3brd9ss7b1q8qd0pmy5xm6",
                      *             "version_number": 2,
-                     *             "payload_hash": "3cd3f23ccc5be8a276457e402f19bd0374e9c9547ec48637dccd8bba54a757b7",
+                     *             "payload_hash": "d8b0a2c40a731626852095fde272e7f390f778d2cdce3fa3a31c5cc972e80ee1",
                      *             "intact": true,
-                     *             "created_at": "2026-12-30T07:38:02+00:00",
-                     *             "created_by": "Louisa Heidenreich"
+                     *             "created_at": "2026-12-30T11:35:52+00:00",
+                     *             "created_by": "Mrs. Alexandrine Lehner"
                      *           },
                      *           {
-                     *             "id": "01mb2y4x0pyq5jre4tjfs4yjv1",
+                     *             "id": "01mb3brd5vad6f9phwsg0f6z5p",
                      *             "version_number": 1,
-                     *             "payload_hash": "484b1536016902e7608a3e233c542fbe0f3f690ef8a4edc80df22b3cd588436a",
+                     *             "payload_hash": "9c87e1c96cf3743d96c24e77204ecb1a4f89311133e8bda52cacaa8b5e13825c",
                      *             "intact": true,
-                     *             "created_at": "2026-12-30T07:38:02+00:00",
-                     *             "created_by": "Louisa Heidenreich"
+                     *             "created_at": "2026-12-30T11:35:52+00:00",
+                     *             "created_by": "Mrs. Alexandrine Lehner"
                      *           }
                      *         ],
                      *         "history": [
                      *           {
-                     *             "id": "01mb2y4wtwcdc9sktrn9kps9dq",
+                     *             "id": "01mb3brczmgwzdxd8hkjhrawvp",
                      *             "from": null,
                      *             "to": "Draft",
                      *             "note": null,
-                     *             "user": "Louisa Heidenreich",
-                     *             "recorded_at": "2026-12-30T07:38:01+00:00"
+                     *             "user": "Mrs. Alexandrine Lehner",
+                     *             "recorded_at": "2026-12-30T11:35:52+00:00"
                      *           },
                      *           {
-                     *             "id": "01mb2y4x0s5msbet2ejqgpekyw",
+                     *             "id": "01mb3brd5zw7fksggh5fpfxf84",
                      *             "from": "Draft",
                      *             "to": "Finalised",
                      *             "note": "Version 1",
-                     *             "user": "Louisa Heidenreich",
-                     *             "recorded_at": "2026-12-30T07:38:02+00:00"
+                     *             "user": "Mrs. Alexandrine Lehner",
+                     *             "recorded_at": "2026-12-30T11:35:52+00:00"
                      *           }
                      *         ],
                      *         "transmissions": [
                      *           {
-                     *             "id": "01mb2y4x6v3srqn27yaxsk9n5q",
+                     *             "id": "01mb3brdc231p5fgxgaf852ht5",
                      *             "version_number": 2,
                      *             "submission_status": "accepted",
                      *             "submission_label": "Accepted by partner",
                      *             "delivery_status": "pending",
                      *             "reporting_status": "pending",
-                     *             "partner_transaction_id": "FAKE-K1O3SKMEJZI6",
+                     *             "partner_transaction_id": "FAKE-4IE3IY9RWMTF",
                      *             "test": false,
                      *             "attempts": 1,
                      *             "next_attempt_at": null,
                      *             "last_error": null,
-                     *             "submitted_by": "Louisa Heidenreich",
-                     *             "created_at": "2026-12-30T07:38:02+00:00",
+                     *             "submitted_by": "Mrs. Alexandrine Lehner",
+                     *             "created_at": "2026-12-30T11:35:52+00:00",
                      *             "log": [
                      *               {
                      *                 "operation": "submit",
                      *                 "outcome": "accepted",
                      *                 "error": null,
                      *                 "duration_ms": 2,
-                     *                 "at": "2026-12-30T07:38:02+00:00"
+                     *                 "at": "2026-12-30T11:35:53+00:00"
                      *               }
                      *             ]
                      *           }
@@ -10707,10 +10767,10 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "invoice": {
-                     *           "id": "01mb2y4wswm2vmh9wazk09pch7",
+                     *           "id": "01mb3brcy7wkjvq92gtyp1yy66",
                      *           "document_type": "invoice",
-                     *           "legal_entity_id": "01mb2y4wqzn2q0sra7apnsrws1",
-                     *           "customer_id": "01mb2y4wr6ea54dhwphfq0gvf3",
+                     *           "legal_entity_id": "01mb3brctzge6std2zd4859bnk",
+                     *           "customer_id": "01mb3brcv51ymksxk2xytqxy0x",
                      *           "issue_date": "2026-12-30",
                      *           "supply_date": null,
                      *           "due_date": null,
@@ -10729,13 +10789,13 @@ export interface operations {
                      *           "gross_total": "2075.00",
                      *           "tax_total_aed": "75.00",
                      *           "current_version": 2,
-                     *           "finalized_at": "2026-12-30T07:38:02+00:00",
+                     *           "finalized_at": "2026-12-30T11:35:52+00:00",
                      *           "transmission_status": "delivered",
                      *           "transmission_label": "Delivered",
                      *           "reporting_status": "pending",
                      *           "reporting_label": "Reporting pending",
-                     *           "partner_transaction_id": "FAKE-K1O3SKMEJZI6",
-                     *           "submitted_at": "2026-12-30T07:38:02+00:00",
+                     *           "partner_transaction_id": "FAKE-4IE3IY9RWMTF",
+                     *           "submitted_at": "2026-12-30T11:35:53+00:00",
                      *           "original_invoice": null,
                      *           "credit_notes": [],
                      *           "lines": [
@@ -10785,8 +10845,8 @@ export interface operations {
                      *         },
                      *         "parties": {
                      *           "seller": {
-                     *             "legal_entity_id": "01mb2y4wqzn2q0sra7apnsrws1",
-                     *             "legal_name": "Fisher Inc LLC",
+                     *             "legal_entity_id": "01mb3brctzge6std2zd4859bnk",
+                     *             "legal_name": "Hegmann, Schamberger and Schaefer LLC",
                      *             "trade_name": null,
                      *             "trn": "100000000000003",
                      *             "trade_licence_number": null,
@@ -10796,12 +10856,12 @@ export interface operations {
                      *             "country": "AE"
                      *           },
                      *           "buyer": {
-                     *             "participant_id": "01mb2y4wr6ea54dhwphfq0gvf3",
-                     *             "name": "Turner and Sons",
+                     *             "participant_id": "01mb3brcv51ymksxk2xytqxy0x",
+                     *             "name": "McDermott PLC",
                      *             "legal_name": null,
-                     *             "trn": "100946985877490",
+                     *             "trn": "100720713555064",
                      *             "peppol_participant_id": null,
-                     *             "email": "fbaumbach@maggio.com",
+                     *             "email": "ursula.vandervort@zulauf.net",
                      *             "address_line": null,
                      *             "city": null,
                      *             "emirate": "Dubai",
@@ -10810,69 +10870,69 @@ export interface operations {
                      *         },
                      *         "versions": [
                      *           {
-                     *             "id": "01mb2y4x4pht5v6pv3qjvy9vn4",
+                     *             "id": "01mb3brd9ss7b1q8qd0pmy5xm6",
                      *             "version_number": 2,
-                     *             "payload_hash": "3cd3f23ccc5be8a276457e402f19bd0374e9c9547ec48637dccd8bba54a757b7",
+                     *             "payload_hash": "d8b0a2c40a731626852095fde272e7f390f778d2cdce3fa3a31c5cc972e80ee1",
                      *             "intact": true,
-                     *             "created_at": "2026-12-30T07:38:02+00:00",
-                     *             "created_by": "Louisa Heidenreich"
+                     *             "created_at": "2026-12-30T11:35:52+00:00",
+                     *             "created_by": "Mrs. Alexandrine Lehner"
                      *           },
                      *           {
-                     *             "id": "01mb2y4x0pyq5jre4tjfs4yjv1",
+                     *             "id": "01mb3brd5vad6f9phwsg0f6z5p",
                      *             "version_number": 1,
-                     *             "payload_hash": "484b1536016902e7608a3e233c542fbe0f3f690ef8a4edc80df22b3cd588436a",
+                     *             "payload_hash": "9c87e1c96cf3743d96c24e77204ecb1a4f89311133e8bda52cacaa8b5e13825c",
                      *             "intact": true,
-                     *             "created_at": "2026-12-30T07:38:02+00:00",
-                     *             "created_by": "Louisa Heidenreich"
+                     *             "created_at": "2026-12-30T11:35:52+00:00",
+                     *             "created_by": "Mrs. Alexandrine Lehner"
                      *           }
                      *         ],
                      *         "history": [
                      *           {
-                     *             "id": "01mb2y4wtwcdc9sktrn9kps9dq",
+                     *             "id": "01mb3brczmgwzdxd8hkjhrawvp",
                      *             "from": null,
                      *             "to": "Draft",
                      *             "note": null,
-                     *             "user": "Louisa Heidenreich",
-                     *             "recorded_at": "2026-12-30T07:38:01+00:00"
+                     *             "user": "Mrs. Alexandrine Lehner",
+                     *             "recorded_at": "2026-12-30T11:35:52+00:00"
                      *           },
                      *           {
-                     *             "id": "01mb2y4x0s5msbet2ejqgpekyw",
+                     *             "id": "01mb3brd5zw7fksggh5fpfxf84",
                      *             "from": "Draft",
                      *             "to": "Finalised",
                      *             "note": "Version 1",
-                     *             "user": "Louisa Heidenreich",
-                     *             "recorded_at": "2026-12-30T07:38:02+00:00"
+                     *             "user": "Mrs. Alexandrine Lehner",
+                     *             "recorded_at": "2026-12-30T11:35:52+00:00"
                      *           }
                      *         ],
                      *         "transmissions": [
                      *           {
-                     *             "id": "01mb2y4x6v3srqn27yaxsk9n5q",
+                     *             "id": "01mb3brdc231p5fgxgaf852ht5",
                      *             "version_number": 2,
                      *             "submission_status": "accepted",
                      *             "submission_label": "Accepted by partner",
                      *             "delivery_status": "delivered",
                      *             "reporting_status": "pending",
-                     *             "partner_transaction_id": "FAKE-K1O3SKMEJZI6",
+                     *             "partner_transaction_id": "FAKE-4IE3IY9RWMTF",
                      *             "test": false,
                      *             "attempts": 1,
                      *             "next_attempt_at": null,
                      *             "last_error": null,
-                     *             "submitted_by": "Louisa Heidenreich",
-                     *             "created_at": "2026-12-30T07:38:02+00:00",
+                     *             "submitted_by": "Mrs. Alexandrine Lehner",
+                     *             "created_at": "2026-12-30T11:35:52+00:00",
                      *             "log": [
                      *               {
                      *                 "operation": "submit",
                      *                 "outcome": "accepted",
                      *                 "error": null,
                      *                 "duration_ms": 2,
-                     *                 "at": "2026-12-30T07:38:02+00:00"
+                     *                 "at": "2026-12-30T11:35:53+00:00"
                      *               },
                      *               {
                      *                 "operation": "status",
                      *                 "outcome": "ok",
                      *                 "error": null,
                      *                 "duration_ms": 0,
-                     *                 "at": "2026-12-30T07:38:02+00:00"
+                     *                 "at": "2026-12-30T11:35:53+00:00"
                      *               }
                      *             ]
                      *           }
@@ -11117,18 +11177,18 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01MB2Y4XP9GEKWEK3EWAEF67C1",
+                     *           "id": "01MB3BRDYFEANE4HB73SPDYRR7",
                      *           "type": "Invoice",
                      *           "number": "SUP-1001",
                      *           "supplier": "Gulf Paper LLC",
                      *           "supplier_trn": "100000000000099",
-                     *           "receiver": "Labadie Group LLC",
+                     *           "receiver": "Reinger, Ankunding and Satterfield LLC",
                      *           "issue_date": "2026-12-30",
                      *           "due_date": "2027-01-29",
                      *           "gross_total": "630.00",
                      *           "currency": "AED",
                      *           "reviewed": false,
-                     *           "received_at": "2026-12-30T07:38:02+00:00"
+                     *           "received_at": "2026-12-30T11:35:53+00:00"
                      *         }
                      *       ],
                      *       "meta": {
@@ -11197,12 +11257,12 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01MB2Y4XP9GEKWEK3EWAEF67C1",
+                     *         "id": "01MB3BRDYFEANE4HB73SPDYRR7",
                      *         "type": "Invoice",
                      *         "number": "SUP-1001",
                      *         "supplier": "Gulf Paper LLC",
                      *         "supplier_trn": "100000000000099",
-                     *         "receiver": "Labadie Group LLC",
+                     *         "receiver": "Reinger, Ankunding and Satterfield LLC",
                      *         "receiver_trn": "100000000000003",
                      *         "issue_date": "2026-12-30",
                      *         "due_date": "2027-01-29",
@@ -11226,11 +11286,11 @@ export interface operations {
                      *             "description": "Delivery"
                      *           }
                      *         ],
-                     *         "received_at": "2026-12-30T07:38:02+00:00",
+                     *         "received_at": "2026-12-30T11:35:53+00:00",
                      *         "reviewed": false,
                      *         "reviewed_at": null,
                      *         "reviewed_by": null,
-                     *         "partner_document_id": "FAKE-IN-QHQWAO76QXN0"
+                     *         "partner_document_id": "FAKE-IN-CY9JE7HK2VOH"
                      *       }
                      *     }
                      */
@@ -11296,12 +11356,12 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01MB2Y4XP9GEKWEK3EWAEF67C1",
+                     *         "id": "01MB3BRDYFEANE4HB73SPDYRR7",
                      *         "type": "Invoice",
                      *         "number": "SUP-1001",
                      *         "supplier": "Gulf Paper LLC",
                      *         "supplier_trn": "100000000000099",
-                     *         "receiver": "Labadie Group LLC",
+                     *         "receiver": "Reinger, Ankunding and Satterfield LLC",
                      *         "receiver_trn": "100000000000003",
                      *         "issue_date": "2026-12-30",
                      *         "due_date": "2027-01-29",
@@ -11325,11 +11385,11 @@ export interface operations {
                      *             "description": "Delivery"
                      *           }
                      *         ],
-                     *         "received_at": "2026-12-30T07:38:02+00:00",
+                     *         "received_at": "2026-12-30T11:35:53+00:00",
                      *         "reviewed": true,
-                     *         "reviewed_at": "2026-12-30T07:38:02+00:00",
-                     *         "reviewed_by": "Miss Annabel Mayert MD",
-                     *         "partner_document_id": "FAKE-IN-QHQWAO76QXN0"
+                     *         "reviewed_at": "2026-12-30T11:35:53+00:00",
+                     *         "reviewed_by": "Mrs. Carmela Bayer PhD",
+                     *         "partner_document_id": "FAKE-IN-CY9JE7HK2VOH"
                      *       },
                      *       "message": "Marked as reviewed."
                      *     }
@@ -11398,12 +11458,12 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01MB2Y4XP9GEKWEK3EWAEF67C1",
+                     *         "id": "01MB3BRDYFEANE4HB73SPDYRR7",
                      *         "type": "Invoice",
                      *         "number": "SUP-1001",
                      *         "supplier": "Gulf Paper LLC",
                      *         "supplier_trn": "100000000000099",
-                     *         "receiver": "Labadie Group LLC",
+                     *         "receiver": "Reinger, Ankunding and Satterfield LLC",
                      *         "receiver_trn": "100000000000003",
                      *         "issue_date": "2026-12-30",
                      *         "due_date": "2027-01-29",
@@ -11427,11 +11487,11 @@ export interface operations {
                      *             "description": "Delivery"
                      *           }
                      *         ],
-                     *         "received_at": "2026-12-30T07:38:02+00:00",
+                     *         "received_at": "2026-12-30T11:35:53+00:00",
                      *         "reviewed": false,
                      *         "reviewed_at": null,
                      *         "reviewed_by": null,
-                     *         "partner_document_id": "FAKE-IN-QHQWAO76QXN0"
+                     *         "partner_document_id": "FAKE-IN-CY9JE7HK2VOH"
                      *       },
                      *       "message": "Marked as new."
                      *     }
@@ -11500,8 +11560,8 @@ export interface operations {
                      *         "members": [
                      *           {
                      *             "id": 16,
-                     *             "name": "Yvonne Gleichner",
-                     *             "email": "jared.runolfsdottir@example.com",
+                     *             "name": "Dr. Chadrick O'Keefe",
+                     *             "email": "maritza43@example.net",
                      *             "role": "owner",
                      *             "role_label": "Owner",
                      *             "two_factor_enabled": true,
@@ -11510,8 +11570,8 @@ export interface operations {
                      *           },
                      *           {
                      *             "id": 17,
-                     *             "name": "Jeff Wintheiser",
-                     *             "email": "donato.king@example.net",
+                     *             "name": "Heaven Little",
+                     *             "email": "hermina50@example.net",
                      *             "role": "member",
                      *             "role_label": "Member",
                      *             "two_factor_enabled": true,
@@ -11602,10 +11662,10 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4vzx1drb8b2pk6ndcabn",
+                     *         "id": "01mb3brc2235w8215qpyckym4q",
                      *         "email": "later@example.com",
                      *         "role": "viewer",
-                     *         "expires_at": "2027-01-06T07:38:01+00:00"
+                     *         "expires_at": "2027-01-06T11:35:51+00:00"
                      *       },
                      *       "message": "Invitation sent to later@example.com."
                      *     }
@@ -11788,11 +11848,11 @@ export interface operations {
                      *         "files": [
                      *           {
                      *             "type": "vat",
-                     *             "id": "01MB2Y4YYRS1CKNYGY5FBHSQ8Q",
+                     *             "id": "01MB3BRFHX24VRJD75X2PST7N3",
                      *             "name": "sales-q4.xlsx",
                      *             "context": "VAT import · VAT Oct 2026 – Dec 2026",
                      *             "size": 52000,
-                     *             "created_at": "2026-12-30T07:38:04+00:00",
+                     *             "created_at": "2026-12-30T11:35:55+00:00",
                      *             "can_delete": true
                      *           }
                      *         ],
@@ -11801,7 +11861,7 @@ export interface operations {
                      *           "currency": "AED",
                      *           "packages": [
                      *             {
-                     *               "id": "01mb2y4yxz1kzrjsxs6kg3zb3q",
+                     *               "id": "01mb3brfh3pft5xz85xsew2czf",
                      *               "name": "5 GB extra",
                      *               "description": "One-time",
                      *               "size_gb": 5,
@@ -11885,7 +11945,7 @@ export interface operations {
                      *       "data": {
                      *         "period": "2026-12",
                      *         "subscription": {
-                     *           "plan": "molestiae",
+                     *           "plan": "beatae",
                      *           "description": null,
                      *           "monthly_fee": "100.00",
                      *           "starts_on": "2026-12-30",
@@ -11909,8 +11969,8 @@ export interface operations {
                      *         },
                      *         "history": [
                      *           {
-                     *             "id": "01mb2y4xynwa0nn79atmape5js",
-                     *             "plan": "molestiae",
+                     *             "id": "01mb3brea0mbsbm6mrn34mgn9v",
+                     *             "plan": "beatae",
                      *             "status": "active",
                      *             "starts_on": "2026-12-30",
                      *             "ends_on": null,
@@ -11999,13 +12059,13 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01mb2y4yde354grjhmhs45y6nn",
-                     *           "subject_id": "01mb2y4y38xwtgvrq6gzf2abex",
+                     *           "id": "01mb3breyemdhan64zaywkd9qv",
+                     *           "subject_id": "01mb3breh26fdm01sazd58d6qy",
                      *           "reference": "INV-000001",
                      *           "allocation": "free_entitlement",
                      *           "allocation_label": "Free entitlement",
                      *           "unit_price": null,
-                     *           "occurred_at": "2026-12-30T07:38:03+00:00"
+                     *           "occurred_at": "2026-12-30T11:35:54+00:00"
                      *         }
                      *       ],
                      *       "meta": {
@@ -12077,36 +12137,36 @@ export interface operations {
                      *           "id": 175,
                      *           "event": "organization.export_requested",
                      *           "user": {
-                     *             "name": "Dr. Ethelyn Mueller PhD",
-                     *             "email": "pmcglynn@example.com"
+                     *             "name": "Gay Morissette",
+                     *             "email": "joany00@example.com"
                      *           },
-                     *           "subject": "DataExport 01mb2y4yra6yxb5dp0cjs0jv6v",
+                     *           "subject": "DataExport 01mb3brfaqkrvd0d9672bvbqy9",
                      *           "old_values": null,
                      *           "new_values": null,
                      *           "ip_address": "127.0.0.1",
-                     *           "correlation_id": "21b228bc-180a-48bf-a1f7-74830edefa42",
-                     *           "created_at": "2026-12-30T07:38:03+00:00"
+                     *           "correlation_id": "7e0cd42b-a756-4872-8008-9f022f58cac9",
+                     *           "created_at": "2026-12-30T11:35:54+00:00"
                      *         },
                      *         {
                      *           "id": 174,
                      *           "event": "organization_invitation.created",
                      *           "user": {
-                     *             "name": "Dr. Ethelyn Mueller PhD",
-                     *             "email": "pmcglynn@example.com"
+                     *             "name": "Gay Morissette",
+                     *             "email": "joany00@example.com"
                      *           },
-                     *           "subject": "OrganizationInvitation 01mb2y4ypxy4rmb3c6x4vgy6kp",
+                     *           "subject": "OrganizationInvitation 01mb3brf9djyqkdqcke7ca4pgt",
                      *           "old_values": null,
                      *           "new_values": {
-                     *             "id": "01mb2y4ypxy4rmb3c6x4vgy6kp",
+                     *             "id": "01mb3brf9djyqkdqcke7ca4pgt",
                      *             "role": "accountant",
                      *             "email": "new.accountant@example.com",
-                     *             "expires_at": "2027-01-06 07:38:03",
+                     *             "expires_at": "2027-01-06 11:35:54",
                      *             "invited_by": 28,
-                     *             "organization_id": "01mb2y4xxx9p589j3b09ngqnmx"
+                     *             "organization_id": "01mb3bre8jsdzk4jkggh4etf9y"
                      *           },
                      *           "ip_address": "127.0.0.1",
-                     *           "correlation_id": "9d4970fb-b74e-4089-9d0b-38fcdf6f8acb",
-                     *           "created_at": "2026-12-30T07:38:03+00:00"
+                     *           "correlation_id": "92e71549-29ad-4151-8105-da58229433ed",
+                     *           "created_at": "2026-12-30T11:35:54+00:00"
                      *         }
                      *       ],
                      *       "meta": {
@@ -12174,14 +12234,14 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01mb2y4yra6yxb5dp0cjs0jv6v",
+                     *           "id": "01mb3brfaqkrvd0d9672bvbqy9",
                      *           "status": "ready",
-                     *           "requested_by": "Dr. Ethelyn Mueller PhD",
-                     *           "created_at": "2026-12-30T07:38:03+00:00",
-                     *           "completed_at": "2026-12-30T07:38:04+00:00",
-                     *           "expires_at": "2027-01-06T07:38:04+00:00",
-                     *           "size_bytes": 10699,
-                     *           "sha256": "ae5c91a0e7c29a48a8c47aadaa77084c96f7acf60566d2ce5e46b938bf88d098",
+                     *           "requested_by": "Gay Morissette",
+                     *           "created_at": "2026-12-30T11:35:54+00:00",
+                     *           "completed_at": "2026-12-30T11:35:55+00:00",
+                     *           "expires_at": "2027-01-06T11:35:55+00:00",
+                     *           "size_bytes": 10658,
+                     *           "sha256": "137345932728b0f9145b81b01d2865c60483991df2049a16929d065c688a5b16",
                      *           "row_counts": {
                      *             "members": 1,
                      *             "invoices": 2,
@@ -12293,14 +12353,14 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4yra6yxb5dp0cjs0jv6v",
+                     *         "id": "01mb3brfaqkrvd0d9672bvbqy9",
                      *         "status": "ready",
-                     *         "requested_by": "Dr. Ethelyn Mueller PhD",
-                     *         "created_at": "2026-12-30T07:38:03+00:00",
-                     *         "completed_at": "2026-12-30T07:38:04+00:00",
-                     *         "expires_at": "2027-01-06T07:38:04+00:00",
-                     *         "size_bytes": 10699,
-                     *         "sha256": "ae5c91a0e7c29a48a8c47aadaa77084c96f7acf60566d2ce5e46b938bf88d098",
+                     *         "requested_by": "Gay Morissette",
+                     *         "created_at": "2026-12-30T11:35:54+00:00",
+                     *         "completed_at": "2026-12-30T11:35:55+00:00",
+                     *         "expires_at": "2027-01-06T11:35:55+00:00",
+                     *         "size_bytes": 10658,
+                     *         "sha256": "137345932728b0f9145b81b01d2865c60483991df2049a16929d065c688a5b16",
                      *         "row_counts": {
                      *           "members": 1,
                      *           "invoices": 2,
@@ -12457,15 +12517,15 @@ export interface operations {
                      *         "registration": {
                      *           "registered": true,
                      *           "service": {
-                     *             "id": "01MB2Y4ABGJWG5P0WH67ZYGRXV",
+                     *             "id": "01MB3BQN76FTQW9SY71H8ARD6Y",
                      *             "name": "VAT registration with the FTA",
                      *             "available": false,
-                     *             "request_url": "http://10.10.0.155:8093/services/01MB2Y4ABGJWG5P0WH67ZYGRXV/request"
+                     *             "request_url": "http://10.10.0.155:8093/services/01MB3BQN76FTQW9SY71H8ARD6Y/request"
                      *           }
                      *         },
                      *         "software_services": [
                      *           {
-                     *             "id": "01MB2Y49GRPAX2NWD1DPK6MAZB",
+                     *             "id": "01MB3BQMBGAYVH20GNJ50T1GKQ",
                      *             "name": "VAT Calculation Software",
                      *             "price": "0.00",
                      *             "pricing_method": "one_time"
@@ -12473,8 +12533,8 @@ export interface operations {
                      *         ],
                      *         "legal_entities": [
                      *           {
-                     *             "id": "01mb2y56t2p103qcwvrwxyjr1x",
-                     *             "name": "Goyette PLC LLC"
+                     *             "id": "01mb3brsz60xdwtwp0ap978hjk",
+                     *             "name": "Harber Group LLC"
                      *           }
                      *         ],
                      *         "can_manage": true,
@@ -12581,7 +12641,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y56wzj5a0dazwzqsq3h75",
+                     *         "id": "01mb3brt212z0badwkhqfxdekw",
                      *         "reference": "VC-2026-0001",
                      *         "title": "Q3 2026",
                      *         "period": "1 Jul 2026 – 30 Sep 2026",
@@ -13081,7 +13141,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y56wzj5a0dazwzqsq3h75",
+                     *         "id": "01mb3brt212z0badwkhqfxdekw",
                      *         "reference": "VC-2026-0001",
                      *         "title": "Q3 2026",
                      *         "period": "1 Jul 2026 – 30 Sep 2026",
@@ -13192,7 +13252,7 @@ export interface operations {
                      *         },
                      *         "batches": [
                      *           {
-                     *             "id": "01mb2y570mgvvvp23cyam3rgjk",
+                     *             "id": "01mb3brt5asbzsqjt3mr3gq2fd",
                      *             "kind": "sales",
                      *             "name": "sales.csv",
                      *             "status": "imported",
@@ -13203,7 +13263,7 @@ export interface operations {
                      *             "flags": {
                      *               "outside_period": 4
                      *             },
-                     *             "uploaded_at": "2026-12-30T07:38:12+00:00"
+                     *             "uploaded_at": "2026-12-30T11:36:06+00:00"
                      *           }
                      *         ],
                      *         "pending": null,
@@ -13500,7 +13560,7 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01mb2y570zvmny6fbqb7tqs3sv",
+                     *           "id": "01mb3brt5p9z82kkxr5emrrnqp",
                      *           "kind": "sales",
                      *           "row": 2,
                      *           "document_type": "invoice",
@@ -13558,7 +13618,7 @@ export interface operations {
                      *           }
                      *         },
                      *         {
-                     *           "id": "01mb2y5716ahw0mf3dfhaa5b3e",
+                     *           "id": "01mb3brt5w51p6g3q5t0p1rdvz",
                      *           "kind": "sales",
                      *           "row": 3,
                      *           "document_type": "invoice",
@@ -13752,7 +13812,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y56wzj5a0dazwzqsq3h75",
+                     *         "id": "01mb3brt212z0badwkhqfxdekw",
                      *         "reference": "VC-2026-0001",
                      *         "title": "Q3 2026",
                      *         "period": "1 Jul 2026 – 30 Sep 2026",
@@ -13831,7 +13891,7 @@ export interface operations {
                      *         },
                      *         "batches": [
                      *           {
-                     *             "id": "01mb2y570mgvvvp23cyam3rgjk",
+                     *             "id": "01mb3brt5asbzsqjt3mr3gq2fd",
                      *             "kind": "sales",
                      *             "name": "sales.csv",
                      *             "status": "pending",
@@ -13842,11 +13902,11 @@ export interface operations {
                      *             "flags": {
                      *               "outside_period": 4
                      *             },
-                     *             "uploaded_at": "2026-12-30T07:38:12+00:00"
+                     *             "uploaded_at": "2026-12-30T11:36:06+00:00"
                      *           }
                      *         ],
                      *         "pending": {
-                     *           "id": "01mb2y570mgvvvp23cyam3rgjk",
+                     *           "id": "01mb3brt5asbzsqjt3mr3gq2fd",
                      *           "kind": "sales",
                      *           "name": "sales.csv",
                      *           "status": "pending",
@@ -13857,10 +13917,10 @@ export interface operations {
                      *           "flags": {
                      *             "outside_period": 4
                      *           },
-                     *           "uploaded_at": "2026-12-30T07:38:12+00:00",
+                     *           "uploaded_at": "2026-12-30T11:36:06+00:00",
                      *           "lines": [
                      *             {
-                     *               "id": "01mb2y570zvmny6fbqb7tqs3sv",
+                     *               "id": "01mb3brt5p9z82kkxr5emrrnqp",
                      *               "kind": "sales",
                      *               "row": 2,
                      *               "document_type": "invoice",
@@ -13918,7 +13978,7 @@ export interface operations {
                      *               }
                      *             },
                      *             {
-                     *               "id": "01mb2y5716ahw0mf3dfhaa5b3e",
+                     *               "id": "01mb3brt5w51p6g3q5t0p1rdvz",
                      *               "kind": "sales",
                      *               "row": 3,
                      *               "document_type": "invoice",
@@ -14270,7 +14330,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y56wzj5a0dazwzqsq3h75",
+                     *         "id": "01mb3brt212z0badwkhqfxdekw",
                      *         "reference": "VC-2026-0001",
                      *         "title": "Q3 2026",
                      *         "period": "1 Jul 2026 – 30 Sep 2026",
@@ -14381,7 +14441,7 @@ export interface operations {
                      *         },
                      *         "batches": [
                      *           {
-                     *             "id": "01mb2y570mgvvvp23cyam3rgjk",
+                     *             "id": "01mb3brt5asbzsqjt3mr3gq2fd",
                      *             "kind": "sales",
                      *             "name": "sales.csv",
                      *             "status": "imported",
@@ -14392,7 +14452,7 @@ export interface operations {
                      *             "flags": {
                      *               "outside_period": 4
                      *             },
-                     *             "uploaded_at": "2026-12-30T07:38:12+00:00"
+                     *             "uploaded_at": "2026-12-30T11:36:06+00:00"
                      *           }
                      *         ],
                      *         "pending": null,
@@ -14643,7 +14703,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y5anar08w1w12q80vy20w",
+                     *         "id": "01mb3brxktax1kgc5x5tver6ha",
                      *         "reference": "VC-2026-0001",
                      *         "title": "VAT Jul 2026 – Sep 2026",
                      *         "period": "1 Jul 2026 – 30 Sep 2026",
@@ -14996,7 +15056,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y570zvmny6fbqb7tqs3sv",
+                     *         "id": "01mb3brt5p9z82kkxr5emrrnqp",
                      *         "kind": "sales",
                      *         "row": 2,
                      *         "document_type": "invoice",
@@ -15201,7 +15261,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y570zvmny6fbqb7tqs3sv",
+                     *         "id": "01mb3brt5p9z82kkxr5emrrnqp",
                      *         "kind": "sales",
                      *         "row": 2,
                      *         "document_type": "invoice",
@@ -15407,7 +15467,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y570zvmny6fbqb7tqs3sv",
+                     *         "id": "01mb3brt5p9z82kkxr5emrrnqp",
                      *         "kind": "sales",
                      *         "row": 2,
                      *         "document_type": "invoice",
@@ -15617,14 +15677,14 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y56wzj5a0dazwzqsq3h75",
+                     *         "id": "01mb3brt212z0badwkhqfxdekw",
                      *         "reference": "VC-2026-0001",
                      *         "title": "Q3 2026",
                      *         "period": "1 Jul 2026 – 30 Sep 2026",
                      *         "period_start": "2026-07-01",
                      *         "period_end": "2026-09-30",
                      *         "is_draft": false,
-                     *         "finalized_at": "2026-12-30T07:38:12+00:00",
+                     *         "finalized_at": "2026-12-30T11:36:06+00:00",
                      *         "totals": {
                      *           "boxes": {
                      *             "1": {
@@ -15728,7 +15788,7 @@ export interface operations {
                      *         },
                      *         "batches": [
                      *           {
-                     *             "id": "01mb2y570mgvvvp23cyam3rgjk",
+                     *             "id": "01mb3brt5asbzsqjt3mr3gq2fd",
                      *             "kind": "sales",
                      *             "name": "sales.csv",
                      *             "status": "imported",
@@ -15739,7 +15799,7 @@ export interface operations {
                      *             "flags": {
                      *               "outside_period": 4
                      *             },
-                     *             "uploaded_at": "2026-12-30T07:38:12+00:00"
+                     *             "uploaded_at": "2026-12-30T11:36:06+00:00"
                      *           }
                      *         ],
                      *         "pending": null,
@@ -15988,7 +16048,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y56wzj5a0dazwzqsq3h75",
+                     *         "id": "01mb3brt212z0badwkhqfxdekw",
                      *         "reference": "VC-2026-0001",
                      *         "title": "Q3 2026",
                      *         "period": "1 Jul 2026 – 30 Sep 2026",
@@ -16099,7 +16159,7 @@ export interface operations {
                      *         },
                      *         "batches": [
                      *           {
-                     *             "id": "01mb2y570mgvvvp23cyam3rgjk",
+                     *             "id": "01mb3brt5asbzsqjt3mr3gq2fd",
                      *             "kind": "sales",
                      *             "name": "sales.csv",
                      *             "status": "imported",
@@ -16110,7 +16170,7 @@ export interface operations {
                      *             "flags": {
                      *               "outside_period": 4
                      *             },
-                     *             "uploaded_at": "2026-12-30T07:38:12+00:00"
+                     *             "uploaded_at": "2026-12-30T11:36:06+00:00"
                      *           }
                      *         ],
                      *         "pending": null,
@@ -16413,7 +16473,7 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01mb2y57zwhp69j8n7c4cprche",
+                     *           "id": "01mb3brv6sxwhk2ee91z45fhy5",
                      *           "party_type": "customer",
                      *           "name": "Free Zone Customer LLC",
                      *           "trn": null,
@@ -16492,7 +16552,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y57zwhp69j8n7c4cprche",
+                     *         "id": "01mb3brv6sxwhk2ee91z45fhy5",
                      *         "party_type": "customer",
                      *         "name": "Free Zone Customer LLC",
                      *         "trn": null,
@@ -16571,7 +16631,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y57zwhp69j8n7c4cprche",
+                     *         "id": "01mb3brv6sxwhk2ee91z45fhy5",
                      *         "party_type": "customer",
                      *         "name": "Free Zone Customer LLC",
                      *         "trn": null,
@@ -16670,7 +16730,7 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01mb2y58jmq03eqv0yf9cx53qt",
+                     *           "id": "01mb3brvspsr219w8h4gxpbfwr",
                      *           "reference": "CT-2025-0001",
                      *           "title": "FY 2025",
                      *           "period": "1 Jan 2025 – 31 Dec 2025",
@@ -16699,10 +16759,10 @@ export interface operations {
                      *           "registered": true,
                      *           "number": "500111222333444",
                      *           "service": {
-                     *             "id": "01MB2Y4ABGJWG5P0WH67ZYGRXW",
+                     *             "id": "01MB3BQN76FTQW9SY71H8ARD6Z",
                      *             "name": "Corporate Tax registration with the FTA",
                      *             "available": false,
-                     *             "request_url": "http://10.10.0.155:8093/services/01MB2Y4ABGJWG5P0WH67ZYGRXW/request"
+                     *             "request_url": "http://10.10.0.155:8093/services/01MB3BQN76FTQW9SY71H8ARD6Z/request"
                      *           }
                      *         },
                      *         "legal_entities": [],
@@ -16807,7 +16867,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y58jmq03eqv0yf9cx53qt",
+                     *         "id": "01mb3brvspsr219w8h4gxpbfwr",
                      *         "reference": "CT-2025-0001",
                      *         "title": "FY 2025",
                      *         "period": "1 Jan 2025 – 31 Dec 2025",
@@ -17544,10 +17604,10 @@ export interface operations {
                      *         "registered": true,
                      *         "number": "500111222333444",
                      *         "service": {
-                     *           "id": "01MB2Y4ABGJWG5P0WH67ZYGRXW",
+                     *           "id": "01MB3BQN76FTQW9SY71H8ARD6Z",
                      *           "name": "Corporate Tax registration with the FTA",
                      *           "available": false,
-                     *           "request_url": "http://10.10.0.155:8093/services/01MB2Y4ABGJWG5P0WH67ZYGRXW/request"
+                     *           "request_url": "http://10.10.0.155:8093/services/01MB3BQN76FTQW9SY71H8ARD6Z/request"
                      *         }
                      *       },
                      *       "message": "Corporate Tax Registration Number saved."
@@ -17596,14 +17656,14 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y58jmq03eqv0yf9cx53qt",
+                     *         "id": "01mb3brvspsr219w8h4gxpbfwr",
                      *         "reference": "CT-2025-0001",
                      *         "title": "FY 2025",
                      *         "period": "1 Jan 2025 – 31 Dec 2025",
                      *         "period_start": "2025-01-01",
                      *         "period_end": "2025-12-31",
                      *         "is_draft": false,
-                     *         "finalized_at": "2026-12-30T07:38:14+00:00",
+                     *         "finalized_at": "2026-12-30T11:36:07+00:00",
                      *         "accounting_profit": "1108612.00",
                      *         "losses_brought_forward": "0.00",
                      *         "result": null,
@@ -17827,7 +17887,7 @@ export interface operations {
                      *           "preparer_email": "tax@example.test",
                      *           "prepared_by": "taxable_person"
                      *         },
-                     *         "return_saved_at": "2026-12-30T07:38:14+00:00",
+                     *         "return_saved_at": "2026-12-30T11:36:07+00:00",
                      *         "progress": {
                      *           "filled": 124,
                      *           "total": 124
@@ -17844,7 +17904,7 @@ export interface operations {
                      *             "taxable_above_threshold": "1246717.00"
                      *           },
                      *           "note": null,
-                     *           "sent_at": "30 Dec 2026, 07:38",
+                     *           "sent_at": "30 Dec 2026, 11:36",
                      *           "responded_at": null,
                      *           "response_note": null,
                      *           "filed_at": null,
@@ -18193,7 +18253,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y595vp415dp089zkebxjq",
+                     *         "id": "01mb3brwcnsnqx8q2vmyepmt3h",
                      *         "reference": "CT-2025-0001",
                      *         "title": "FY 2025 (amended)",
                      *         "period": "1 Jan 2025 – 31 Dec 2025",
@@ -18831,7 +18891,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y58jmq03eqv0yf9cx53qt",
+                     *         "id": "01mb3brvspsr219w8h4gxpbfwr",
                      *         "reference": "CT-2025-0001",
                      *         "title": "FY 2025",
                      *         "period": "1 Jan 2025 – 31 Dec 2025",
@@ -19062,7 +19122,7 @@ export interface operations {
                      *           "preparer_email": null,
                      *           "prepared_by": null
                      *         },
-                     *         "return_saved_at": "2026-12-30T07:38:14+00:00",
+                     *         "return_saved_at": "2026-12-30T11:36:07+00:00",
                      *         "progress": {
                      *           "filled": 1,
                      *           "total": 124
@@ -19425,7 +19485,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y595vp415dp089zkebxjq",
+                     *         "id": "01mb3brwcnsnqx8q2vmyepmt3h",
                      *         "reference": "CT-2025-0001",
                      *         "title": "FY 2025",
                      *         "period": "1 Jan 2025 – 31 Dec 2025",
@@ -19676,7 +19736,7 @@ export interface operations {
                      *         },
                      *         "adjustments": [
                      *           {
-                     *             "id": "01mb2y59ecj7w8xx1d8nf0ha7d",
+                     *             "id": "01mb3brwgwbc2wgzjvpf429fm5",
                      *             "type": "add_back",
                      *             "description": "Fines",
                      *             "amount": "1000.00",
@@ -20010,7 +20070,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y595vp415dp089zkebxjq",
+                     *         "id": "01mb3brwcnsnqx8q2vmyepmt3h",
                      *         "reference": "CT-2025-0001",
                      *         "title": "FY 2025",
                      *         "period": "1 Jan 2025 – 31 Dec 2025",
@@ -20596,14 +20656,14 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y58jmq03eqv0yf9cx53qt",
+                     *         "id": "01mb3brvspsr219w8h4gxpbfwr",
                      *         "reference": "CT-2025-0001",
                      *         "title": "FY 2025",
                      *         "period": "1 Jan 2025 – 31 Dec 2025",
                      *         "period_start": "2025-01-01",
                      *         "period_end": "2025-12-31",
                      *         "is_draft": false,
-                     *         "finalized_at": "2026-12-30T07:38:14+00:00",
+                     *         "finalized_at": "2026-12-30T11:36:07+00:00",
                      *         "accounting_profit": "1108612.00",
                      *         "losses_brought_forward": "0.00",
                      *         "result": null,
@@ -20827,7 +20887,7 @@ export interface operations {
                      *           "preparer_email": "tax@example.test",
                      *           "prepared_by": "taxable_person"
                      *         },
-                     *         "return_saved_at": "2026-12-30T07:38:14+00:00",
+                     *         "return_saved_at": "2026-12-30T11:36:07+00:00",
                      *         "progress": {
                      *           "filled": 124,
                      *           "total": 124
@@ -21171,7 +21231,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y595vp415dp089zkebxjq",
+                     *         "id": "01mb3brwcnsnqx8q2vmyepmt3h",
                      *         "reference": "CT-2025-0001",
                      *         "title": "FY 2025",
                      *         "period": "1 Jan 2025 – 31 Dec 2025",
@@ -21757,14 +21817,14 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y58jmq03eqv0yf9cx53qt",
+                     *         "id": "01mb3brvspsr219w8h4gxpbfwr",
                      *         "reference": "CT-2025-0001",
                      *         "title": "FY 2025",
                      *         "period": "1 Jan 2025 – 31 Dec 2025",
                      *         "period_start": "2025-01-01",
                      *         "period_end": "2025-12-31",
                      *         "is_draft": false,
-                     *         "finalized_at": "2026-12-30T07:38:14+00:00",
+                     *         "finalized_at": "2026-12-30T11:36:07+00:00",
                      *         "accounting_profit": "1108612.00",
                      *         "losses_brought_forward": "0.00",
                      *         "result": null,
@@ -21988,7 +22048,7 @@ export interface operations {
                      *           "preparer_email": "tax@example.test",
                      *           "prepared_by": "taxable_person"
                      *         },
-                     *         "return_saved_at": "2026-12-30T07:38:14+00:00",
+                     *         "return_saved_at": "2026-12-30T11:36:07+00:00",
                      *         "progress": {
                      *           "filled": 124,
                      *           "total": 124
@@ -22005,8 +22065,8 @@ export interface operations {
                      *             "taxable_above_threshold": "1246717.00"
                      *           },
                      *           "note": null,
-                     *           "sent_at": "30 Dec 2026, 07:38",
-                     *           "responded_at": "30 Dec 2026, 07:38",
+                     *           "sent_at": "30 Dec 2026, 11:36",
+                     *           "responded_at": "30 Dec 2026, 11:36",
                      *           "response_note": null,
                      *           "filed_at": null,
                      *           "fta_reference": null,
@@ -22351,14 +22411,14 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y595vp415dp089zkebxjq",
+                     *         "id": "01mb3brwcnsnqx8q2vmyepmt3h",
                      *         "reference": "CT-2025-0001",
                      *         "title": "FY 2025",
                      *         "period": "1 Jan 2025 – 31 Dec 2025",
                      *         "period_start": "2025-01-01",
                      *         "period_end": "2025-12-31",
                      *         "is_draft": false,
-                     *         "finalized_at": "2026-12-30T07:38:14+00:00",
+                     *         "finalized_at": "2026-12-30T11:36:08+00:00",
                      *         "accounting_profit": "0.00",
                      *         "losses_brought_forward": "0.00",
                      *         "result": null,
@@ -22599,8 +22659,8 @@ export interface operations {
                      *             "taxable_above_threshold": "1246717.00"
                      *           },
                      *           "note": null,
-                     *           "sent_at": "30 Dec 2026, 07:38",
-                     *           "responded_at": "30 Dec 2026, 07:38",
+                     *           "sent_at": "30 Dec 2026, 11:36",
+                     *           "responded_at": "30 Dec 2026, 11:36",
                      *           "response_note": "The tax credits are missing.",
                      *           "filed_at": null,
                      *           "fta_reference": null,
@@ -22951,14 +23011,14 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y58jmq03eqv0yf9cx53qt",
+                     *         "id": "01mb3brvspsr219w8h4gxpbfwr",
                      *         "reference": "CT-2025-0001",
                      *         "title": "FY 2025",
                      *         "period": "1 Jan 2025 – 31 Dec 2025",
                      *         "period_start": "2025-01-01",
                      *         "period_end": "2025-12-31",
                      *         "is_draft": false,
-                     *         "finalized_at": "2026-12-30T07:38:14+00:00",
+                     *         "finalized_at": "2026-12-30T11:36:07+00:00",
                      *         "accounting_profit": "1108612.00",
                      *         "losses_brought_forward": "0.00",
                      *         "result": null,
@@ -23182,7 +23242,7 @@ export interface operations {
                      *           "preparer_email": "tax@example.test",
                      *           "prepared_by": "taxable_person"
                      *         },
-                     *         "return_saved_at": "2026-12-30T07:38:14+00:00",
+                     *         "return_saved_at": "2026-12-30T11:36:07+00:00",
                      *         "progress": {
                      *           "filled": 124,
                      *           "total": 124
@@ -23199,13 +23259,13 @@ export interface operations {
                      *             "taxable_above_threshold": "1246717.00"
                      *           },
                      *           "note": null,
-                     *           "sent_at": "30 Dec 2026, 07:38",
-                     *           "responded_at": "30 Dec 2026, 07:38",
+                     *           "sent_at": "30 Dec 2026, 11:36",
+                     *           "responded_at": "30 Dec 2026, 11:36",
                      *           "response_note": null,
                      *           "filed_at": null,
                      *           "fta_reference": null,
                      *           "credentials_given": true,
-                     *           "credentials_saved_at": "30 Dec 2026, 07:38",
+                     *           "credentials_saved_at": "30 Dec 2026, 11:36",
                      *           "credentials_revealed_at": null
                      *         },
                      *         "adjustments": [],
@@ -23534,14 +23594,14 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y58jmq03eqv0yf9cx53qt",
+                     *         "id": "01mb3brvspsr219w8h4gxpbfwr",
                      *         "reference": "CT-2025-0001",
                      *         "title": "FY 2025",
                      *         "period": "1 Jan 2025 – 31 Dec 2025",
                      *         "period_start": "2025-01-01",
                      *         "period_end": "2025-12-31",
                      *         "is_draft": false,
-                     *         "finalized_at": "2026-12-30T07:38:14+00:00",
+                     *         "finalized_at": "2026-12-30T11:36:07+00:00",
                      *         "accounting_profit": "1108612.00",
                      *         "losses_brought_forward": "0.00",
                      *         "result": null,
@@ -23765,7 +23825,7 @@ export interface operations {
                      *           "preparer_email": "tax@example.test",
                      *           "prepared_by": "taxable_person"
                      *         },
-                     *         "return_saved_at": "2026-12-30T07:38:14+00:00",
+                     *         "return_saved_at": "2026-12-30T11:36:07+00:00",
                      *         "progress": {
                      *           "filled": 124,
                      *           "total": 124
@@ -23782,8 +23842,8 @@ export interface operations {
                      *             "taxable_above_threshold": "1246717.00"
                      *           },
                      *           "note": null,
-                     *           "sent_at": "30 Dec 2026, 07:38",
-                     *           "responded_at": "30 Dec 2026, 07:38",
+                     *           "sent_at": "30 Dec 2026, 11:36",
+                     *           "responded_at": "30 Dec 2026, 11:36",
                      *           "response_note": null,
                      *           "filed_at": null,
                      *           "fta_reference": null,
@@ -24142,7 +24202,7 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01MB2Y49GRPAX2NWD1DPK6MAZB",
+                     *           "id": "01MB3BQMBGAYVH20GNJ50T1GKQ",
                      *           "type": "software",
                      *           "code": "vat-calculation-software",
                      *           "name": "VAT Calculation Software",
@@ -24158,7 +24218,7 @@ export interface operations {
                      *           "packages": []
                      *         },
                      *         {
-                     *           "id": "01MB2Y49GRPAX2NWD1DPK6MAZC",
+                     *           "id": "01MB3BQMBGAYVH20GNJ50T1GKR",
                      *           "type": "professional",
                      *           "code": "vat-professional-service",
                      *           "name": "VAT Professional Service",
@@ -24170,7 +24230,7 @@ export interface operations {
                      *           "team": "UAE Desk VAT Team",
                      *           "packages": [
                      *             {
-                     *               "id": "01MB2Y49GWQ7CD49W77DD54AW6",
+                     *               "id": "01MB3BQMBQY4GT32BJ99182Z8D",
                      *               "name": "Standard",
                      *               "description": "Up to 100 invoices in the period.",
                      *               "price": "750.00",
@@ -24178,7 +24238,7 @@ export interface operations {
                      *               "max_invoices": 100
                      *             },
                      *             {
-                     *               "id": "01MB2Y49GWQ7CD49W77DD54AW7",
+                     *               "id": "01MB3BQMBQY4GT32BJ99182Z8E",
                      *               "name": "Extended",
                      *               "description": "Up to 500 invoices in the period.",
                      *               "price": "1500.00",
@@ -24283,7 +24343,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01MB2Y49GRPAX2NWD1DPK6MAZC",
+                     *         "id": "01MB3BQMBGAYVH20GNJ50T1GKR",
                      *         "type": "professional",
                      *         "code": "vat-professional-service",
                      *         "name": "VAT Professional Service",
@@ -24295,7 +24355,7 @@ export interface operations {
                      *         "team": "UAE Desk VAT Team",
                      *         "packages": [
                      *           {
-                     *             "id": "01MB2Y49GWQ7CD49W77DD54AW6",
+                     *             "id": "01MB3BQMBQY4GT32BJ99182Z8D",
                      *             "name": "Standard",
                      *             "description": "Up to 100 invoices in the period.",
                      *             "price": "750.00",
@@ -24303,7 +24363,7 @@ export interface operations {
                      *             "max_invoices": 100
                      *           },
                      *           {
-                     *             "id": "01MB2Y49GWQ7CD49W77DD54AW7",
+                     *             "id": "01MB3BQMBQY4GT32BJ99182Z8E",
                      *             "name": "Extended",
                      *             "description": "Up to 500 invoices in the period.",
                      *             "price": "1500.00",
@@ -24395,13 +24455,13 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y5efx9kq3bajka6n3p4tm",
+                     *         "id": "01mb3bs1k9bnrh0kaamejcfdr2",
                      *         "reference": "SO-2026-00001",
                      *         "service": "VAT Calculation Software",
                      *         "type": "software",
                      *         "amount": "499.00",
                      *         "status": "pending_payment",
-                     *         "created_at": "2026-12-30T07:38:20+00:00",
+                     *         "created_at": "2026-12-30T11:36:13+00:00",
                      *         "paid_at": null,
                      *         "access_expires_at": null,
                      *         "payment_reference": null,
@@ -24497,7 +24557,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *         "id": "01mb3brmapr406mr3ch2zqx95h",
                      *         "reference": "SR-2026-00001",
                      *         "service": "VAT Professional Service",
                      *         "package": "Standard",
@@ -24506,7 +24566,7 @@ export interface operations {
                      *         "status_label": "Awaiting payment",
                      *         "amount": "750.00",
                      *         "due_date": null,
-                     *         "created_at": "2026-12-30T07:38:08+00:00",
+                     *         "created_at": "2026-12-30T11:36:00+00:00",
                      *         "needs_action": true,
                      *         "quote": false,
                      *         "direct": false,
@@ -24526,7 +24586,7 @@ export interface operations {
                      *         "cancel_reason": null,
                      *         "dispute": null,
                      *         "order": {
-                     *           "id": "01mb2y53fhrhskk05dzx8xw308",
+                     *           "id": "01mb3brm9yftpav0tnvda8q0z3",
                      *           "reference": "SO-2026-00001",
                      *           "status": "pending_payment",
                      *           "amount": "750.00",
@@ -24554,7 +24614,7 @@ export interface operations {
                      *         "timeline": [
                      *           {
                      *             "label": "Awaiting payment",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "documents": [],
@@ -24852,8 +24912,8 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y5eq0w6cbsmrfy38b8zp7",
-                     *         "kind_id": "01MB2Y49GRPAX2NWD1DPK6MAZC",
+                     *         "id": "01mb3bs1vke8z722pvmjnj148f",
+                     *         "kind_id": "01MB3BQMBGAYVH20GNJ50T1GKR",
                      *         "kind": "VAT Professional Service",
                      *         "einvoice": false,
                      *         "period": true,
@@ -24872,7 +24932,7 @@ export interface operations {
                      *         "sort_order": 0,
                      *         "packages": [
                      *           {
-                     *             "id": "01mb2y5eq32ajy3p42jyvgb5r3",
+                     *             "id": "01mb3bs1vpxgw7e1axy8nk2c11",
                      *             "name": "Standard",
                      *             "description": "Up to 300 invoices",
                      *             "price": "650.00",
@@ -24957,7 +25017,7 @@ export interface operations {
                  */
                 "application/json": {
                     /** @enum {string} */
-                    package_id: "01mb2y5eq32ajy3p42jyvgb5r3";
+                    package_id: "01mb3bs1vpxgw7e1axy8nk2c11";
                     /** @enum {unknown|null} */
                     plan?: "" | null;
                     /** @description Must be an existing record in your organization. */
@@ -24981,7 +25041,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y5evcmpds9x4verxvy75v",
+                     *         "id": "01mb3bs1zrrzkga74jt99fhkez",
                      *         "reference": "SR-2026-00001",
                      *         "service": "Quarterly VAT return (Standard)",
                      *         "package": null,
@@ -24990,7 +25050,7 @@ export interface operations {
                      *         "status_label": "Awaiting payment",
                      *         "amount": "650.00",
                      *         "due_date": null,
-                     *         "created_at": "2026-12-30T07:38:20+00:00",
+                     *         "created_at": "2026-12-30T11:36:14+00:00",
                      *         "needs_action": true,
                      *         "quote": true,
                      *         "direct": true,
@@ -25017,7 +25077,7 @@ export interface operations {
                      *         "cancel_reason": null,
                      *         "dispute": null,
                      *         "order": {
-                     *           "id": "01mb2y5ew3pc73hjfb0fw8jj1w",
+                     *           "id": "01mb3bs20hd1g0gtq9h14bnmrq",
                      *           "reference": "SO-2026-00001",
                      *           "status": "pending_payment",
                      *           "amount": "650.00",
@@ -25033,7 +25093,7 @@ export interface operations {
                      *         "legal_entity": null,
                      *         "offers": [
                      *           {
-                     *             "id": "01mb2y5evgqfcgb77b8xmgmjhb",
+                     *             "id": "01mb3bs1zwzgxj0ykmef8ewetx",
                      *             "number": 1,
                      *             "amount": "650.00",
                      *             "days": 4,
@@ -25041,7 +25101,7 @@ export interface operations {
                      *             "yearly_amount": null,
                      *             "note": null,
                      *             "status": "accepted",
-                     *             "at": "2026-12-30T07:38:20+00:00"
+                     *             "at": "2026-12-30T11:36:14+00:00"
                      *           }
                      *         ],
                      *         "plan": null,
@@ -25057,11 +25117,11 @@ export interface operations {
                      *         "timeline": [
                      *           {
                      *             "label": "Collecting offers",
-                     *             "at": "2026-12-30T07:38:20+00:00"
+                     *             "at": "2026-12-30T11:36:14+00:00"
                      *           },
                      *           {
                      *             "label": "Awaiting payment",
-                     *             "at": "2026-12-30T07:38:20+00:00"
+                     *             "at": "2026-12-30T11:36:14+00:00"
                      *           }
                      *         ],
                      *         "documents": [],
@@ -25364,7 +25424,7 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01mb2y59zcxsbnb4crzmqppqnc",
+                     *           "id": "01mb3brwxza68bwexfwbpgbkgy",
                      *           "reference": "SR-2026-00001",
                      *           "service": "VAT Professional Service",
                      *           "package": "Standard",
@@ -25373,7 +25433,7 @@ export interface operations {
                      *           "status_label": "Awaiting payment",
                      *           "amount": "750.00",
                      *           "due_date": null,
-                     *           "created_at": "2026-12-30T07:38:15+00:00",
+                     *           "created_at": "2026-12-30T11:36:08+00:00",
                      *           "needs_action": true,
                      *           "quote": false,
                      *           "direct": false
@@ -25451,13 +25511,13 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01mb2y59yw6ss50cf0btj4bzcm",
+                     *           "id": "01mb3brwx9r0nq0979n4t7ev10",
                      *           "reference": "SO-2026-00001",
                      *           "service": "VAT Professional Service – Standard",
                      *           "type": "professional",
                      *           "amount": "750.00",
                      *           "status": "pending_payment",
-                     *           "created_at": "2026-12-30T07:38:15+00:00",
+                     *           "created_at": "2026-12-30T11:36:08+00:00",
                      *           "paid_at": null,
                      *           "access_expires_at": null,
                      *           "payment_reference": null
@@ -25543,6 +25603,69 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    servicesOrdersVerifyPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order id. The Postman collection keeps it in `{{order_id}}`. */
+                order: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": "01mb3brz7301be7rycyrm28ngv",
+                     *         "reference": "SO-2026-00001",
+                     *         "service": "VAT Professional Service – Standard",
+                     *         "type": "professional",
+                     *         "amount": "750.00",
+                     *         "status": "pending_payment",
+                     *         "created_at": "2026-12-30T11:36:11+00:00",
+                     *         "paid_at": null,
+                     *         "access_expires_at": null,
+                     *         "payment_reference": null
+                     *       },
+                     *       "message": "Payment not confirmed yet."
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            reference: string;
+                            service: string;
+                            type: string;
+                            amount: string;
+                            /** @enum {string} */
+                            status: "pending_payment" | "paid" | "cancelled" | "refunded";
+                            /** Format: date-time */
+                            created_at: string;
+                            /** Format: date-time */
+                            paid_at: string | null;
+                            /** Format: date-time */
+                            access_expires_at: string | null;
+                            payment_reference: string | null;
+                        };
+                        message: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     servicesOrdersCancel: {
         parameters: {
             query?: never;
@@ -25564,13 +25687,13 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y5efx9kq3bajka6n3p4tm",
+                     *         "id": "01mb3bs1k9bnrh0kaamejcfdr2",
                      *         "reference": "SO-2026-00001",
                      *         "service": "VAT Calculation Software",
                      *         "type": "software",
                      *         "amount": "499.00",
                      *         "status": "cancelled",
-                     *         "created_at": "2026-12-30T07:38:20+00:00",
+                     *         "created_at": "2026-12-30T11:36:13+00:00",
                      *         "paid_at": null,
                      *         "access_expires_at": null,
                      *         "payment_reference": null
@@ -25627,7 +25750,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y55xxss5k8xk0xtn0srt4",
+                     *         "id": "01mb3brqb9tfyxkvgthf8eyk4v",
                      *         "reference": "SR-2026-00001",
                      *         "service": "E-invoicing setup",
                      *         "package": null,
@@ -25636,7 +25759,7 @@ export interface operations {
                      *         "status_label": "Collecting offers",
                      *         "amount": "0.00",
                      *         "due_date": null,
-                     *         "created_at": "2026-12-30T07:38:11+00:00",
+                     *         "created_at": "2026-12-30T11:36:03+00:00",
                      *         "needs_action": true,
                      *         "quote": true,
                      *         "direct": false,
@@ -25680,7 +25803,7 @@ export interface operations {
                      *         },
                      *         "offers": [
                      *           {
-                     *             "id": "01mb2y562kd66h23y9d8x8yyqx",
+                     *             "id": "01mb3brqghgcr6e08rg6bvzt6k",
                      *             "number": 2,
                      *             "amount": "500.00",
                      *             "days": 5,
@@ -25688,7 +25811,7 @@ export interface operations {
                      *             "yearly_amount": "990.00",
                      *             "note": "Setup within five working days.",
                      *             "status": "pending",
-                     *             "at": "2026-12-30T07:38:11+00:00"
+                     *             "at": "2026-12-30T11:36:03+00:00"
                      *           }
                      *         ],
                      *         "plan": null,
@@ -25709,7 +25832,7 @@ export interface operations {
                      *         "timeline": [
                      *           {
                      *             "label": "Collecting offers",
-                     *             "at": "2026-12-30T07:38:11+00:00"
+                     *             "at": "2026-12-30T11:36:03+00:00"
                      *           }
                      *         ],
                      *         "documents": [],
@@ -26049,7 +26172,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *         "id": "01mb3brmapr406mr3ch2zqx95h",
                      *         "reference": "SR-2026-00001",
                      *         "service": "VAT Professional Service",
                      *         "package": "Standard",
@@ -26058,7 +26181,7 @@ export interface operations {
                      *         "status_label": "Expert assigned",
                      *         "amount": "750.00",
                      *         "due_date": "2027-01-04",
-                     *         "created_at": "2026-12-30T07:38:08+00:00",
+                     *         "created_at": "2026-12-30T11:36:00+00:00",
                      *         "needs_action": false,
                      *         "quote": false,
                      *         "direct": false,
@@ -26089,11 +26212,11 @@ export interface operations {
                      *         "cancel_reason": null,
                      *         "dispute": null,
                      *         "order": {
-                     *           "id": "01mb2y53fhrhskk05dzx8xw308",
+                     *           "id": "01mb3brm9yftpav0tnvda8q0z3",
                      *           "reference": "SO-2026-00001",
                      *           "status": "paid",
                      *           "amount": "750.00",
-                     *           "paid_at": "2026-12-30T07:38:08+00:00"
+                     *           "paid_at": "2026-12-30T11:36:00+00:00"
                      *         },
                      *         "payment_instructions": null,
                      *         "required_documents": [
@@ -26117,22 +26240,22 @@ export interface operations {
                      *         "timeline": [
                      *           {
                      *             "label": "Awaiting payment",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           },
                      *           {
                      *             "label": "Request submitted",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "documents": [
                      *           {
-                     *             "id": "01mb2y53rage541hhyeann9b97",
+                     *             "id": "01mb3brmm4xybz6qqccshe3048",
                      *             "name": "sales-q3.pdf",
                      *             "category": "Sales invoices",
                      *             "size": 4105,
                      *             "note": null,
-                     *             "by": "Prof. Kelsi Mertz",
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "by": "Donavon Abernathy",
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "deliverables": [],
@@ -26463,7 +26586,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y59zcxsbnb4crzmqppqnc",
+                     *         "id": "01mb3brwxza68bwexfwbpgbkgy",
                      *         "reference": "SR-2026-00001",
                      *         "service": "VAT Professional Service",
                      *         "package": "Standard",
@@ -26472,7 +26595,7 @@ export interface operations {
                      *         "status_label": "Request submitted",
                      *         "amount": "750.00",
                      *         "due_date": "2027-01-04",
-                     *         "created_at": "2026-12-30T07:38:15+00:00",
+                     *         "created_at": "2026-12-30T11:36:08+00:00",
                      *         "needs_action": false,
                      *         "quote": false,
                      *         "direct": false,
@@ -26503,11 +26626,11 @@ export interface operations {
                      *         "cancel_reason": null,
                      *         "dispute": null,
                      *         "order": {
-                     *           "id": "01mb2y59yw6ss50cf0btj4bzcm",
+                     *           "id": "01mb3brwx9r0nq0979n4t7ev10",
                      *           "reference": "SO-2026-00001",
                      *           "status": "paid",
                      *           "amount": "750.00",
-                     *           "paid_at": "2026-12-30T07:38:15+00:00"
+                     *           "paid_at": "2026-12-30T11:36:08+00:00"
                      *         },
                      *         "payment_instructions": null,
                      *         "required_documents": [
@@ -26531,22 +26654,22 @@ export interface operations {
                      *         "timeline": [
                      *           {
                      *             "label": "Awaiting payment",
-                     *             "at": "2026-12-30T07:38:15+00:00"
+                     *             "at": "2026-12-30T11:36:08+00:00"
                      *           },
                      *           {
                      *             "label": "Request submitted",
-                     *             "at": "2026-12-30T07:38:15+00:00"
+                     *             "at": "2026-12-30T11:36:09+00:00"
                      *           }
                      *         ],
                      *         "documents": [
                      *           {
-                     *             "id": "01mb2y5a49s97rzaxkyrzst2g5",
+                     *             "id": "01mb3brx3aqrvfs6x16g1499q2",
                      *             "name": "sales.xlsx",
                      *             "category": "Sales invoices",
                      *             "size": 20480,
                      *             "note": null,
-                     *             "by": "Madalyn Kutch",
-                     *             "at": "2026-12-30T07:38:15+00:00"
+                     *             "by": "Arch Kirlin",
+                     *             "at": "2026-12-30T11:36:09+00:00"
                      *           }
                      *         ],
                      *         "deliverables": [],
@@ -26554,11 +26677,11 @@ export interface operations {
                      *           {
                      *             "id": "6",
                      *             "mine": true,
-                     *             "author": "Madalyn Kutch",
+                     *             "author": "Arch Kirlin",
                      *             "kind": "message",
                      *             "kind_label": "Message",
                      *             "body": "Purchases file is attached.",
-                     *             "at": "2026-12-30T07:38:15+00:00"
+                     *             "at": "2026-12-30T11:36:09+00:00"
                      *           }
                      *         ],
                      *         "can": {
@@ -26847,7 +26970,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *         "id": "01mb3brmapr406mr3ch2zqx95h",
                      *         "reference": "SR-2026-00001",
                      *         "service": "VAT Professional Service",
                      *         "package": "Standard",
@@ -26856,7 +26979,7 @@ export interface operations {
                      *         "status_label": "Completed",
                      *         "amount": "750.00",
                      *         "due_date": "2027-01-04",
-                     *         "created_at": "2026-12-30T07:38:08+00:00",
+                     *         "created_at": "2026-12-30T11:36:00+00:00",
                      *         "needs_action": false,
                      *         "quote": false,
                      *         "direct": false,
@@ -26887,11 +27010,11 @@ export interface operations {
                      *         "cancel_reason": null,
                      *         "dispute": null,
                      *         "order": {
-                     *           "id": "01mb2y53fhrhskk05dzx8xw308",
+                     *           "id": "01mb3brm9yftpav0tnvda8q0z3",
                      *           "reference": "SO-2026-00001",
                      *           "status": "paid",
                      *           "amount": "750.00",
-                     *           "paid_at": "2026-12-30T07:38:08+00:00"
+                     *           "paid_at": "2026-12-30T11:36:00+00:00"
                      *         },
                      *         "payment_instructions": null,
                      *         "required_documents": [
@@ -26915,33 +27038,33 @@ export interface operations {
                      *         "timeline": [
                      *           {
                      *             "label": "Awaiting payment",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           },
                      *           {
                      *             "label": "Request submitted",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "documents": [
                      *           {
-                     *             "id": "01mb2y53rage541hhyeann9b97",
+                     *             "id": "01mb3brmm4xybz6qqccshe3048",
                      *             "name": "sales-q3.pdf",
                      *             "category": "Sales invoices",
                      *             "size": 4105,
                      *             "note": null,
-                     *             "by": "Prof. Kelsi Mertz",
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "by": "Donavon Abernathy",
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "deliverables": [
                      *           {
-                     *             "id": "01mb2y55dm98dtmagntqqmp4cc",
+                     *             "id": "01mb3brpm8k7hc7jh4nn7thm86",
                      *             "name": "SR-2026-00001-VAT-file.xlsx",
                      *             "category": "Final VAT file",
-                     *             "size": 18346,
+                     *             "size": 18345,
                      *             "revision": 0,
                      *             "final": true,
-                     *             "at": "2026-12-30T07:38:10+00:00"
+                     *             "at": "2026-12-30T11:36:02+00:00"
                      *           }
                      *         ],
                      *         "messages": [
@@ -26952,7 +27075,7 @@ export interface operations {
                      *             "kind": "document_request",
                      *             "kind_label": "Document request",
                      *             "body": "Please upload the March and April bank statements.",
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           },
                      *           {
                      *             "id": "2",
@@ -26961,7 +27084,7 @@ export interface operations {
                      *             "kind": "clarification",
                      *             "kind_label": "Clarification request",
                      *             "body": "Is the April invoice a reverse charge purchase?",
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "can": {
@@ -27264,7 +27387,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y5bzstxn8cy31mw800yce",
+                     *         "id": "01mb3brz7pkb590aj63bfnez6c",
                      *         "reference": "SR-2026-00001",
                      *         "service": "VAT Professional Service",
                      *         "package": "Standard",
@@ -27273,7 +27396,7 @@ export interface operations {
                      *         "status_label": "Revision requested",
                      *         "amount": "750.00",
                      *         "due_date": "2027-01-04",
-                     *         "created_at": "2026-12-30T07:38:17+00:00",
+                     *         "created_at": "2026-12-30T11:36:11+00:00",
                      *         "needs_action": false,
                      *         "quote": false,
                      *         "direct": false,
@@ -27306,11 +27429,11 @@ export interface operations {
                      *         "cancel_reason": null,
                      *         "dispute": null,
                      *         "order": {
-                     *           "id": "01mb2y5bz93vmna3h16r15w9e2",
+                     *           "id": "01mb3brz7301be7rycyrm28ngv",
                      *           "reference": "SO-2026-00001",
                      *           "status": "paid",
                      *           "amount": "750.00",
-                     *           "paid_at": "2026-12-30T07:38:17+00:00"
+                     *           "paid_at": "2026-12-30T11:36:11+00:00"
                      *         },
                      *         "payment_instructions": null,
                      *         "required_documents": [
@@ -27334,23 +27457,23 @@ export interface operations {
                      *         "timeline": [
                      *           {
                      *             "label": "Awaiting payment",
-                     *             "at": "2026-12-30T07:38:17+00:00"
+                     *             "at": "2026-12-30T11:36:11+00:00"
                      *           },
                      *           {
                      *             "label": "Request submitted",
-                     *             "at": "2026-12-30T07:38:17+00:00"
+                     *             "at": "2026-12-30T11:36:11+00:00"
                      *           }
                      *         ],
                      *         "documents": [],
                      *         "deliverables": [
                      *           {
-                     *             "id": "01mb2y5c9hteqvqj63w35mnkm9",
+                     *             "id": "01mb3brzfnxqndcaky3hd42h4a",
                      *             "name": "SR-2026-00001-VAT-file.xlsx",
                      *             "category": "Final VAT file",
-                     *             "size": 2739,
+                     *             "size": 2738,
                      *             "revision": 0,
                      *             "final": true,
-                     *             "at": "2026-12-30T07:38:17+00:00"
+                     *             "at": "2026-12-30T11:36:11+00:00"
                      *           }
                      *         ],
                      *         "messages": [
@@ -27361,16 +27484,16 @@ export interface operations {
                      *             "kind": "summary",
                      *             "kind_label": "Completion summary",
                      *             "body": "VAT return workbook attached.",
-                     *             "at": "2026-12-30T07:38:17+00:00"
+                     *             "at": "2026-12-30T11:36:11+00:00"
                      *           },
                      *           {
                      *             "id": "8",
                      *             "mine": true,
-                     *             "author": "Alana Krajcik",
+                     *             "author": "Lila Kuhlman",
                      *             "kind": "revision",
                      *             "kind_label": "Revision request",
                      *             "body": "Box 9 is missing the reverse charge on imports.",
-                     *             "at": "2026-12-30T07:38:17+00:00"
+                     *             "at": "2026-12-30T11:36:11+00:00"
                      *           }
                      *         ],
                      *         "can": {
@@ -27672,7 +27795,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y59zcxsbnb4crzmqppqnc",
+                     *         "id": "01mb3brwxza68bwexfwbpgbkgy",
                      *         "reference": "SR-2026-00001",
                      *         "service": "VAT Professional Service",
                      *         "package": "Standard",
@@ -27681,7 +27804,7 @@ export interface operations {
                      *         "status_label": "Request submitted",
                      *         "amount": "750.00",
                      *         "due_date": "2027-01-04",
-                     *         "created_at": "2026-12-30T07:38:15+00:00",
+                     *         "created_at": "2026-12-30T11:36:08+00:00",
                      *         "needs_action": false,
                      *         "quote": false,
                      *         "direct": false,
@@ -27712,16 +27835,16 @@ export interface operations {
                      *         "cancel_reason": null,
                      *         "dispute": {
                      *           "reason": "Nobody has replied for a week.",
-                     *           "opened_at": "2026-12-30T07:38:15+00:00",
+                     *           "opened_at": "2026-12-30T11:36:09+00:00",
                      *           "resolved_at": null,
                      *           "resolution": null
                      *         },
                      *         "order": {
-                     *           "id": "01mb2y59yw6ss50cf0btj4bzcm",
+                     *           "id": "01mb3brwx9r0nq0979n4t7ev10",
                      *           "reference": "SO-2026-00001",
                      *           "status": "paid",
                      *           "amount": "750.00",
-                     *           "paid_at": "2026-12-30T07:38:15+00:00"
+                     *           "paid_at": "2026-12-30T11:36:08+00:00"
                      *         },
                      *         "payment_instructions": null,
                      *         "required_documents": [
@@ -27745,22 +27868,22 @@ export interface operations {
                      *         "timeline": [
                      *           {
                      *             "label": "Awaiting payment",
-                     *             "at": "2026-12-30T07:38:15+00:00"
+                     *             "at": "2026-12-30T11:36:08+00:00"
                      *           },
                      *           {
                      *             "label": "Request submitted",
-                     *             "at": "2026-12-30T07:38:15+00:00"
+                     *             "at": "2026-12-30T11:36:09+00:00"
                      *           }
                      *         ],
                      *         "documents": [
                      *           {
-                     *             "id": "01mb2y5a49s97rzaxkyrzst2g5",
+                     *             "id": "01mb3brx3aqrvfs6x16g1499q2",
                      *             "name": "sales.xlsx",
                      *             "category": "Sales invoices",
                      *             "size": 20480,
                      *             "note": null,
-                     *             "by": "Madalyn Kutch",
-                     *             "at": "2026-12-30T07:38:15+00:00"
+                     *             "by": "Arch Kirlin",
+                     *             "at": "2026-12-30T11:36:09+00:00"
                      *           }
                      *         ],
                      *         "deliverables": [],
@@ -27768,11 +27891,11 @@ export interface operations {
                      *           {
                      *             "id": "6",
                      *             "mine": true,
-                     *             "author": "Madalyn Kutch",
+                     *             "author": "Arch Kirlin",
                      *             "kind": "message",
                      *             "kind_label": "Message",
                      *             "body": "Purchases file is attached.",
-                     *             "at": "2026-12-30T07:38:15+00:00"
+                     *             "at": "2026-12-30T11:36:09+00:00"
                      *           }
                      *         ],
                      *         "can": {
@@ -28074,7 +28197,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y59zcxsbnb4crzmqppqnc",
+                     *         "id": "01mb3brwxza68bwexfwbpgbkgy",
                      *         "reference": "SR-2026-00001",
                      *         "service": "VAT Professional Service",
                      *         "package": "Standard",
@@ -28083,7 +28206,7 @@ export interface operations {
                      *         "status_label": "Cancelled",
                      *         "amount": "750.00",
                      *         "due_date": "2027-01-04",
-                     *         "created_at": "2026-12-30T07:38:15+00:00",
+                     *         "created_at": "2026-12-30T11:36:08+00:00",
                      *         "needs_action": false,
                      *         "quote": false,
                      *         "direct": false,
@@ -28103,16 +28226,16 @@ export interface operations {
                      *         "cancel_reason": "No longer needed.",
                      *         "dispute": {
                      *           "reason": "Nobody has replied for a week.",
-                     *           "opened_at": "2026-12-30T07:38:15+00:00",
+                     *           "opened_at": "2026-12-30T11:36:09+00:00",
                      *           "resolved_at": null,
                      *           "resolution": null
                      *         },
                      *         "order": {
-                     *           "id": "01mb2y59yw6ss50cf0btj4bzcm",
+                     *           "id": "01mb3brwx9r0nq0979n4t7ev10",
                      *           "reference": "SO-2026-00001",
                      *           "status": "paid",
                      *           "amount": "750.00",
-                     *           "paid_at": "2026-12-30T07:38:15+00:00"
+                     *           "paid_at": "2026-12-30T11:36:08+00:00"
                      *         },
                      *         "payment_instructions": null,
                      *         "required_documents": [
@@ -28136,22 +28259,22 @@ export interface operations {
                      *         "timeline": [
                      *           {
                      *             "label": "Awaiting payment",
-                     *             "at": "2026-12-30T07:38:15+00:00"
+                     *             "at": "2026-12-30T11:36:08+00:00"
                      *           },
                      *           {
                      *             "label": "Request submitted",
-                     *             "at": "2026-12-30T07:38:15+00:00"
+                     *             "at": "2026-12-30T11:36:09+00:00"
                      *           }
                      *         ],
                      *         "documents": [
                      *           {
-                     *             "id": "01mb2y5a49s97rzaxkyrzst2g5",
+                     *             "id": "01mb3brx3aqrvfs6x16g1499q2",
                      *             "name": "sales.xlsx",
                      *             "category": "Sales invoices",
                      *             "size": 20480,
                      *             "note": null,
-                     *             "by": "Madalyn Kutch",
-                     *             "at": "2026-12-30T07:38:15+00:00"
+                     *             "by": "Arch Kirlin",
+                     *             "at": "2026-12-30T11:36:09+00:00"
                      *           }
                      *         ],
                      *         "deliverables": [],
@@ -28159,11 +28282,11 @@ export interface operations {
                      *           {
                      *             "id": "6",
                      *             "mine": true,
-                     *             "author": "Madalyn Kutch",
+                     *             "author": "Arch Kirlin",
                      *             "kind": "message",
                      *             "kind_label": "Message",
                      *             "body": "Purchases file is attached.",
-                     *             "at": "2026-12-30T07:38:15+00:00"
+                     *             "at": "2026-12-30T11:36:09+00:00"
                      *           }
                      *         ],
                      *         "can": {
@@ -28466,7 +28589,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y55xxss5k8xk0xtn0srt4",
+                     *         "id": "01mb3brqb9tfyxkvgthf8eyk4v",
                      *         "reference": "SR-2026-00001",
                      *         "service": "E-invoicing setup",
                      *         "package": null,
@@ -28475,7 +28598,7 @@ export interface operations {
                      *         "status_label": "Awaiting payment",
                      *         "amount": "1490.00",
                      *         "due_date": null,
-                     *         "created_at": "2026-12-30T07:38:11+00:00",
+                     *         "created_at": "2026-12-30T11:36:03+00:00",
                      *         "needs_action": true,
                      *         "quote": true,
                      *         "direct": false,
@@ -28506,7 +28629,7 @@ export interface operations {
                      *         "cancel_reason": null,
                      *         "dispute": null,
                      *         "order": {
-                     *           "id": "01mb2y565t0verjeks6dawvjmp",
+                     *           "id": "01mb3brqka2pj2p6315e41dzm9",
                      *           "reference": "SO-2026-00001",
                      *           "status": "pending_payment",
                      *           "amount": "1490.00",
@@ -28525,7 +28648,7 @@ export interface operations {
                      *         },
                      *         "offers": [
                      *           {
-                     *             "id": "01mb2y562kd66h23y9d8x8yyqx",
+                     *             "id": "01mb3brqghgcr6e08rg6bvzt6k",
                      *             "number": 2,
                      *             "amount": "500.00",
                      *             "days": 5,
@@ -28533,7 +28656,7 @@ export interface operations {
                      *             "yearly_amount": "990.00",
                      *             "note": "Setup within five working days.",
                      *             "status": "accepted",
-                     *             "at": "2026-12-30T07:38:11+00:00"
+                     *             "at": "2026-12-30T11:36:03+00:00"
                      *           }
                      *         ],
                      *         "plan": null,
@@ -28554,11 +28677,11 @@ export interface operations {
                      *         "timeline": [
                      *           {
                      *             "label": "Collecting offers",
-                     *             "at": "2026-12-30T07:38:11+00:00"
+                     *             "at": "2026-12-30T11:36:03+00:00"
                      *           },
                      *           {
                      *             "label": "Awaiting payment",
-                     *             "at": "2026-12-30T07:38:11+00:00"
+                     *             "at": "2026-12-30T11:36:03+00:00"
                      *           }
                      *         ],
                      *         "documents": [],
@@ -28865,7 +28988,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y5d17e42dbcbx5zgs5nga",
+                     *         "id": "01mb3bs06dzsft66nrg00t1t6f",
                      *         "reference": "SR-2026-00001",
                      *         "service": "E-invoicing setup",
                      *         "package": null,
@@ -28874,7 +28997,7 @@ export interface operations {
                      *         "status_label": "Completed",
                      *         "amount": "2500.00",
                      *         "due_date": "2027-01-04",
-                     *         "created_at": "2026-12-30T07:38:18+00:00",
+                     *         "created_at": "2026-12-30T11:36:12+00:00",
                      *         "needs_action": false,
                      *         "quote": true,
                      *         "direct": false,
@@ -28906,11 +29029,11 @@ export interface operations {
                      *         "cancel_reason": null,
                      *         "dispute": null,
                      *         "order": {
-                     *           "id": "01mb2y5d80vn1k6xxjyrb0eqw3",
+                     *           "id": "01mb3bs0decg2ewy8sh35wkayt",
                      *           "reference": "SO-2026-00001",
                      *           "status": "paid",
                      *           "amount": "2500.00",
-                     *           "paid_at": "2026-12-30T07:38:18+00:00"
+                     *           "paid_at": "2026-12-30T11:36:12+00:00"
                      *         },
                      *         "payment_instructions": null,
                      *         "required_documents": [
@@ -28920,12 +29043,12 @@ export interface operations {
                      *         "onboarding": true,
                      *         "live_connected": true,
                      *         "legal_entity": {
-                     *           "name": "Gibson-Powlowski LLC",
+                     *           "name": "Rempel-Padberg LLC",
                      *           "trn": "100200300400503"
                      *         },
                      *         "offers": [
                      *           {
-                     *             "id": "01mb2y5d4b21crtnqbh4dx9s34",
+                     *             "id": "01mb3bs09p75cav40fjzeqvhwm",
                      *             "number": 1,
                      *             "amount": "1500.00",
                      *             "days": 5,
@@ -28933,11 +29056,11 @@ export interface operations {
                      *             "yearly_amount": "1000.00",
                      *             "note": "Includes training for your team.",
                      *             "status": "accepted",
-                     *             "at": "2026-12-30T07:38:18+00:00"
+                     *             "at": "2026-12-30T11:36:12+00:00"
                      *           }
                      *         ],
                      *         "plan": {
-                     *           "id": "01mb2y5d88p6fmyxr9yvqs6s5d",
+                     *           "id": "01mb3bs0drjz6n7kynxra2hds5",
                      *           "interval": "yearly",
                      *           "interval_label": "Yearly",
                      *           "amount": "1000.00",
@@ -28953,7 +29076,7 @@ export interface operations {
                      *           "due": null,
                      *           "payments": [
                      *             {
-                     *               "id": "01mb2y5dvrfgfs7ypff0xg5te8",
+                     *               "id": "01mb3bs12cws7cd79g1763fqeg",
                      *               "reference": "SO-2026-00002",
                      *               "amount": "1000.00",
                      *               "status": "cancelled",
@@ -28966,14 +29089,14 @@ export interface operations {
                      *               "first": false
                      *             },
                      *             {
-                     *               "id": "01mb2y5d80vn1k6xxjyrb0eqw3",
+                     *               "id": "01mb3bs0decg2ewy8sh35wkayt",
                      *               "reference": "SO-2026-00001",
                      *               "amount": "2500.00",
                      *               "status": "paid",
                      *               "period_start": "2026-12-30",
                      *               "period_end": "2027-12-29",
                      *               "due_date": null,
-                     *               "paid_at": "2026-12-30T07:38:18+00:00",
+                     *               "paid_at": "2026-12-30T11:36:12+00:00",
                      *               "method": "bank_transfer",
                      *               "earning": null,
                      *               "first": true
@@ -29001,8 +29124,8 @@ export interface operations {
                      *           "webhook_set": false,
                      *           "webhook_received_at": null,
                      *           "base_url": "https://trustbill.ae/api",
-                     *           "verified_at": "2026-12-30T07:38:19+00:00",
-                     *           "saved_at": "2026-12-30T07:38:19+00:00"
+                     *           "verified_at": "2026-12-30T11:36:12+00:00",
+                     *           "saved_at": "2026-12-30T11:36:12+00:00"
                      *         },
                      *         "connections": {
                      *           "mode": "live",
@@ -29021,19 +29144,19 @@ export interface operations {
                      *             "webhook_set": false,
                      *             "webhook_received_at": null,
                      *             "base_url": "https://trustbill.ae/api",
-                     *             "verified_at": "2026-12-30T07:38:19+00:00",
-                     *             "saved_at": "2026-12-30T07:38:19+00:00"
+                     *             "verified_at": "2026-12-30T11:36:12+00:00",
+                     *             "saved_at": "2026-12-30T11:36:12+00:00"
                      *           },
                      *           "sandbox": null
                      *         },
                      *         "timeline": [
                      *           {
                      *             "label": "Collecting offers",
-                     *             "at": "2026-12-30T07:38:18+00:00"
+                     *             "at": "2026-12-30T11:36:12+00:00"
                      *           },
                      *           {
                      *             "label": "Awaiting payment",
-                     *             "at": "2026-12-30T07:38:18+00:00"
+                     *             "at": "2026-12-30T11:36:12+00:00"
                      *           }
                      *         ],
                      *         "documents": [],
@@ -29046,7 +29169,7 @@ export interface operations {
                      *             "kind": "summary",
                      *             "kind_label": "Completion summary",
                      *             "body": "Company onboarded and connected.",
-                     *             "at": "2026-12-30T07:38:19+00:00"
+                     *             "at": "2026-12-30T11:36:12+00:00"
                      *           }
                      *         ],
                      *         "can": {
@@ -29353,7 +29476,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y55xxss5k8xk0xtn0srt4",
+                     *         "id": "01mb3brqb9tfyxkvgthf8eyk4v",
                      *         "reference": "SR-2026-00001",
                      *         "service": "E-invoicing setup",
                      *         "package": null,
@@ -29362,7 +29485,7 @@ export interface operations {
                      *         "status_label": "Expert assigned",
                      *         "amount": "1490.00",
                      *         "due_date": "2027-01-04",
-                     *         "created_at": "2026-12-30T07:38:11+00:00",
+                     *         "created_at": "2026-12-30T11:36:03+00:00",
                      *         "needs_action": false,
                      *         "quote": true,
                      *         "direct": false,
@@ -29393,11 +29516,11 @@ export interface operations {
                      *         "cancel_reason": null,
                      *         "dispute": null,
                      *         "order": {
-                     *           "id": "01mb2y565t0verjeks6dawvjmp",
+                     *           "id": "01mb3brqka2pj2p6315e41dzm9",
                      *           "reference": "SO-2026-00001",
                      *           "status": "paid",
                      *           "amount": "1490.00",
-                     *           "paid_at": "2026-12-30T07:38:11+00:00"
+                     *           "paid_at": "2026-12-30T11:36:03+00:00"
                      *         },
                      *         "payment_instructions": null,
                      *         "required_documents": [
@@ -29412,7 +29535,7 @@ export interface operations {
                      *         },
                      *         "offers": [
                      *           {
-                     *             "id": "01mb2y562kd66h23y9d8x8yyqx",
+                     *             "id": "01mb3brqghgcr6e08rg6bvzt6k",
                      *             "number": 2,
                      *             "amount": "500.00",
                      *             "days": 5,
@@ -29420,11 +29543,11 @@ export interface operations {
                      *             "yearly_amount": "990.00",
                      *             "note": "Setup within five working days.",
                      *             "status": "accepted",
-                     *             "at": "2026-12-30T07:38:11+00:00"
+                     *             "at": "2026-12-30T11:36:03+00:00"
                      *           }
                      *         ],
                      *         "plan": {
-                     *           "id": "01mb2y566bdwtk2qhwkqq7k25f",
+                     *           "id": "01mb3brqknvje4yg8v435mv6y1",
                      *           "interval": "yearly",
                      *           "interval_label": "Yearly",
                      *           "amount": "990.00",
@@ -29440,14 +29563,14 @@ export interface operations {
                      *           "due": null,
                      *           "payments": [
                      *             {
-                     *               "id": "01mb2y565t0verjeks6dawvjmp",
+                     *               "id": "01mb3brqka2pj2p6315e41dzm9",
                      *               "reference": "SO-2026-00001",
                      *               "amount": "1490.00",
                      *               "status": "paid",
                      *               "period_start": "2026-12-30",
                      *               "period_end": "2027-12-29",
                      *               "due_date": null,
-                     *               "paid_at": "2026-12-30T07:38:11+00:00",
+                     *               "paid_at": "2026-12-30T11:36:03+00:00",
                      *               "method": "bank_transfer",
                      *               "earning": null,
                      *               "first": true
@@ -29458,7 +29581,7 @@ export interface operations {
                      *           "needed": true,
                      *           "open": true,
                      *           "given": true,
-                     *           "saved_at": "2026-12-30T07:38:11+00:00",
+                     *           "saved_at": "2026-12-30T11:36:03+00:00",
                      *           "opened_at": null
                      *         },
                      *         "connection": null,
@@ -29471,11 +29594,11 @@ export interface operations {
                      *         "timeline": [
                      *           {
                      *             "label": "Collecting offers",
-                     *             "at": "2026-12-30T07:38:11+00:00"
+                     *             "at": "2026-12-30T11:36:03+00:00"
                      *           },
                      *           {
                      *             "label": "Awaiting payment",
-                     *             "at": "2026-12-30T07:38:11+00:00"
+                     *             "at": "2026-12-30T11:36:03+00:00"
                      *           }
                      *         ],
                      *         "documents": [],
@@ -29768,7 +29891,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y5d17e42dbcbx5zgs5nga",
+                     *         "id": "01mb3bs06dzsft66nrg00t1t6f",
                      *         "reference": "SR-2026-00001",
                      *         "service": "E-invoicing setup",
                      *         "package": null,
@@ -29777,7 +29900,7 @@ export interface operations {
                      *         "status_label": "Expert assigned",
                      *         "amount": "2500.00",
                      *         "due_date": "2027-01-04",
-                     *         "created_at": "2026-12-30T07:38:18+00:00",
+                     *         "created_at": "2026-12-30T11:36:12+00:00",
                      *         "needs_action": false,
                      *         "quote": true,
                      *         "direct": false,
@@ -29809,11 +29932,11 @@ export interface operations {
                      *         "cancel_reason": null,
                      *         "dispute": null,
                      *         "order": {
-                     *           "id": "01mb2y5d80vn1k6xxjyrb0eqw3",
+                     *           "id": "01mb3bs0decg2ewy8sh35wkayt",
                      *           "reference": "SO-2026-00001",
                      *           "status": "paid",
                      *           "amount": "2500.00",
-                     *           "paid_at": "2026-12-30T07:38:18+00:00"
+                     *           "paid_at": "2026-12-30T11:36:12+00:00"
                      *         },
                      *         "payment_instructions": null,
                      *         "required_documents": [
@@ -29823,12 +29946,12 @@ export interface operations {
                      *         "onboarding": true,
                      *         "live_connected": false,
                      *         "legal_entity": {
-                     *           "name": "Gibson-Powlowski LLC",
+                     *           "name": "Rempel-Padberg LLC",
                      *           "trn": "100200300400503"
                      *         },
                      *         "offers": [
                      *           {
-                     *             "id": "01mb2y5d4b21crtnqbh4dx9s34",
+                     *             "id": "01mb3bs09p75cav40fjzeqvhwm",
                      *             "number": 1,
                      *             "amount": "1500.00",
                      *             "days": 5,
@@ -29836,11 +29959,11 @@ export interface operations {
                      *             "yearly_amount": "1000.00",
                      *             "note": "Includes training for your team.",
                      *             "status": "accepted",
-                     *             "at": "2026-12-30T07:38:18+00:00"
+                     *             "at": "2026-12-30T11:36:12+00:00"
                      *           }
                      *         ],
                      *         "plan": {
-                     *           "id": "01mb2y5d88p6fmyxr9yvqs6s5d",
+                     *           "id": "01mb3bs0drjz6n7kynxra2hds5",
                      *           "interval": "yearly",
                      *           "interval_label": "Yearly",
                      *           "amount": "1000.00",
@@ -29856,14 +29979,14 @@ export interface operations {
                      *           "due": null,
                      *           "payments": [
                      *             {
-                     *               "id": "01mb2y5d80vn1k6xxjyrb0eqw3",
+                     *               "id": "01mb3bs0decg2ewy8sh35wkayt",
                      *               "reference": "SO-2026-00001",
                      *               "amount": "2500.00",
                      *               "status": "paid",
                      *               "period_start": "2026-12-30",
                      *               "period_end": "2027-12-29",
                      *               "due_date": null,
-                     *               "paid_at": "2026-12-30T07:38:18+00:00",
+                     *               "paid_at": "2026-12-30T11:36:12+00:00",
                      *               "method": "bank_transfer",
                      *               "earning": null,
                      *               "first": true
@@ -29887,11 +30010,11 @@ export interface operations {
                      *         "timeline": [
                      *           {
                      *             "label": "Collecting offers",
-                     *             "at": "2026-12-30T07:38:18+00:00"
+                     *             "at": "2026-12-30T11:36:12+00:00"
                      *           },
                      *           {
                      *             "label": "Awaiting payment",
-                     *             "at": "2026-12-30T07:38:18+00:00"
+                     *             "at": "2026-12-30T11:36:12+00:00"
                      *           }
                      *         ],
                      *         "documents": [],
@@ -30355,7 +30478,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4ncp926qmsyt3g5zs09b",
+                     *         "id": "01mb3br27vnpkjvzvh7j63v4pe",
                      *         "name": "Bank statements",
                      *         "parent_id": null
                      *       },
@@ -30410,9 +30533,9 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4nd8cg77w7bkx8f50aak",
+                     *         "id": "01mb3br28g27rvb1cvd2r25kbt",
                      *         "name": "Year 2026",
-                     *         "parent_id": "01mb2y4ncp926qmsyt3g5zs09b"
+                     *         "parent_id": "01mb3br27vnpkjvzvh7j63v4pe"
                      *       },
                      *       "message": "Folder renamed."
                      *     }
@@ -30502,20 +30625,20 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01mb2y4ng823hnktm4axr9p768",
+                     *           "id": "01mb3br2vjqwqbcp91ca0qtc05",
                      *           "name": "march.pdf",
                      *           "extension": "pdf",
                      *           "size": 20489,
-                     *           "folder_id": "01mb2y4nd8cg77w7bkx8f50aak",
-                     *           "updated_at": "2026-12-30T07:37:54+00:00"
+                     *           "folder_id": "01mb3br28g27rvb1cvd2r25kbt",
+                     *           "updated_at": "2026-12-30T11:35:42+00:00"
                      *         },
                      *         {
-                     *           "id": "01mb2y4ngtsg42zbg5mnrwpzag",
+                     *           "id": "01mb3br2w192tdhkd1asqeny73",
                      *           "name": "april.pdf",
                      *           "extension": "pdf",
                      *           "size": 20489,
-                     *           "folder_id": "01mb2y4nd8cg77w7bkx8f50aak",
-                     *           "updated_at": "2026-12-30T07:37:54+00:00"
+                     *           "folder_id": "01mb3br28g27rvb1cvd2r25kbt",
+                     *           "updated_at": "2026-12-30T11:35:42+00:00"
                      *         }
                      *       ],
                      *       "message": "2 files uploaded."
@@ -30604,12 +30727,12 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4ng823hnktm4axr9p768",
+                     *         "id": "01mb3br2vjqwqbcp91ca0qtc05",
                      *         "name": "March bank statement.pdf",
                      *         "extension": "pdf",
                      *         "size": 20489,
-                     *         "folder_id": "01mb2y4nd8cg77w7bkx8f50aak",
-                     *         "updated_at": "2026-12-30T07:37:55+00:00"
+                     *         "folder_id": "01mb3br28g27rvb1cvd2r25kbt",
+                     *         "updated_at": "2026-12-30T11:35:42+00:00"
                      *       },
                      *       "message": "File renamed."
                      *     }
@@ -30710,13 +30833,13 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4nkhh6wkb9skt594y284",
+                     *         "id": "01mb3br2zq36khhgp852cfeja0",
                      *         "type": "provider",
                      *         "name": "Noor Tax Consultancy LLC",
                      *         "provider": "Noor Tax Consultancy LLC",
                      *         "active": true,
                      *         "file_id": null,
-                     *         "folder_id": "01mb2y4nd8cg77w7bkx8f50aak",
+                     *         "folder_id": "01mb3br28g27rvb1cvd2r25kbt",
                      *         "expires_at": null,
                      *         "revoked_at": null,
                      *         "opened": 0
@@ -30770,15 +30893,15 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4nmpb4qfgb9xcwyh184d",
+                     *         "id": "01mb3br30wbhxckf6p4vjcrhps",
                      *         "type": "email",
                      *         "name": "auditor@firm.test",
                      *         "provider": null,
                      *         "active": false,
-                     *         "file_id": "01mb2y4njfgr8t79wgv3q69sxd",
+                     *         "file_id": "01mb3br2yk4s5j8pvf2wrcnc4y",
                      *         "folder_id": null,
-                     *         "expires_at": "2027-01-06T07:37:54+00:00",
-                     *         "revoked_at": "2026-12-30T07:37:55+00:00",
+                     *         "expires_at": "2027-01-06T11:35:42+00:00",
+                     *         "revoked_at": "2026-12-30T11:35:43+00:00",
                      *         "opened": 1
                      *       },
                      *       "message": "Sharing stopped."
@@ -30935,7 +31058,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4pq71jnp7tqp3zamf4m5",
+                     *         "id": "01mb3br4g7nmex7zxmtfjv2syv",
                      *         "with": "Noor Tax Consultancy LLC",
                      *         "subject": "General",
                      *         "context": null,
@@ -31009,36 +31132,36 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4pq71jnp7tqp3zamf4m5",
+                     *         "id": "01mb3br4g7nmex7zxmtfjv2syv",
                      *         "with": "Noor Tax Consultancy LLC",
                      *         "subject": "General",
                      *         "context": null,
                      *         "open": true,
-                     *         "seen_at": "2026-12-30T07:37:55+00:00",
+                     *         "seen_at": "2026-12-30T11:35:44+00:00",
                      *         "truncated": false,
                      *         "messages": [
                      *           {
-                     *             "id": "01mb2y4prqz96cw0d2y87fmcdr",
+                     *             "id": "01mb3br4hrjj63hrncpj9qcc9c",
                      *             "mine": true,
-                     *             "author": "Cade Jacobson",
+                     *             "author": "Bernice Dickinson",
                      *             "body": "Here is the March bank statement.",
-                     *             "at": "2026-12-30T07:37:55+00:00",
+                     *             "at": "2026-12-30T11:35:43+00:00",
                      *             "attachments": [
                      *               {
-                     *                 "id": "01mb2y4pryq66pwvt2vs09zpd5",
+                     *                 "id": "01mb3br4hz2fqccktre2025mr3",
                      *                 "name": "march.pdf",
                      *                 "size": 20489,
                      *                 "is_image": false,
-                     *                 "url": "http://10.10.0.155:8093/api/mobile/v1/messages/01mb2y4pq71jnp7tqp3zamf4m5/attachments/01mb2y4pryq66pwvt2vs09zpd5"
+                     *                 "url": "http://10.10.0.155:8093/api/mobile/v1/messages/01mb3br4g7nmex7zxmtfjv2syv/attachments/01mb3br4hz2fqccktre2025mr3"
                      *               }
                      *             ]
                      *           },
                      *           {
-                     *             "id": "01mb2y4pwts3w2xr0a2fz332t6",
+                     *             "id": "01mb3br4pqcwtg80r7a3xjfzfn",
                      *             "mine": false,
                      *             "author": "Noor Tax Consultancy LLC",
                      *             "body": "Thank you, received.",
-                     *             "at": "2026-12-30T07:37:55+00:00",
+                     *             "at": "2026-12-30T11:35:44+00:00",
                      *             "attachments": []
                      *           }
                      *         ]
@@ -31116,7 +31239,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4pq71jnp7tqp3zamf4m5",
+                     *         "id": "01mb3br4g7nmex7zxmtfjv2syv",
                      *         "with": "Noor Tax Consultancy LLC",
                      *         "subject": "General",
                      *         "context": null,
@@ -31125,18 +31248,18 @@ export interface operations {
                      *         "truncated": false,
                      *         "messages": [
                      *           {
-                     *             "id": "01mb2y4prqz96cw0d2y87fmcdr",
+                     *             "id": "01mb3br4hrjj63hrncpj9qcc9c",
                      *             "mine": true,
-                     *             "author": "Cade Jacobson",
+                     *             "author": "Bernice Dickinson",
                      *             "body": "Here is the March bank statement.",
-                     *             "at": "2026-12-30T07:37:55+00:00",
+                     *             "at": "2026-12-30T11:35:43+00:00",
                      *             "attachments": [
                      *               {
-                     *                 "id": "01mb2y4pryq66pwvt2vs09zpd5",
+                     *                 "id": "01mb3br4hz2fqccktre2025mr3",
                      *                 "name": "march.pdf",
                      *                 "size": 20489,
                      *                 "is_image": false,
-                     *                 "url": "http://10.10.0.155:8093/api/mobile/v1/messages/01mb2y4pq71jnp7tqp3zamf4m5/attachments/01mb2y4pryq66pwvt2vs09zpd5"
+                     *                 "url": "http://10.10.0.155:8093/api/mobile/v1/messages/01mb3br4g7nmex7zxmtfjv2syv/attachments/01mb3br4hz2fqccktre2025mr3"
                      *               }
                      *             ]
                      *           }
@@ -31242,11 +31365,11 @@ export interface operations {
                      *           "email": "noor.tax@partners.test",
                      *           "emirate": "Dubai",
                      *           "description": "VAT returns and registrations for trading companies.",
-                     *           "since": "2026-12-30T07:37:55+00:00"
+                     *           "since": "2026-12-30T11:35:43+00:00"
                      *         },
                      *         "invoices": [
                      *           {
-                     *             "id": "01mb2y4phwqsrw339bstnj344z",
+                     *             "id": "01mb3br49bchmvb2tck11ve8hh",
                      *             "number": "INV-2026-00001",
                      *             "status": "issued",
                      *             "payment_status": "partially_paid",
@@ -31262,7 +31385,7 @@ export interface operations {
                      *         ],
                      *         "requests": [
                      *           {
-                     *             "id": "01mb2y4pfvwy63hybg5g2zmd38",
+                     *             "id": "01mb3br46g1krd39w72ba64fvc",
                      *             "reference": "SR-2026-00001",
                      *             "service": "VAT Professional Service",
                      *             "package": null,
@@ -31271,7 +31394,7 @@ export interface operations {
                      *             "status_label": "Collecting offers",
                      *             "amount": "0.00",
                      *             "due_date": null,
-                     *             "created_at": "2026-12-30T07:37:55+00:00",
+                     *             "created_at": "2026-12-30T11:35:43+00:00",
                      *             "needs_action": true,
                      *             "quote": true,
                      *             "direct": true
@@ -31366,7 +31489,7 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01mb2y4phwqsrw339bstnj344z",
+                     *           "id": "01mb3br49bchmvb2tck11ve8hh",
                      *           "number": "INV-2026-00001",
                      *           "status": "issued",
                      *           "payment_status": "partially_paid",
@@ -31445,7 +31568,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4phwqsrw339bstnj344z",
+                     *         "id": "01mb3br49bchmvb2tck11ve8hh",
                      *         "number": "INV-2026-00001",
                      *         "status": "issued",
                      *         "payment_status": "partially_paid",
@@ -31458,7 +31581,7 @@ export interface operations {
                      *         "balance": "640.00",
                      *         "currency": "AED",
                      *         "title": "Tax invoice",
-                     *         "organization_id": "01mb2y4pcw47ydzdb40s13agjq",
+                     *         "organization_id": "01mb3br41rxj91427vxsmeh0pr",
                      *         "legal_entity_id": null,
                      *         "subtotal": "800.00",
                      *         "vat_total": "40.00",
@@ -31485,7 +31608,7 @@ export interface operations {
                      *         },
                      *         "cancel_reason": null,
                      *         "cancelled_at": null,
-                     *         "issued_at": "2026-12-30T07:37:55+00:00",
+                     *         "issued_at": "2026-12-30T11:35:43+00:00",
                      *         "paid_at": null,
                      *         "items": [
                      *           {
@@ -31500,7 +31623,7 @@ export interface operations {
                      *         ],
                      *         "payments": [
                      *           {
-                     *             "id": "01mb2y4pm83ttqqw8pgr7kbyr3",
+                     *             "id": "01mb3br4cdr66v1ysbhe3yp8dz",
                      *             "amount": "200.00",
                      *             "paid_on": "2026-12-30",
                      *             "method": "Bank transfer",
@@ -31665,6 +31788,181 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    receivedInvoicesVerifyPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The invoice id. The Postman collection keeps it in `{{provider_invoice_id}}`. */
+                invoice: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "id": "01mb3br49bchmvb2tck11ve8hh",
+                     *         "number": "INV-2026-00001",
+                     *         "status": "issued",
+                     *         "payment_status": "partially_paid",
+                     *         "status_label": "Partially paid",
+                     *         "customer": "Khan Trading LLC",
+                     *         "provider": "Noor Tax Consultancy LLC",
+                     *         "issue_date": "2026-12-30",
+                     *         "due_date": "2027-01-29",
+                     *         "total": "840.00",
+                     *         "balance": "640.00",
+                     *         "currency": "AED",
+                     *         "title": "Tax invoice",
+                     *         "organization_id": "01mb3br41rxj91427vxsmeh0pr",
+                     *         "legal_entity_id": null,
+                     *         "subtotal": "800.00",
+                     *         "vat_total": "40.00",
+                     *         "amount_paid": "200.00",
+                     *         "notes": "Thank you.",
+                     *         "online_payment": false,
+                     *         "payable_online": false,
+                     *         "seller": {
+                     *           "trn": "100000000000003",
+                     *           "name": "Noor Tax Consultancy LLC",
+                     *           "email": "noor.tax@partners.test",
+                     *           "address": "Office 1, Dubai",
+                     *           "contact": "Noor Tax Partner",
+                     *           "country": "United Arab Emirates",
+                     *           "emirate": "Dubai",
+                     *           "licence": null
+                     *         },
+                     *         "buyer": {
+                     *           "trn": "100000000000003",
+                     *           "name": "Khan Trading LLC",
+                     *           "address": "Dubai",
+                     *           "country": "AE",
+                     *           "trade_name": null
+                     *         },
+                     *         "cancel_reason": null,
+                     *         "cancelled_at": null,
+                     *         "issued_at": "2026-12-30T11:35:43+00:00",
+                     *         "paid_at": null,
+                     *         "items": [
+                     *           {
+                     *             "description": "Bookkeeping, December",
+                     *             "quantity": "1.000",
+                     *             "unit_price": "800.00",
+                     *             "vat_rate": "5.00",
+                     *             "net": "800.00",
+                     *             "vat": "40.00",
+                     *             "total": "840.00"
+                     *           }
+                     *         ],
+                     *         "payments": [
+                     *           {
+                     *             "id": "01mb3br4cdr66v1ysbhe3yp8dz",
+                     *             "amount": "200.00",
+                     *             "paid_on": "2026-12-30",
+                     *             "method": "Bank transfer",
+                     *             "online": false,
+                     *             "reference": "TT-1",
+                     *             "note": null,
+                     *             "voided": false,
+                     *             "void_reason": null
+                     *           }
+                     *         ],
+                     *         "can_pay": true
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            id: string;
+                            number: string;
+                            /** @enum {string} */
+                            status: "draft" | "issued" | "cancelled";
+                            /** @enum {string} */
+                            payment_status: "unpaid" | "partially_paid" | "paid" | "overdue";
+                            status_label: string;
+                            customer: string;
+                            provider: string;
+                            /** Format: date */
+                            issue_date: string;
+                            /** Format: date */
+                            due_date: string;
+                            total: string;
+                            balance: string;
+                            currency: string;
+                            title: string;
+                            organization_id: string;
+                            legal_entity_id: string | null;
+                            subtotal: string;
+                            vat_total: string;
+                            amount_paid: string;
+                            notes: string;
+                            online_payment: boolean;
+                            payable_online: boolean;
+                            seller: {
+                                trn: string;
+                                name: string;
+                                email: string;
+                                address: string;
+                                contact: string;
+                                country: string;
+                                emirate: string;
+                                licence: string | null;
+                            };
+                            buyer: {
+                                trn: string;
+                                name: string;
+                                address: string;
+                                country: string;
+                                trade_name: string | null;
+                            };
+                            cancel_reason: string | null;
+                            /** Format: date-time */
+                            cancelled_at: string | null;
+                            /** Format: date-time */
+                            issued_at: string;
+                            /** Format: date-time */
+                            paid_at: string | null;
+                            items: {
+                                description: string;
+                                quantity: string;
+                                unit_price: string;
+                                vat_rate: string;
+                                net: string;
+                                vat: string;
+                                total: string;
+                            }[];
+                            payments: {
+                                id: string;
+                                amount: string;
+                                /** Format: date */
+                                paid_on: string;
+                                method: string;
+                                online: boolean;
+                                reference: string;
+                                note: string | null;
+                                voided: boolean;
+                                void_reason: string | null;
+                            }[];
+                            can_pay: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     providerInvitationsShow: {
         parameters: {
             query?: never;
@@ -31698,7 +31996,7 @@ export interface operations {
                      *             "number": "501234567"
                      *           },
                      *           "company_name": "Sara Trading LLC",
-                     *           "expires_at": "2027-01-06T07:37:56+00:00"
+                     *           "expires_at": "2027-01-06T11:35:45+00:00"
                      *         },
                      *         "has_account": false,
                      *         "signed_in": false,
@@ -31788,9 +32086,9 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "token": "1|bVIHxnnsxCEc9zltTAvCGmDy8hoTbFhO5NTA0qmYc2e5089d",
+                     *         "token": "1|NxSWYq0PhLeOjSgVarnu0kYTLilks8THg4ia1Ulg1f8a12ba",
                      *         "token_type": "Bearer",
-                     *         "expires_at": "2027-01-29T07:37:57+00:00",
+                     *         "expires_at": "2027-01-29T11:35:45+00:00",
                      *         "user": {
                      *           "id": 11,
                      *           "name": "Sara Khan",
@@ -31804,7 +32102,7 @@ export interface operations {
                      *           "two_factor_enabled": false,
                      *           "two_factor_required": true,
                      *           "current_organization": {
-                     *             "id": "01mb2y4r4v8289br3es0vqegvy",
+                     *             "id": "01mb3br6g8n0ay623f3dyw7ax9",
                      *             "name": "Sara Trading LLC",
                      *             "status": "active",
                      *             "is_current": true,
@@ -31817,7 +32115,7 @@ export interface operations {
                      *           },
                      *           "organizations": [
                      *             {
-                     *               "id": "01mb2y4r4v8289br3es0vqegvy",
+                     *               "id": "01mb3br6g8n0ay623f3dyw7ax9",
                      *               "name": "Sara Trading LLC",
                      *               "status": "active",
                      *               "is_current": true,
@@ -31951,8 +32249,8 @@ export interface operations {
                      * @example {
                      *       "data": {
                      *         "id": 8,
-                     *         "name": "Emilio Kling V",
-                     *         "email": "raynor.alanis@example.net",
+                     *         "name": "Sebastian Simonis",
+                     *         "email": "khartmann@example.net",
                      *         "phone": null,
                      *         "phone_parts": {
                      *           "country": "AE",
@@ -31962,7 +32260,7 @@ export interface operations {
                      *         "two_factor_enabled": true,
                      *         "two_factor_required": true,
                      *         "current_organization": {
-                     *           "id": "01mb2y4r7tnt99kwzh5ey4npz2",
+                     *           "id": "01mb3br6kgza7xzgqf9gehzr0p",
                      *           "name": "Rahman Holdings LLC",
                      *           "status": "active",
                      *           "is_current": true,
@@ -31975,7 +32273,7 @@ export interface operations {
                      *         },
                      *         "organizations": [
                      *           {
-                     *             "id": "01mb2y4qscy9pcsmbk20rnx5e6",
+                     *             "id": "01mb3br65c8w5425t66t4cfvna",
                      *             "name": "Khan Trading LLC",
                      *             "status": "active",
                      *             "is_current": false,
@@ -31987,7 +32285,7 @@ export interface operations {
                      *             ]
                      *           },
                      *           {
-                     *             "id": "01mb2y4r7tnt99kwzh5ey4npz2",
+                     *             "id": "01mb3br6kgza7xzgqf9gehzr0p",
                      *             "name": "Rahman Holdings LLC",
                      *             "status": "active",
                      *             "is_current": true,
@@ -32259,9 +32557,9 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "token": "4|0prTDXY0UzRF1YiIbDe2KnRz26UUJkfG7VvGtinM4107e896",
+                     *         "token": "4|46sf1M9SExBH2KsVQHqyqQAIjqIkExyvInDlGZU2fa2008cc",
                      *         "token_type": "Bearer",
-                     *         "expires_at": "2027-01-29T07:38:05+00:00",
+                     *         "expires_at": "2027-01-29T11:35:56+00:00",
                      *         "user": {
                      *           "id": 32,
                      *           "name": "Omar Haddad",
@@ -32427,7 +32725,7 @@ export interface operations {
                      *           "status": "pending",
                      *           "status_label": "Pending approval",
                      *           "status_reason": null,
-                     *           "submitted_at": "2026-12-30T07:38:05+00:00",
+                     *           "submitted_at": "2026-12-30T11:35:57+00:00",
                      *           "can_resubmit": false,
                      *           "email_verified": true,
                      *           "fields": {
@@ -32447,7 +32745,7 @@ export interface operations {
                      *           },
                      *           "documents": [
                      *             {
-                     *               "id": "01mb2y50j84tn97kb3vawveyyh",
+                     *               "id": "01mb3brhde1n4w7h38fmd4kveb",
                      *               "kind": "Professional licence",
                      *               "name": "licence.pdf",
                      *               "verified": false,
@@ -32578,7 +32876,7 @@ export interface operations {
                      *           "status": "pending",
                      *           "status_label": "Pending approval",
                      *           "status_reason": null,
-                     *           "submitted_at": "2026-12-30T07:38:05+00:00",
+                     *           "submitted_at": "2026-12-30T11:35:56+00:00",
                      *           "can_resubmit": false,
                      *           "email_verified": true,
                      *           "fields": {
@@ -32598,7 +32896,7 @@ export interface operations {
                      *           },
                      *           "documents": [
                      *             {
-                     *               "id": "01mb2y50bpg9z9dndf9637zkbv",
+                     *               "id": "01mb3brh4ys5bcxd7232jfz9wy",
                      *               "kind": "Professional licence",
                      *               "name": "licence.pdf",
                      *               "verified": false,
@@ -32850,7 +33148,7 @@ export interface operations {
                      *           "status": "pending",
                      *           "status_label": "Pending approval",
                      *           "status_reason": null,
-                     *           "submitted_at": "2026-12-30T07:38:05+00:00",
+                     *           "submitted_at": "2026-12-30T11:35:56+00:00",
                      *           "can_resubmit": false,
                      *           "email_verified": true,
                      *           "fields": {
@@ -32870,14 +33168,14 @@ export interface operations {
                      *           },
                      *           "documents": [
                      *             {
-                     *               "id": "01mb2y50bpg9z9dndf9637zkbv",
+                     *               "id": "01mb3brh4ys5bcxd7232jfz9wy",
                      *               "kind": "Professional licence",
                      *               "name": "licence.pdf",
                      *               "verified": false,
                      *               "removable": true
                      *             },
                      *             {
-                     *               "id": "01mb2y50fkrzy3pznn6ygcvxw2",
+                     *               "id": "01mb3brha3eaznzax32tapb1e9",
                      *               "kind": "Professional licence",
                      *               "name": "licence.pdf",
                      *               "verified": false,
@@ -33038,7 +33336,7 @@ export interface operations {
                      *           "status": "pending",
                      *           "status_label": "Pending approval",
                      *           "status_reason": null,
-                     *           "submitted_at": "2026-12-30T07:38:05+00:00",
+                     *           "submitted_at": "2026-12-30T11:35:56+00:00",
                      *           "can_resubmit": false,
                      *           "email_verified": true,
                      *           "fields": {
@@ -33058,7 +33356,7 @@ export interface operations {
                      *           },
                      *           "documents": [
                      *             {
-                     *               "id": "01mb2y50fkrzy3pznn6ygcvxw2",
+                     *               "id": "01mb3brha3eaznzax32tapb1e9",
                      *               "kind": "Professional licence",
                      *               "name": "licence.pdf",
                      *               "verified": false,
@@ -33631,16 +33929,16 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01mb2y53m6fvt6xdyr0vg3wsc7",
+                     *           "id": "01mb3brmge0fngc8bstc2p4jf1",
                      *           "job": "SR-2026-00001",
-                     *           "job_id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *           "job_id": "01mb3brmapr406mr3ch2zqx95h",
                      *           "service": "VAT Professional Service",
                      *           "gross": "750.00",
                      *           "share_percent": "70.00",
                      *           "amount": "525.00",
                      *           "status": "paid",
-                     *           "approved_at": "2026-12-30T07:38:10+00:00",
-                     *           "paid_at": "2026-12-30T07:38:10+00:00",
+                     *           "approved_at": "2026-12-30T11:36:02+00:00",
+                     *           "paid_at": "2026-12-30T11:36:02+00:00",
                      *           "payout": "PO-2026-00001"
                      *         }
                      *       ],
@@ -33657,12 +33955,12 @@ export interface operations {
                      *         },
                      *         "payouts": [
                      *           {
-                     *             "id": "01mb2y55k7be5nzttv9km57j9f",
+                     *             "id": "01mb3brpx1sa37acq0vkrtq55j",
                      *             "reference": "PO-2026-00001",
                      *             "amount": "525.00",
                      *             "method": "bank_transfer",
                      *             "payment_reference": "PO-1",
-                     *             "paid_at": "2026-12-30T07:38:10+00:00"
+                     *             "paid_at": "2026-12-30T11:36:02+00:00"
                      *           }
                      *         ],
                      *         "payout_details_missing": true
@@ -33826,6 +34124,90 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    providerFeeVerifyPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": {
+                     *         "fee": {
+                     *           "amount": "99.00",
+                     *           "custom": "99.00",
+                     *           "default": "0.00",
+                     *           "applies": true,
+                     *           "standing": "paid",
+                     *           "paid_until": "2027-01-29",
+                     *           "grace_ends": null,
+                     *           "card": false,
+                     *           "payments": [
+                     *             {
+                     *               "id": "01mb3brhpvvpzztddsgdg9ggs3",
+                     *               "amount": "99.00",
+                     *               "period_start": "2026-12-30",
+                     *               "period_end": "2027-01-29",
+                     *               "method": "bank_transfer",
+                     *               "reference": "TT-FEE-1",
+                     *               "paid_at": "2026-12-30T11:35:57+00:00"
+                     *             }
+                     *           ]
+                     *         },
+                     *         "grace_days": 14,
+                     *         "card_payment": false,
+                     *         "payment_instructions": "Pay by bank transfer and quote your order reference. Your service starts as soon as we confirm the payment."
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        data: {
+                            fee: {
+                                amount: string;
+                                custom: string;
+                                default: string;
+                                applies: boolean;
+                                standing: string;
+                                /** Format: date */
+                                paid_until: string;
+                                /** Format: date */
+                                grace_ends: string | null;
+                                card: boolean;
+                                payments: {
+                                    id: string;
+                                    amount: string;
+                                    /** Format: date */
+                                    period_start: string;
+                                    /** Format: date */
+                                    period_end: string;
+                                    method: string;
+                                    reference: string;
+                                    /** Format: date-time */
+                                    paid_at: string;
+                                }[];
+                            };
+                            grace_days: number;
+                            card_payment: boolean;
+                            payment_instructions: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     providerMarketplaceIndex: {
         parameters: {
             query?: {
@@ -33859,7 +34241,7 @@ export interface operations {
                      *           "my_offer": null,
                      *           "plans_required": false,
                      *           "requirements": null,
-                     *           "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *           "id": "01mb3brmapr406mr3ch2zqx95h",
                      *           "reference": "SR-2026-00001",
                      *           "service": "VAT Professional Service",
                      *           "package": "Standard",
@@ -33870,7 +34252,7 @@ export interface operations {
                      *           "emirate": "Dubai",
                      *           "filing_frequency": null,
                      *           "due_date": "2027-01-04",
-                     *           "published_at": "2026-12-30T07:38:08+00:00",
+                     *           "published_at": "2026-12-30T11:36:00+00:00",
                      *           "expected": [
                      *             "VAT calculation Excel file for the period",
                      *             "Summary of findings and items needing your attention"
@@ -33895,11 +34277,11 @@ export interface operations {
                      *         },
                      *         "services": [
                      *           {
-                     *             "value": "01MB2Y4ABGJWG5P0WH67ZYGRXW",
+                     *             "value": "01MB3BQN76FTQW9SY71H8ARD6Z",
                      *             "label": "Corporate Tax registration with the FTA"
                      *           },
                      *           {
-                     *             "value": "01MB2Y4D18BXQRRZZC5NPWP1KA",
+                     *             "value": "01MB3BQRHEP32GTQM5AH14HWSW",
                      *             "label": "E-invoicing setup"
                      *           }
                      *         ]
@@ -33987,7 +34369,7 @@ export interface operations {
                      *         "my_offer": null,
                      *         "plans_required": false,
                      *         "requirements": null,
-                     *         "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *         "id": "01mb3brmapr406mr3ch2zqx95h",
                      *         "reference": "SR-2026-00001",
                      *         "service": "VAT Professional Service",
                      *         "package": "Standard",
@@ -33998,7 +34380,7 @@ export interface operations {
                      *         "emirate": "Dubai",
                      *         "filing_frequency": null,
                      *         "due_date": "2027-01-04",
-                     *         "published_at": "2026-12-30T07:38:08+00:00",
+                     *         "published_at": "2026-12-30T11:36:00+00:00",
                      *         "expected": [
                      *           "VAT calculation Excel file for the period",
                      *           "Summary of findings and items needing your attention"
@@ -34076,7 +34458,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "job_id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *         "job_id": "01mb3brmapr406mr3ch2zqx95h",
                      *         "reference": "SR-2026-00001"
                      *       },
                      *       "message": "Job SR-2026-00001 is yours."
@@ -34148,7 +34530,7 @@ export interface operations {
                      *         },
                      *         "plans_required": true,
                      *         "requirements": "We use our own accounting system.",
-                     *         "id": "01mb2y55xxss5k8xk0xtn0srt4",
+                     *         "id": "01mb3brqb9tfyxkvgthf8eyk4v",
                      *         "reference": "SR-2026-00001",
                      *         "service": "E-invoicing setup",
                      *         "package": null,
@@ -34159,7 +34541,7 @@ export interface operations {
                      *         "emirate": "Dubai",
                      *         "filing_frequency": null,
                      *         "due_date": null,
-                     *         "published_at": "2026-12-30T07:38:11+00:00",
+                     *         "published_at": "2026-12-30T11:36:03+00:00",
                      *         "expected": [
                      *           "Your company onboarded for e-invoicing",
                      *           "Your account connected to this platform, ready to send and receive e-invoices"
@@ -34281,7 +34663,7 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *           "id": "01mb3brmapr406mr3ch2zqx95h",
                      *           "reference": "SR-2026-00001",
                      *           "service": "VAT Professional Service",
                      *           "package": "Standard",
@@ -34291,7 +34673,7 @@ export interface operations {
                      *           "due_date": "2027-01-04",
                      *           "overdue": false,
                      *           "earning": "525.00",
-                     *           "accepted_at": "2026-12-30T07:38:08+00:00",
+                     *           "accepted_at": "2026-12-30T11:36:00+00:00",
                      *           "disputed": false
                      *         }
                      *       ],
@@ -34376,7 +34758,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *         "id": "01mb3brmapr406mr3ch2zqx95h",
                      *         "reference": "SR-2026-00001",
                      *         "service": "VAT Professional Service",
                      *         "package": "Standard",
@@ -34386,7 +34768,7 @@ export interface operations {
                      *         "due_date": "2027-01-04",
                      *         "overdue": false,
                      *         "earning": "525.00",
-                     *         "accepted_at": "2026-12-30T07:38:08+00:00",
+                     *         "accepted_at": "2026-12-30T11:36:00+00:00",
                      *         "disputed": false,
                      *         "share_percent": "70.00",
                      *         "gross": "750.00",
@@ -34413,23 +34795,23 @@ export interface operations {
                      *         "instructions": "Upload your documents after your request is accepted. You can use our Excel templates or send your own files.",
                      *         "customer_files": [
                      *           {
-                     *             "id": "01mb2y53rage541hhyeann9b97",
+                     *             "id": "01mb3brmm4xybz6qqccshe3048",
                      *             "name": "sales-q3.pdf",
                      *             "category": "Sales invoices",
                      *             "size": 4105,
                      *             "note": null,
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "my_files": [
                      *           {
-                     *             "id": "01mb2y55dm98dtmagntqqmp4cc",
+                     *             "id": "01mb3brpm8k7hc7jh4nn7thm86",
                      *             "name": "SR-2026-00001-VAT-file.xlsx",
                      *             "category": "Final VAT file",
-                     *             "size": 18346,
+                     *             "size": 18345,
                      *             "revision": 0,
                      *             "final": true,
-                     *             "at": "2026-12-30T07:38:10+00:00",
+                     *             "at": "2026-12-30T11:36:02+00:00",
                      *             "removable": true
                      *           }
                      *         ],
@@ -34458,7 +34840,7 @@ export interface operations {
                      *             "kind": "document_request",
                      *             "kind_label": "Document request",
                      *             "body": "Please upload the March and April bank statements.",
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           },
                      *           {
                      *             "id": "2",
@@ -34468,19 +34850,19 @@ export interface operations {
                      *             "kind": "clarification",
                      *             "kind_label": "Clarification request",
                      *             "body": "Is the April invoice a reverse charge purchase?",
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "history": [
                      *           {
                      *             "label": "Awaiting payment",
                      *             "note": "Request created",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           },
                      *           {
                      *             "label": "Open in marketplace",
                      *             "note": "Payment confirmed; published to the marketplace",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "can": {
@@ -34770,7 +35152,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *         "id": "01mb3brmapr406mr3ch2zqx95h",
                      *         "reference": "SR-2026-00001",
                      *         "service": "VAT Professional Service",
                      *         "package": "Standard",
@@ -34780,7 +35162,7 @@ export interface operations {
                      *         "due_date": "2027-01-04",
                      *         "overdue": false,
                      *         "earning": "525.00",
-                     *         "accepted_at": "2026-12-30T07:38:08+00:00",
+                     *         "accepted_at": "2026-12-30T11:36:00+00:00",
                      *         "disputed": false,
                      *         "share_percent": "70.00",
                      *         "gross": "750.00",
@@ -34807,12 +35189,12 @@ export interface operations {
                      *         "instructions": "Upload your documents after your request is accepted. You can use our Excel templates or send your own files.",
                      *         "customer_files": [
                      *           {
-                     *             "id": "01mb2y53rage541hhyeann9b97",
+                     *             "id": "01mb3brmm4xybz6qqccshe3048",
                      *             "name": "sales-q3.pdf",
                      *             "category": "Sales invoices",
                      *             "size": 4105,
                      *             "note": null,
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "my_files": [],
@@ -34837,12 +35219,12 @@ export interface operations {
                      *           {
                      *             "label": "Awaiting payment",
                      *             "note": "Request created",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           },
                      *           {
                      *             "label": "Open in marketplace",
                      *             "note": "Payment confirmed; published to the marketplace",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "can": {
@@ -35141,7 +35523,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *         "id": "01mb3brmapr406mr3ch2zqx95h",
                      *         "reference": "SR-2026-00001",
                      *         "service": "VAT Professional Service",
                      *         "package": "Standard",
@@ -35151,7 +35533,7 @@ export interface operations {
                      *         "due_date": "2027-01-04",
                      *         "overdue": false,
                      *         "earning": "525.00",
-                     *         "accepted_at": "2026-12-30T07:38:08+00:00",
+                     *         "accepted_at": "2026-12-30T11:36:00+00:00",
                      *         "disputed": false,
                      *         "share_percent": "70.00",
                      *         "gross": "750.00",
@@ -35178,12 +35560,12 @@ export interface operations {
                      *         "instructions": "Upload your documents after your request is accepted. You can use our Excel templates or send your own files.",
                      *         "customer_files": [
                      *           {
-                     *             "id": "01mb2y53rage541hhyeann9b97",
+                     *             "id": "01mb3brmm4xybz6qqccshe3048",
                      *             "name": "sales-q3.pdf",
                      *             "category": "Sales invoices",
                      *             "size": 4105,
                      *             "note": null,
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "my_files": [],
@@ -35212,19 +35594,19 @@ export interface operations {
                      *             "kind": "document_request",
                      *             "kind_label": "Document request",
                      *             "body": "Please upload the March and April bank statements.",
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "history": [
                      *           {
                      *             "label": "Awaiting payment",
                      *             "note": "Request created",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           },
                      *           {
                      *             "label": "Open in marketplace",
                      *             "note": "Payment confirmed; published to the marketplace",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "can": {
@@ -35524,7 +35906,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *         "id": "01mb3brmapr406mr3ch2zqx95h",
                      *         "reference": "SR-2026-00001",
                      *         "service": "VAT Professional Service",
                      *         "package": "Standard",
@@ -35534,7 +35916,7 @@ export interface operations {
                      *         "due_date": "2027-01-04",
                      *         "overdue": false,
                      *         "earning": "525.00",
-                     *         "accepted_at": "2026-12-30T07:38:08+00:00",
+                     *         "accepted_at": "2026-12-30T11:36:00+00:00",
                      *         "disputed": false,
                      *         "share_percent": "70.00",
                      *         "gross": "750.00",
@@ -35561,23 +35943,23 @@ export interface operations {
                      *         "instructions": "Upload your documents after your request is accepted. You can use our Excel templates or send your own files.",
                      *         "customer_files": [
                      *           {
-                     *             "id": "01mb2y53rage541hhyeann9b97",
+                     *             "id": "01mb3brmm4xybz6qqccshe3048",
                      *             "name": "sales-q3.pdf",
                      *             "category": "Sales invoices",
                      *             "size": 4105,
                      *             "note": null,
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "my_files": [
                      *           {
-                     *             "id": "01mb2y53z8wvkg6bvrda6m89r1",
+                     *             "id": "01mb3brmvaya4r9d796k7d4rkb",
                      *             "name": "SR-2026-00001-supporting-report.pdf",
                      *             "category": "Supporting report",
                      *             "size": 4105,
                      *             "revision": 0,
                      *             "final": false,
-                     *             "at": "2026-12-30T07:38:09+00:00",
+                     *             "at": "2026-12-30T11:36:00+00:00",
                      *             "removable": true
                      *           }
                      *         ],
@@ -35606,7 +35988,7 @@ export interface operations {
                      *             "kind": "document_request",
                      *             "kind_label": "Document request",
                      *             "body": "Please upload the March and April bank statements.",
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           },
                      *           {
                      *             "id": "2",
@@ -35616,19 +35998,19 @@ export interface operations {
                      *             "kind": "clarification",
                      *             "kind_label": "Clarification request",
                      *             "body": "Is the April invoice a reverse charge purchase?",
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "history": [
                      *           {
                      *             "label": "Awaiting payment",
                      *             "note": "Request created",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           },
                      *           {
                      *             "label": "Open in marketplace",
                      *             "note": "Payment confirmed; published to the marketplace",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "can": {
@@ -35947,7 +36329,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *         "id": "01mb3brmapr406mr3ch2zqx95h",
                      *         "reference": "SR-2026-00001",
                      *         "service": "VAT Professional Service",
                      *         "package": "Standard",
@@ -35957,7 +36339,7 @@ export interface operations {
                      *         "due_date": "2027-01-04",
                      *         "overdue": false,
                      *         "earning": "525.00",
-                     *         "accepted_at": "2026-12-30T07:38:08+00:00",
+                     *         "accepted_at": "2026-12-30T11:36:00+00:00",
                      *         "disputed": false,
                      *         "share_percent": "70.00",
                      *         "gross": "750.00",
@@ -35984,12 +36366,12 @@ export interface operations {
                      *         "instructions": "Upload your documents after your request is accepted. You can use our Excel templates or send your own files.",
                      *         "customer_files": [
                      *           {
-                     *             "id": "01mb2y53rage541hhyeann9b97",
+                     *             "id": "01mb3brmm4xybz6qqccshe3048",
                      *             "name": "sales-q3.pdf",
                      *             "category": "Sales invoices",
                      *             "size": 4105,
                      *             "note": null,
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "my_files": [],
@@ -36018,7 +36400,7 @@ export interface operations {
                      *             "kind": "document_request",
                      *             "kind_label": "Document request",
                      *             "body": "Please upload the March and April bank statements.",
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           },
                      *           {
                      *             "id": "2",
@@ -36028,19 +36410,19 @@ export interface operations {
                      *             "kind": "clarification",
                      *             "kind_label": "Clarification request",
                      *             "body": "Is the April invoice a reverse charge purchase?",
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "history": [
                      *           {
                      *             "label": "Awaiting payment",
                      *             "note": "Request created",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           },
                      *           {
                      *             "label": "Open in marketplace",
                      *             "note": "Payment confirmed; published to the marketplace",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "can": {
@@ -36339,7 +36721,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *         "id": "01mb3brmapr406mr3ch2zqx95h",
                      *         "reference": "SR-2026-00001",
                      *         "service": "VAT Professional Service",
                      *         "package": "Standard",
@@ -36349,7 +36731,7 @@ export interface operations {
                      *         "due_date": "2027-01-04",
                      *         "overdue": false,
                      *         "earning": "525.00",
-                     *         "accepted_at": "2026-12-30T07:38:08+00:00",
+                     *         "accepted_at": "2026-12-30T11:36:00+00:00",
                      *         "disputed": false,
                      *         "share_percent": "70.00",
                      *         "gross": "750.00",
@@ -36376,23 +36758,23 @@ export interface operations {
                      *         "instructions": "Upload your documents after your request is accepted. You can use our Excel templates or send your own files.",
                      *         "customer_files": [
                      *           {
-                     *             "id": "01mb2y53rage541hhyeann9b97",
+                     *             "id": "01mb3brmm4xybz6qqccshe3048",
                      *             "name": "sales-q3.pdf",
                      *             "category": "Sales invoices",
                      *             "size": 4105,
                      *             "note": null,
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "my_files": [
                      *           {
-                     *             "id": "01mb2y55dm98dtmagntqqmp4cc",
+                     *             "id": "01mb3brpm8k7hc7jh4nn7thm86",
                      *             "name": "SR-2026-00001-VAT-file.xlsx",
                      *             "category": "Final VAT file",
-                     *             "size": 18346,
+                     *             "size": 18345,
                      *             "revision": 0,
                      *             "final": true,
-                     *             "at": "2026-12-30T07:38:10+00:00",
+                     *             "at": "2026-12-30T11:36:02+00:00",
                      *             "removable": false
                      *           }
                      *         ],
@@ -36421,7 +36803,7 @@ export interface operations {
                      *             "kind": "document_request",
                      *             "kind_label": "Document request",
                      *             "body": "Please upload the March and April bank statements.",
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           },
                      *           {
                      *             "id": "2",
@@ -36431,19 +36813,19 @@ export interface operations {
                      *             "kind": "clarification",
                      *             "kind_label": "Clarification request",
                      *             "body": "Is the April invoice a reverse charge purchase?",
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "history": [
                      *           {
                      *             "label": "Awaiting payment",
                      *             "note": "Request created",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           },
                      *           {
                      *             "label": "Open in marketplace",
                      *             "note": "Payment confirmed; published to the marketplace",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "can": {
@@ -36801,7 +37183,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y55xxss5k8xk0xtn0srt4",
+                     *         "id": "01mb3brqb9tfyxkvgthf8eyk4v",
                      *         "reference": "SR-2026-00001",
                      *         "service": "E-invoicing setup",
                      *         "package": null,
@@ -36811,7 +37193,7 @@ export interface operations {
                      *         "due_date": "2027-01-04",
                      *         "overdue": false,
                      *         "earning": "1043.00",
-                     *         "accepted_at": "2026-12-30T07:38:11+00:00",
+                     *         "accepted_at": "2026-12-30T11:36:03+00:00",
                      *         "disputed": false,
                      *         "share_percent": "70.00",
                      *         "gross": "1490.00",
@@ -36846,11 +37228,11 @@ export interface operations {
                      *           "needed": true,
                      *           "open": true,
                      *           "given": true,
-                     *           "saved_at": "2026-12-30T07:38:11+00:00",
-                     *           "opened_at": "2026-12-30T07:38:11+00:00"
+                     *           "saved_at": "2026-12-30T11:36:03+00:00",
+                     *           "opened_at": "2026-12-30T11:36:03+00:00"
                      *         },
                      *         "plan": {
-                     *           "id": "01mb2y566bdwtk2qhwkqq7k25f",
+                     *           "id": "01mb3brqknvje4yg8v435mv6y1",
                      *           "interval": "yearly",
                      *           "interval_label": "Yearly",
                      *           "amount": "990.00",
@@ -36866,14 +37248,14 @@ export interface operations {
                      *           "due": null,
                      *           "payments": [
                      *             {
-                     *               "id": "01mb2y565t0verjeks6dawvjmp",
+                     *               "id": "01mb3brqka2pj2p6315e41dzm9",
                      *               "reference": "SO-2026-00001",
                      *               "amount": "1490.00",
                      *               "status": "paid",
                      *               "period_start": "2026-12-30",
                      *               "period_end": "2027-12-29",
                      *               "due_date": null,
-                     *               "paid_at": "2026-12-30T07:38:11+00:00",
+                     *               "paid_at": "2026-12-30T11:36:03+00:00",
                      *               "method": "bank_transfer",
                      *               "earning": "1043.00",
                      *               "first": true
@@ -36899,12 +37281,12 @@ export interface operations {
                      *             "webhook_set": false,
                      *             "webhook_received_at": null,
                      *             "base_url": "https://trustbill.ae/api",
-                     *             "verified_at": "2026-12-30T07:38:11+00:00",
-                     *             "saved_at": "2026-12-30T07:38:11+00:00"
+                     *             "verified_at": "2026-12-30T11:36:05+00:00",
+                     *             "saved_at": "2026-12-30T11:36:05+00:00"
                      *           }
                      *         },
                      *         "webhook_urls": {
-                     *           "sandbox": "http://10.10.0.155:8093/webhooks/psp/trustbill/connections/01mb2y56dvnpwjragrs7kcx1t4"
+                     *           "sandbox": "http://10.10.0.155:8093/webhooks/psp/trustbill/connections/01mb3brsggcmmaxndxsm1k417g"
                      *         },
                      *         "trustbill": {
                      *           "platform_keys": false,
@@ -36915,12 +37297,12 @@ export interface operations {
                      *           {
                      *             "label": "Open for offers",
                      *             "note": "Request created; open for offers",
-                     *             "at": "2026-12-30T07:38:11+00:00"
+                     *             "at": "2026-12-30T11:36:03+00:00"
                      *           },
                      *           {
                      *             "label": "Awaiting payment",
                      *             "note": "Customer accepted an offer",
-                     *             "at": "2026-12-30T07:38:11+00:00"
+                     *             "at": "2026-12-30T11:36:03+00:00"
                      *           }
                      *         ],
                      *         "can": {
@@ -37223,7 +37605,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *         "id": "01mb3brmapr406mr3ch2zqx95h",
                      *         "reference": "SR-2026-00001",
                      *         "service": "VAT Professional Service",
                      *         "package": "Standard",
@@ -37233,7 +37615,7 @@ export interface operations {
                      *         "due_date": "2027-01-04",
                      *         "overdue": false,
                      *         "earning": "525.00",
-                     *         "accepted_at": "2026-12-30T07:38:08+00:00",
+                     *         "accepted_at": "2026-12-30T11:36:00+00:00",
                      *         "disputed": false,
                      *         "share_percent": "70.00",
                      *         "gross": "750.00",
@@ -37260,12 +37642,12 @@ export interface operations {
                      *         "instructions": "Upload your documents after your request is accepted. You can use our Excel templates or send your own files.",
                      *         "customer_files": [
                      *           {
-                     *             "id": "01mb2y53rage541hhyeann9b97",
+                     *             "id": "01mb3brmm4xybz6qqccshe3048",
                      *             "name": "sales-q3.pdf",
                      *             "category": "Sales invoices",
                      *             "size": 4105,
                      *             "note": null,
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "my_files": [],
@@ -37294,7 +37676,7 @@ export interface operations {
                      *             "kind": "document_request",
                      *             "kind_label": "Document request",
                      *             "body": "Please upload the March and April bank statements.",
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           },
                      *           {
                      *             "id": "2",
@@ -37304,19 +37686,19 @@ export interface operations {
                      *             "kind": "clarification",
                      *             "kind_label": "Clarification request",
                      *             "body": "Is the April invoice a reverse charge purchase?",
-                     *             "at": "2026-12-30T07:38:09+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "history": [
                      *           {
                      *             "label": "Awaiting payment",
                      *             "note": "Request created",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           },
                      *           {
                      *             "label": "Open in marketplace",
                      *             "note": "Payment confirmed; published to the marketplace",
-                     *             "at": "2026-12-30T07:38:08+00:00"
+                     *             "at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "can": {
@@ -37604,7 +37986,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y542dxsd774nmm58e8p3t",
+                     *         "id": "01mb3brmy99w760m728w99vvem",
                      *         "reference": "VC-2026-0001",
                      *         "title": "VAT 1 Jul 2026 – 30 Sep 2026",
                      *         "period": "1 Jul 2026 – 30 Sep 2026",
@@ -37684,7 +38066,7 @@ export interface operations {
                      *         "batches": [],
                      *         "pending": null,
                      *         "job": {
-                     *           "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *           "id": "01mb3brmapr406mr3ch2zqx95h",
                      *           "reference": "SR-2026-00001"
                      *         },
                      *         "can_manage": true,
@@ -38096,7 +38478,7 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01mb2y54h7j3fmb9grtstxwn9w",
+                     *           "id": "01mb3brnj85x7seexrq937k75v",
                      *           "kind": "purchases",
                      *           "row": 5,
                      *           "document_type": "invoice",
@@ -38155,7 +38537,7 @@ export interface operations {
                      *           }
                      *         },
                      *         {
-                     *           "id": "01mb2y54gp55h76qzr1vkfwbwm",
+                     *           "id": "01mb3brnhm56hs75r809p9y6ts",
                      *           "kind": "purchases",
                      *           "row": 2,
                      *           "document_type": "invoice",
@@ -38376,7 +38758,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y542dxsd774nmm58e8p3t",
+                     *         "id": "01mb3brmy99w760m728w99vvem",
                      *         "reference": "VC-2026-0001",
                      *         "title": "VAT 1 Jul 2026 – 30 Sep 2026",
                      *         "period": "1 Jul 2026 – 30 Sep 2026",
@@ -38455,7 +38837,7 @@ export interface operations {
                      *         },
                      *         "batches": [
                      *           {
-                     *             "id": "01mb2y545700t0xqfnf658r21r",
+                     *             "id": "01mb3brn1heqyvte30p56yqrbv",
                      *             "kind": "purchases",
                      *             "name": "purchases.csv",
                      *             "status": "pending",
@@ -38466,11 +38848,11 @@ export interface operations {
                      *             "flags": {
                      *               "outside_period": 4
                      *             },
-                     *             "uploaded_at": "2026-12-30T07:38:09+00:00"
+                     *             "uploaded_at": "2026-12-30T11:36:00+00:00"
                      *           }
                      *         ],
                      *         "pending": {
-                     *           "id": "01mb2y545700t0xqfnf658r21r",
+                     *           "id": "01mb3brn1heqyvte30p56yqrbv",
                      *           "kind": "purchases",
                      *           "name": "purchases.csv",
                      *           "status": "pending",
@@ -38481,10 +38863,10 @@ export interface operations {
                      *           "flags": {
                      *             "outside_period": 4
                      *           },
-                     *           "uploaded_at": "2026-12-30T07:38:09+00:00",
+                     *           "uploaded_at": "2026-12-30T11:36:00+00:00",
                      *           "lines": [
                      *             {
-                     *               "id": "01mb2y545q70gd1h177bqcnhf0",
+                     *               "id": "01mb3brn24gz5v0z6pq0c83jgw",
                      *               "kind": "purchases",
                      *               "row": 2,
                      *               "document_type": "invoice",
@@ -38543,7 +38925,7 @@ export interface operations {
                      *               }
                      *             },
                      *             {
-                     *               "id": "01mb2y545y4f9709xvdfj3swk3",
+                     *               "id": "01mb3brn29bnen2706f3zqde8z",
                      *               "kind": "purchases",
                      *               "row": 3,
                      *               "document_type": "invoice",
@@ -38605,7 +38987,7 @@ export interface operations {
                      *           "shown": 4
                      *         },
                      *         "job": {
-                     *           "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *           "id": "01mb3brmapr406mr3ch2zqx95h",
                      *           "reference": "SR-2026-00001"
                      *         },
                      *         "can_manage": true,
@@ -38899,7 +39281,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y542dxsd774nmm58e8p3t",
+                     *         "id": "01mb3brmy99w760m728w99vvem",
                      *         "reference": "VC-2026-0001",
                      *         "title": "VAT 1 Jul 2026 – 30 Sep 2026",
                      *         "period": "1 Jul 2026 – 30 Sep 2026",
@@ -39010,7 +39392,7 @@ export interface operations {
                      *         },
                      *         "batches": [
                      *           {
-                     *             "id": "01mb2y54a734jbgmts78r2yc65",
+                     *             "id": "01mb3brn9pts4pp2s2ga5nxah6",
                      *             "kind": "sales",
                      *             "name": "sales.csv",
                      *             "status": "imported",
@@ -39021,12 +39403,12 @@ export interface operations {
                      *             "flags": {
                      *               "outside_period": 4
                      *             },
-                     *             "uploaded_at": "2026-12-30T07:38:09+00:00"
+                     *             "uploaded_at": "2026-12-30T11:36:01+00:00"
                      *           }
                      *         ],
                      *         "pending": null,
                      *         "job": {
-                     *           "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *           "id": "01mb3brmapr406mr3ch2zqx95h",
                      *           "reference": "SR-2026-00001"
                      *         },
                      *         "can_manage": true,
@@ -39280,7 +39662,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y542dxsd774nmm58e8p3t",
+                     *         "id": "01mb3brmy99w760m728w99vvem",
                      *         "reference": "VC-2026-0001",
                      *         "title": "VAT 1 Jul 2026 – 30 Sep 2026",
                      *         "period": "1 Jul 2026 – 30 Sep 2026",
@@ -39360,7 +39742,7 @@ export interface operations {
                      *         "batches": [],
                      *         "pending": null,
                      *         "job": {
-                     *           "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *           "id": "01mb3brmapr406mr3ch2zqx95h",
                      *           "reference": "SR-2026-00001"
                      *         },
                      *         "can_manage": true,
@@ -39641,7 +40023,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y54h7j3fmb9grtstxwn9w",
+                     *         "id": "01mb3brnj85x7seexrq937k75v",
                      *         "kind": "purchases",
                      *         "row": 5,
                      *         "document_type": "invoice",
@@ -39847,7 +40229,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y54h7j3fmb9grtstxwn9w",
+                     *         "id": "01mb3brnj85x7seexrq937k75v",
                      *         "kind": "purchases",
                      *         "row": 5,
                      *         "document_type": "invoice",
@@ -40014,7 +40396,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y54h7j3fmb9grtstxwn9w",
+                     *         "id": "01mb3brnj85x7seexrq937k75v",
                      *         "kind": "purchases",
                      *         "row": 5,
                      *         "document_type": "invoice",
@@ -40267,14 +40649,14 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y542dxsd774nmm58e8p3t",
+                     *         "id": "01mb3brmy99w760m728w99vvem",
                      *         "reference": "VC-2026-0001",
                      *         "title": "VAT 1 Jul 2026 – 30 Sep 2026",
                      *         "period": "1 Jul 2026 – 30 Sep 2026",
                      *         "period_start": "2026-07-01",
                      *         "period_end": "2026-09-30",
                      *         "is_draft": false,
-                     *         "finalized_at": "2026-12-30T07:38:10+00:00",
+                     *         "finalized_at": "2026-12-30T11:36:02+00:00",
                      *         "totals": {
                      *           "boxes": {
                      *             "1": {
@@ -40378,7 +40760,7 @@ export interface operations {
                      *         },
                      *         "batches": [
                      *           {
-                     *             "id": "01mb2y54a734jbgmts78r2yc65",
+                     *             "id": "01mb3brn9pts4pp2s2ga5nxah6",
                      *             "kind": "sales",
                      *             "name": "sales.csv",
                      *             "status": "imported",
@@ -40389,10 +40771,10 @@ export interface operations {
                      *             "flags": {
                      *               "outside_period": 3
                      *             },
-                     *             "uploaded_at": "2026-12-30T07:38:09+00:00"
+                     *             "uploaded_at": "2026-12-30T11:36:01+00:00"
                      *           },
                      *           {
-                     *             "id": "01mb2y54gajg3k90k0340g1fxg",
+                     *             "id": "01mb3brnhcdbn3hxnd0zz6pm7d",
                      *             "kind": "purchases",
                      *             "name": "purchases.csv",
                      *             "status": "imported",
@@ -40403,12 +40785,12 @@ export interface operations {
                      *             "flags": {
                      *               "outside_period": 4
                      *             },
-                     *             "uploaded_at": "2026-12-30T07:38:09+00:00"
+                     *             "uploaded_at": "2026-12-30T11:36:01+00:00"
                      *           }
                      *         ],
                      *         "pending": null,
                      *         "job": {
-                     *           "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *           "id": "01mb3brmapr406mr3ch2zqx95h",
                      *           "reference": "SR-2026-00001"
                      *         },
                      *         "can_manage": true,
@@ -40660,7 +41042,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y542dxsd774nmm58e8p3t",
+                     *         "id": "01mb3brmy99w760m728w99vvem",
                      *         "reference": "VC-2026-0001",
                      *         "title": "VAT 1 Jul 2026 – 30 Sep 2026",
                      *         "period": "1 Jul 2026 – 30 Sep 2026",
@@ -40771,7 +41153,7 @@ export interface operations {
                      *         },
                      *         "batches": [
                      *           {
-                     *             "id": "01mb2y54a734jbgmts78r2yc65",
+                     *             "id": "01mb3brn9pts4pp2s2ga5nxah6",
                      *             "kind": "sales",
                      *             "name": "sales.csv",
                      *             "status": "imported",
@@ -40782,10 +41164,10 @@ export interface operations {
                      *             "flags": {
                      *               "outside_period": 3
                      *             },
-                     *             "uploaded_at": "2026-12-30T07:38:09+00:00"
+                     *             "uploaded_at": "2026-12-30T11:36:01+00:00"
                      *           },
                      *           {
-                     *             "id": "01mb2y54gajg3k90k0340g1fxg",
+                     *             "id": "01mb3brnhcdbn3hxnd0zz6pm7d",
                      *             "kind": "purchases",
                      *             "name": "purchases.csv",
                      *             "status": "imported",
@@ -40796,12 +41178,12 @@ export interface operations {
                      *             "flags": {
                      *               "outside_period": 4
                      *             },
-                     *             "uploaded_at": "2026-12-30T07:38:09+00:00"
+                     *             "uploaded_at": "2026-12-30T11:36:01+00:00"
                      *           }
                      *         ],
                      *         "pending": null,
                      *         "job": {
-                     *           "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *           "id": "01mb3brmapr406mr3ch2zqx95h",
                      *           "reference": "SR-2026-00001"
                      *         },
                      *         "can_manage": true,
@@ -41109,14 +41491,14 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y542dxsd774nmm58e8p3t",
+                     *         "id": "01mb3brmy99w760m728w99vvem",
                      *         "reference": "VC-2026-0001",
                      *         "title": "VAT 1 Jul 2026 – 30 Sep 2026",
                      *         "period": "1 Jul 2026 – 30 Sep 2026",
                      *         "period_start": "2026-07-01",
                      *         "period_end": "2026-09-30",
                      *         "is_draft": false,
-                     *         "finalized_at": "2026-12-30T07:38:10+00:00",
+                     *         "finalized_at": "2026-12-30T11:36:02+00:00",
                      *         "totals": {
                      *           "boxes": {
                      *             "1": {
@@ -41220,7 +41602,7 @@ export interface operations {
                      *         },
                      *         "batches": [
                      *           {
-                     *             "id": "01mb2y54a734jbgmts78r2yc65",
+                     *             "id": "01mb3brn9pts4pp2s2ga5nxah6",
                      *             "kind": "sales",
                      *             "name": "sales.csv",
                      *             "status": "imported",
@@ -41231,10 +41613,10 @@ export interface operations {
                      *             "flags": {
                      *               "outside_period": 3
                      *             },
-                     *             "uploaded_at": "2026-12-30T07:38:09+00:00"
+                     *             "uploaded_at": "2026-12-30T11:36:01+00:00"
                      *           },
                      *           {
-                     *             "id": "01mb2y54gajg3k90k0340g1fxg",
+                     *             "id": "01mb3brnhcdbn3hxnd0zz6pm7d",
                      *             "kind": "purchases",
                      *             "name": "purchases.csv",
                      *             "status": "imported",
@@ -41245,12 +41627,12 @@ export interface operations {
                      *             "flags": {
                      *               "outside_period": 4
                      *             },
-                     *             "uploaded_at": "2026-12-30T07:38:09+00:00"
+                     *             "uploaded_at": "2026-12-30T11:36:01+00:00"
                      *           }
                      *         ],
                      *         "pending": null,
                      *         "job": {
-                     *           "id": "01mb2y53fzpje2rsasty4e5qbs",
+                     *           "id": "01mb3brmapr406mr3ch2zqx95h",
                      *           "reference": "SR-2026-00001"
                      *         },
                      *         "can_manage": true,
@@ -41501,12 +41883,12 @@ export interface operations {
                      *       "data": {
                      *         "customers": [
                      *           {
-                     *             "id": "01mb2y50sfh7dbzcyqpjzfmqh7",
+                     *             "id": "01mb3brhnnevfa8r4r9h3x5b10",
                      *             "name": "Khan Trading LLC",
                      *             "contact": "Sara Khan",
-                     *             "email": "johathan71@example.com",
+                     *             "email": "eugenia.shanahan@example.com",
                      *             "status": "active",
-                     *             "started_at": "2026-12-30T07:38:05+00:00",
+                     *             "started_at": "2026-12-30T11:35:57+00:00",
                      *             "ended_at": null,
                      *             "requests": 0,
                      *             "storage": {
@@ -41519,25 +41901,25 @@ export interface operations {
                      *         ],
                      *         "invitations": [
                      *           {
-                     *             "id": "01mb2y51jgc9582n7gwm1ydprj",
+                     *             "id": "01mb3brjf453j2mth0eyzs5ftc",
                      *             "name": "Ali Rahman",
                      *             "email": "ali@rahman.test",
                      *             "company_name": "Rahman LLC",
                      *             "status": "pending",
                      *             "status_label": "Pending",
-                     *             "sent_at": "2026-12-30T07:38:06+00:00",
-                     *             "expires_at": "2027-01-06T07:38:06+00:00",
+                     *             "sent_at": "2026-12-30T11:35:58+00:00",
+                     *             "expires_at": "2027-01-06T11:35:58+00:00",
                      *             "send_count": 1
                      *           },
                      *           {
-                     *             "id": "01mb2y50sayma4h12rzyw25fk6",
+                     *             "id": "01mb3brhnhk36shbcx0gy0g9ww",
                      *             "name": "Sara Khan",
-                     *             "email": "johathan71@example.com",
+                     *             "email": "eugenia.shanahan@example.com",
                      *             "company_name": "Khan Trading LLC",
                      *             "status": "pending",
                      *             "status_label": "Pending",
-                     *             "sent_at": "2026-12-30T07:38:05+00:00",
-                     *             "expires_at": "2027-01-06T07:38:05+00:00",
+                     *             "sent_at": "2026-12-30T11:35:57+00:00",
+                     *             "expires_at": "2027-01-06T11:35:57+00:00",
                      *             "send_count": 1
                      *           }
                      *         ]
@@ -41657,9 +42039,9 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4qw9nrvmvxqp740sgekg",
+                     *         "id": "01mb3br67vkesnfq7h5fsjn4a2",
                      *         "email": "sara@client.test",
-                     *         "expires_at": "2027-01-06T07:37:56+00:00"
+                     *         "expires_at": "2027-01-06T11:35:45+00:00"
                      *       },
                      *       "message": "Invitation sent to sara@client.test. It is valid for 7 days."
                      *     }
@@ -41774,22 +42156,22 @@ export interface operations {
                      *       "data": {
                      *         "invoices": [],
                      *         "customer": {
-                     *           "id": "01mb2y50sfh7dbzcyqpjzfmqh7",
-                     *           "organization_id": "01mb2y50rap4cjajg4a82k756s",
+                     *           "id": "01mb3brhnnevfa8r4r9h3x5b10",
+                     *           "organization_id": "01mb3brhmpqw8c9q2rvvtymp7t",
                      *           "name": "Khan Trading LLC",
                      *           "status": "active",
                      *           "account_status": "active",
-                     *           "started_at": "2026-12-30T07:38:05+00:00",
+                     *           "started_at": "2026-12-30T11:35:57+00:00",
                      *           "ended_at": null,
                      *           "contact": {
-                     *             "name": "Mireya Connelly",
-                     *             "email": "johathan71@example.com",
+                     *             "name": "Regan Adams",
+                     *             "email": "eugenia.shanahan@example.com",
                      *             "phone": null
                      *           },
                      *           "business_details": "Quarterly VAT filer, two branches.",
                      *           "legal_entities": [
                      *             {
-                     *               "id": "01mb2y50rx20k8dpc35a566rwa",
+                     *               "id": "01mb3brhnb3qc6xcr9d58495z7",
                      *               "name": "Khan Trading LLC",
                      *               "trn": "100200300400503"
                      *             }
@@ -41798,14 +42180,14 @@ export interface operations {
                      *         "requests": [],
                      *         "services": [
                      *           {
-                     *             "id": "01MB2Y4D18BXQRRZZC5NPWP1KA",
+                     *             "id": "01MB3BQRHEP32GTQM5AH14HWSW",
                      *             "name": "E-invoicing setup",
                      *             "periodic": false,
                      *             "plans": true,
                      *             "description": "Get your company connected for UAE e-invoicing. Tell us about your business, compare the offers you receive, pay for the one you choose, and we complete the ..."
                      *           },
                      *           {
-                     *             "id": "01MB2Y49GRPAX2NWD1DPK6MAZC",
+                     *             "id": "01MB3BQMBGAYVH20GNJ50T1GKR",
                      *             "name": "VAT Professional Service",
                      *             "periodic": true,
                      *             "plans": false,
@@ -41814,11 +42196,11 @@ export interface operations {
                      *         ],
                      *         "drive": [
                      *           {
-                     *             "id": "01mb2y50w1emrbt6yg771gdnsn",
+                     *             "id": "01mb3brhqyab980779ymc7jz5e",
                      *             "name": "trade-licence.pdf",
                      *             "size": 4105,
                      *             "path": "",
-                     *             "updated_at": "2026-12-30T07:38:06+00:00"
+                     *             "updated_at": "2026-12-30T11:35:57+00:00"
                      *           }
                      *         ]
                      *       }
@@ -41962,7 +42344,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4pfvwy63hybg5g2zmd38",
+                     *         "id": "01mb3br46g1krd39w72ba64fvc",
                      *         "reference": "SR-2026-00001",
                      *         "service": "VAT Professional Service",
                      *         "package": null,
@@ -42059,13 +42441,13 @@ export interface operations {
                      *       "meta": {
                      *         "kinds": [
                      *           {
-                     *             "id": "01MB2Y49GRPAX2NWD1DPK6MAZC",
+                     *             "id": "01MB3BQMBGAYVH20GNJ50T1GKR",
                      *             "name": "VAT Professional Service",
                      *             "einvoice": false,
                      *             "period": true
                      *           },
                      *           {
-                     *             "id": "01MB2Y4D18BXQRRZZC5NPWP1KA",
+                     *             "id": "01MB3BQRHEP32GTQM5AH14HWSW",
                      *             "name": "E-invoicing setup",
                      *             "einvoice": true,
                      *             "period": false
@@ -42150,7 +42532,7 @@ export interface operations {
                  */
                 "application/json": {
                     /** @enum {string} */
-                    kind_id: "01MB2Y49GRPAX2NWD1DPK6MAZC" | "01MB2Y4D18BXQRRZZC5NPWP1KA";
+                    kind_id: "01MB3BQMBGAYVH20GNJ50T1GKR" | "01MB3BQRHEP32GTQM5AH14HWSW";
                     name: string;
                     description?: string | null;
                     features?: (string | null)[] | null;
@@ -42179,8 +42561,8 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y51e8zdfd7mebkgxhns83",
-                     *         "kind_id": "01MB2Y49GRPAX2NWD1DPK6MAZC",
+                     *         "id": "01mb3brjanx4t27mha64x64y1q",
+                     *         "kind_id": "01MB3BQMBGAYVH20GNJ50T1GKR",
                      *         "kind": "VAT Professional Service",
                      *         "einvoice": false,
                      *         "period": true,
@@ -42199,7 +42581,7 @@ export interface operations {
                      *         "sort_order": 0,
                      *         "packages": [
                      *           {
-                     *             "id": "01mb2y51edrv5r3ewbfrv524cx",
+                     *             "id": "01mb3brjavpby1dsveqf2vs6w6",
                      *             "name": "Extended",
                      *             "description": "Up to 500 invoices",
                      *             "price": "1200.00",
@@ -42269,7 +42651,7 @@ export interface operations {
                  */
                 "application/json": {
                     /** @enum {string} */
-                    kind_id: "01MB2Y49GRPAX2NWD1DPK6MAZC" | "01MB2Y4D18BXQRRZZC5NPWP1KA";
+                    kind_id: "01MB3BQMBGAYVH20GNJ50T1GKR" | "01MB3BQRHEP32GTQM5AH14HWSW";
                     name: string;
                     price: number;
                     turnaround_days: number;
@@ -42298,8 +42680,8 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y51e8zdfd7mebkgxhns83",
-                     *         "kind_id": "01MB2Y49GRPAX2NWD1DPK6MAZC",
+                     *         "id": "01mb3brjanx4t27mha64x64y1q",
+                     *         "kind_id": "01MB3BQMBGAYVH20GNJ50T1GKR",
                      *         "kind": "VAT Professional Service",
                      *         "einvoice": false,
                      *         "period": true,
@@ -42315,7 +42697,7 @@ export interface operations {
                      *         "sort_order": 0,
                      *         "packages": [
                      *           {
-                     *             "id": "01mb2y51gpy46rryaazggvqdzd",
+                     *             "id": "01mb3brjdadyggvgg05mnd604p",
                      *             "name": "Extended",
                      *             "description": null,
                      *             "price": "1300.00",
@@ -42420,7 +42802,7 @@ export interface operations {
                      * @example {
                      *       "data": [
                      *         {
-                     *           "id": "01mb2y51sy8zz479nw17yrq0k8",
+                     *           "id": "01mb3brjpx5m1zfj0tjpwcgwgg",
                      *           "number": "INV-2026-00001",
                      *           "status": "issued",
                      *           "payment_status": "partially_paid",
@@ -42447,13 +42829,13 @@ export interface operations {
                      *         },
                      *         "customers": [
                      *           {
-                     *             "link_id": "01mb2y50sfh7dbzcyqpjzfmqh7",
-                     *             "organization_id": "01mb2y50rap4cjajg4a82k756s",
+                     *             "link_id": "01mb3brhnnevfa8r4r9h3x5b10",
+                     *             "organization_id": "01mb3brhmpqw8c9q2rvvtymp7t",
                      *             "name": "Khan Trading LLC",
                      *             "active": true,
                      *             "entities": [
                      *               {
-                     *                 "id": "01mb2y50rx20k8dpc35a566rwa",
+                     *                 "id": "01mb3brhnb3qc6xcr9d58495z7",
                      *                 "name": "Khan Trading LLC",
                      *                 "trn": "100200300400503"
                      *               }
@@ -42572,7 +42954,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4phwqsrw339bstnj344z",
+                     *         "id": "01mb3br49bchmvb2tck11ve8hh",
                      *         "number": "INV-2026-00001",
                      *         "status": "issued",
                      *         "payment_status": "unpaid",
@@ -42585,7 +42967,7 @@ export interface operations {
                      *         "balance": "840.00",
                      *         "currency": "AED",
                      *         "title": "Tax invoice",
-                     *         "organization_id": "01mb2y4pcw47ydzdb40s13agjq",
+                     *         "organization_id": "01mb3br41rxj91427vxsmeh0pr",
                      *         "legal_entity_id": null,
                      *         "subtotal": "800.00",
                      *         "vat_total": "40.00",
@@ -42612,7 +42994,7 @@ export interface operations {
                      *         },
                      *         "cancel_reason": null,
                      *         "cancelled_at": null,
-                     *         "issued_at": "2026-12-30T07:37:55+00:00",
+                     *         "issued_at": "2026-12-30T11:35:43+00:00",
                      *         "paid_at": null,
                      *         "items": [
                      *           {
@@ -42638,7 +43020,7 @@ export interface operations {
                      *         ],
                      *         "can_collect_online": false,
                      *         "can_message": true,
-                     *         "customer_link_id": "01mb2y4pe037rwdf6vgt9f3h2f"
+                     *         "customer_link_id": "01mb3br43nfwy6fd2qezk1hwp5"
                      *       },
                      *       "message": "Invoice INV-2026-00001 issued and sent to your customer."
                      *     }
@@ -42757,13 +43139,13 @@ export interface operations {
                      *         "today": "2026-12-30",
                      *         "customers": [
                      *           {
-                     *             "link_id": "01mb2y50sfh7dbzcyqpjzfmqh7",
-                     *             "organization_id": "01mb2y50rap4cjajg4a82k756s",
+                     *             "link_id": "01mb3brhnnevfa8r4r9h3x5b10",
+                     *             "organization_id": "01mb3brhmpqw8c9q2rvvtymp7t",
                      *             "name": "Khan Trading LLC",
                      *             "active": true,
                      *             "entities": [
                      *               {
-                     *                 "id": "01mb2y50rx20k8dpc35a566rwa",
+                     *                 "id": "01mb3brhnb3qc6xcr9d58495z7",
                      *                 "name": "Khan Trading LLC",
                      *                 "trn": "100200300400503"
                      *               }
@@ -42825,7 +43207,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y51sy8zz479nw17yrq0k8",
+                     *         "id": "01mb3brjpx5m1zfj0tjpwcgwgg",
                      *         "number": "INV-2026-00001",
                      *         "status": "issued",
                      *         "payment_status": "partially_paid",
@@ -42838,7 +43220,7 @@ export interface operations {
                      *         "balance": "1040.00",
                      *         "currency": "AED",
                      *         "title": "Tax invoice",
-                     *         "organization_id": "01mb2y50rap4cjajg4a82k756s",
+                     *         "organization_id": "01mb3brhmpqw8c9q2rvvtymp7t",
                      *         "legal_entity_id": null,
                      *         "subtotal": "1100.00",
                      *         "vat_total": "40.00",
@@ -42865,7 +43247,7 @@ export interface operations {
                      *         },
                      *         "cancel_reason": null,
                      *         "cancelled_at": null,
-                     *         "issued_at": "2026-12-30T07:38:07+00:00",
+                     *         "issued_at": "2026-12-30T11:35:58+00:00",
                      *         "paid_at": null,
                      *         "items": [
                      *           {
@@ -42889,7 +43271,7 @@ export interface operations {
                      *         ],
                      *         "payments": [
                      *           {
-                     *             "id": "01mb2y51y3vnxk9dx8ryn6kbwy",
+                     *             "id": "01mb3brjvcya2rnnapvbkcr058",
                      *             "amount": "400.00",
                      *             "paid_on": "2026-12-30",
                      *             "method": "Bank transfer",
@@ -42901,7 +43283,7 @@ export interface operations {
                      *             "platform_fee": "0.00"
                      *           },
                      *           {
-                     *             "id": "01mb2y51zkwywyg865717g66hj",
+                     *             "id": "01mb3brjwvgajbxfx2pp3gwvwn",
                      *             "amount": "100.00",
                      *             "paid_on": "2026-12-30",
                      *             "method": "Cash",
@@ -42925,7 +43307,7 @@ export interface operations {
                      *         ],
                      *         "can_collect_online": false,
                      *         "can_message": true,
-                     *         "customer_link_id": "01mb2y50sfh7dbzcyqpjzfmqh7"
+                     *         "customer_link_id": "01mb3brhnnevfa8r4r9h3x5b10"
                      *       }
                      *     }
                      */
@@ -43076,7 +43458,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y51sy8zz479nw17yrq0k8",
+                     *         "id": "01mb3brjpx5m1zfj0tjpwcgwgg",
                      *         "number": null,
                      *         "status": "draft",
                      *         "payment_status": null,
@@ -43089,7 +43471,7 @@ export interface operations {
                      *         "balance": "1140.00",
                      *         "currency": "AED",
                      *         "title": "Tax invoice",
-                     *         "organization_id": "01mb2y50rap4cjajg4a82k756s",
+                     *         "organization_id": "01mb3brhmpqw8c9q2rvvtymp7t",
                      *         "legal_entity_id": null,
                      *         "subtotal": "1100.00",
                      *         "vat_total": "40.00",
@@ -43136,7 +43518,7 @@ export interface operations {
                      *         ],
                      *         "can_collect_online": false,
                      *         "can_message": false,
-                     *         "customer_link_id": "01mb2y50sfh7dbzcyqpjzfmqh7"
+                     *         "customer_link_id": "01mb3brhnnevfa8r4r9h3x5b10"
                      *       },
                      *       "message": "Draft saved."
                      *     }
@@ -43289,7 +43671,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y51sy8zz479nw17yrq0k8",
+                     *         "id": "01mb3brjpx5m1zfj0tjpwcgwgg",
                      *         "number": "INV-2026-00001",
                      *         "status": "issued",
                      *         "payment_status": "unpaid",
@@ -43302,7 +43684,7 @@ export interface operations {
                      *         "balance": "1140.00",
                      *         "currency": "AED",
                      *         "title": "Tax invoice",
-                     *         "organization_id": "01mb2y50rap4cjajg4a82k756s",
+                     *         "organization_id": "01mb3brhmpqw8c9q2rvvtymp7t",
                      *         "legal_entity_id": null,
                      *         "subtotal": "1100.00",
                      *         "vat_total": "40.00",
@@ -43329,7 +43711,7 @@ export interface operations {
                      *         },
                      *         "cancel_reason": null,
                      *         "cancelled_at": null,
-                     *         "issued_at": "2026-12-30T07:38:07+00:00",
+                     *         "issued_at": "2026-12-30T11:35:58+00:00",
                      *         "paid_at": null,
                      *         "items": [
                      *           {
@@ -43364,7 +43746,7 @@ export interface operations {
                      *         ],
                      *         "can_collect_online": false,
                      *         "can_message": true,
-                     *         "customer_link_id": "01mb2y50sfh7dbzcyqpjzfmqh7"
+                     *         "customer_link_id": "01mb3brhnnevfa8r4r9h3x5b10"
                      *       },
                      *       "message": "Invoice INV-2026-00001 issued and sent to your customer."
                      *     }
@@ -43528,7 +43910,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y51sy8zz479nw17yrq0k8",
+                     *         "id": "01mb3brjpx5m1zfj0tjpwcgwgg",
                      *         "number": "INV-2026-00001",
                      *         "status": "cancelled",
                      *         "payment_status": null,
@@ -43541,7 +43923,7 @@ export interface operations {
                      *         "balance": "1140.00",
                      *         "currency": "AED",
                      *         "title": "Tax invoice",
-                     *         "organization_id": "01mb2y50rap4cjajg4a82k756s",
+                     *         "organization_id": "01mb3brhmpqw8c9q2rvvtymp7t",
                      *         "legal_entity_id": null,
                      *         "subtotal": "1100.00",
                      *         "vat_total": "40.00",
@@ -43567,8 +43949,8 @@ export interface operations {
                      *           "trade_name": null
                      *         },
                      *         "cancel_reason": "Issued to the wrong company.",
-                     *         "cancelled_at": "2026-12-30T07:38:08+00:00",
-                     *         "issued_at": "2026-12-30T07:38:07+00:00",
+                     *         "cancelled_at": "2026-12-30T11:35:59+00:00",
+                     *         "issued_at": "2026-12-30T11:35:58+00:00",
                      *         "paid_at": null,
                      *         "items": [
                      *           {
@@ -43592,7 +43974,7 @@ export interface operations {
                      *         ],
                      *         "payments": [
                      *           {
-                     *             "id": "01mb2y51y3vnxk9dx8ryn6kbwy",
+                     *             "id": "01mb3brjvcya2rnnapvbkcr058",
                      *             "amount": "400.00",
                      *             "paid_on": "2026-12-30",
                      *             "method": "Bank transfer",
@@ -43604,7 +43986,7 @@ export interface operations {
                      *             "platform_fee": "0.00"
                      *           },
                      *           {
-                     *             "id": "01mb2y51zkwywyg865717g66hj",
+                     *             "id": "01mb3brjwvgajbxfx2pp3gwvwn",
                      *             "amount": "100.00",
                      *             "paid_on": "2026-12-30",
                      *             "method": "Cash",
@@ -43628,7 +44010,7 @@ export interface operations {
                      *         ],
                      *         "can_collect_online": false,
                      *         "can_message": true,
-                     *         "customer_link_id": "01mb2y50sfh7dbzcyqpjzfmqh7"
+                     *         "customer_link_id": "01mb3brhnnevfa8r4r9h3x5b10"
                      *       },
                      *       "message": "Invoice INV-2026-00001 cancelled. Your customer was told."
                      *     }
@@ -43794,7 +44176,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4phwqsrw339bstnj344z",
+                     *         "id": "01mb3br49bchmvb2tck11ve8hh",
                      *         "number": "INV-2026-00001",
                      *         "status": "issued",
                      *         "payment_status": "partially_paid",
@@ -43807,7 +44189,7 @@ export interface operations {
                      *         "balance": "640.00",
                      *         "currency": "AED",
                      *         "title": "Tax invoice",
-                     *         "organization_id": "01mb2y4pcw47ydzdb40s13agjq",
+                     *         "organization_id": "01mb3br41rxj91427vxsmeh0pr",
                      *         "legal_entity_id": null,
                      *         "subtotal": "800.00",
                      *         "vat_total": "40.00",
@@ -43834,7 +44216,7 @@ export interface operations {
                      *         },
                      *         "cancel_reason": null,
                      *         "cancelled_at": null,
-                     *         "issued_at": "2026-12-30T07:37:55+00:00",
+                     *         "issued_at": "2026-12-30T11:35:43+00:00",
                      *         "paid_at": null,
                      *         "items": [
                      *           {
@@ -43849,7 +44231,7 @@ export interface operations {
                      *         ],
                      *         "payments": [
                      *           {
-                     *             "id": "01mb2y4pm83ttqqw8pgr7kbyr3",
+                     *             "id": "01mb3br4cdr66v1ysbhe3yp8dz",
                      *             "amount": "200.00",
                      *             "paid_on": "2026-12-30",
                      *             "method": "Bank transfer",
@@ -43873,7 +44255,7 @@ export interface operations {
                      *         ],
                      *         "can_collect_online": false,
                      *         "can_message": true,
-                     *         "customer_link_id": "01mb2y4pe037rwdf6vgt9f3h2f"
+                     *         "customer_link_id": "01mb3br43nfwy6fd2qezk1hwp5"
                      *       },
                      *       "message": "Payment recorded."
                      *     }
@@ -44004,7 +44386,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y51sy8zz479nw17yrq0k8",
+                     *         "id": "01mb3brjpx5m1zfj0tjpwcgwgg",
                      *         "number": "INV-2026-00001",
                      *         "status": "issued",
                      *         "payment_status": "partially_paid",
@@ -44017,7 +44399,7 @@ export interface operations {
                      *         "balance": "1040.00",
                      *         "currency": "AED",
                      *         "title": "Tax invoice",
-                     *         "organization_id": "01mb2y50rap4cjajg4a82k756s",
+                     *         "organization_id": "01mb3brhmpqw8c9q2rvvtymp7t",
                      *         "legal_entity_id": null,
                      *         "subtotal": "1100.00",
                      *         "vat_total": "40.00",
@@ -44044,7 +44426,7 @@ export interface operations {
                      *         },
                      *         "cancel_reason": null,
                      *         "cancelled_at": null,
-                     *         "issued_at": "2026-12-30T07:38:07+00:00",
+                     *         "issued_at": "2026-12-30T11:35:58+00:00",
                      *         "paid_at": null,
                      *         "items": [
                      *           {
@@ -44068,7 +44450,7 @@ export interface operations {
                      *         ],
                      *         "payments": [
                      *           {
-                     *             "id": "01mb2y51y3vnxk9dx8ryn6kbwy",
+                     *             "id": "01mb3brjvcya2rnnapvbkcr058",
                      *             "amount": "400.00",
                      *             "paid_on": "2026-12-30",
                      *             "method": "Bank transfer",
@@ -44080,7 +44462,7 @@ export interface operations {
                      *             "platform_fee": "0.00"
                      *           },
                      *           {
-                     *             "id": "01mb2y51zkwywyg865717g66hj",
+                     *             "id": "01mb3brjwvgajbxfx2pp3gwvwn",
                      *             "amount": "100.00",
                      *             "paid_on": "2026-12-30",
                      *             "method": "Cash",
@@ -44104,7 +44486,7 @@ export interface operations {
                      *         ],
                      *         "can_collect_online": false,
                      *         "can_message": true,
-                     *         "customer_link_id": "01mb2y50sfh7dbzcyqpjzfmqh7"
+                     *         "customer_link_id": "01mb3brhnnevfa8r4r9h3x5b10"
                      *       },
                      *       "message": "Payment removed."
                      *     }
@@ -44224,7 +44606,7 @@ export interface operations {
                      *       "meta": {
                      *         "customers": [
                      *           {
-                     *             "id": "01mb2y50rap4cjajg4a82k756s",
+                     *             "id": "01mb3brhmpqw8c9q2rvvtymp7t",
                      *             "name": "Khan Trading LLC"
                      *           }
                      *         ],
@@ -44303,7 +44685,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y52yat36y0mv9nffjnz2e",
+                     *         "id": "01mb3brkr430wzpfvq9sbekqby",
                      *         "with": "Khan Trading LLC",
                      *         "subject": "General",
                      *         "context": null,
@@ -44377,27 +44759,27 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4pq71jnp7tqp3zamf4m5",
+                     *         "id": "01mb3br4g7nmex7zxmtfjv2syv",
                      *         "with": "Khan Trading LLC",
                      *         "subject": "General",
                      *         "context": null,
                      *         "open": true,
-                     *         "seen_at": "2026-12-30T07:37:55+00:00",
+                     *         "seen_at": "2026-12-30T11:35:43+00:00",
                      *         "truncated": false,
                      *         "messages": [
                      *           {
-                     *             "id": "01mb2y4prqz96cw0d2y87fmcdr",
+                     *             "id": "01mb3br4hrjj63hrncpj9qcc9c",
                      *             "mine": false,
-                     *             "author": "Cade Jacobson",
+                     *             "author": "Bernice Dickinson",
                      *             "body": "Here is the March bank statement.",
-                     *             "at": "2026-12-30T07:37:55+00:00",
+                     *             "at": "2026-12-30T11:35:43+00:00",
                      *             "attachments": [
                      *               {
-                     *                 "id": "01mb2y4pryq66pwvt2vs09zpd5",
+                     *                 "id": "01mb3br4hz2fqccktre2025mr3",
                      *                 "name": "march.pdf",
                      *                 "size": 20489,
                      *                 "is_image": false,
-                     *                 "url": "http://10.10.0.155:8093/api/mobile/v1/provider/messages/01mb2y4pq71jnp7tqp3zamf4m5/attachments/01mb2y4pryq66pwvt2vs09zpd5"
+                     *                 "url": "http://10.10.0.155:8093/api/mobile/v1/provider/messages/01mb3br4g7nmex7zxmtfjv2syv/attachments/01mb3br4hz2fqccktre2025mr3"
                      *               }
                      *             ]
                      *           }
@@ -44476,36 +44858,36 @@ export interface operations {
                     /**
                      * @example {
                      *       "data": {
-                     *         "id": "01mb2y4pq71jnp7tqp3zamf4m5",
+                     *         "id": "01mb3br4g7nmex7zxmtfjv2syv",
                      *         "with": "Khan Trading LLC",
                      *         "subject": "General",
                      *         "context": null,
                      *         "open": true,
-                     *         "seen_at": "2026-12-30T07:37:55+00:00",
+                     *         "seen_at": "2026-12-30T11:35:43+00:00",
                      *         "truncated": false,
                      *         "messages": [
                      *           {
-                     *             "id": "01mb2y4prqz96cw0d2y87fmcdr",
+                     *             "id": "01mb3br4hrjj63hrncpj9qcc9c",
                      *             "mine": false,
-                     *             "author": "Cade Jacobson",
+                     *             "author": "Bernice Dickinson",
                      *             "body": "Here is the March bank statement.",
-                     *             "at": "2026-12-30T07:37:55+00:00",
+                     *             "at": "2026-12-30T11:35:43+00:00",
                      *             "attachments": [
                      *               {
-                     *                 "id": "01mb2y4pryq66pwvt2vs09zpd5",
+                     *                 "id": "01mb3br4hz2fqccktre2025mr3",
                      *                 "name": "march.pdf",
                      *                 "size": 20489,
                      *                 "is_image": false,
-                     *                 "url": "http://10.10.0.155:8093/api/mobile/v1/provider/messages/01mb2y4pq71jnp7tqp3zamf4m5/attachments/01mb2y4pryq66pwvt2vs09zpd5"
+                     *                 "url": "http://10.10.0.155:8093/api/mobile/v1/provider/messages/01mb3br4g7nmex7zxmtfjv2syv/attachments/01mb3br4hz2fqccktre2025mr3"
                      *               }
                      *             ]
                      *           },
                      *           {
-                     *             "id": "01mb2y4pwts3w2xr0a2fz332t6",
+                     *             "id": "01mb3br4pqcwtg80r7a3xjfzfn",
                      *             "mine": true,
                      *             "author": "Noor Tax Partner",
                      *             "body": "Thank you, received.",
-                     *             "at": "2026-12-30T07:37:55+00:00",
+                     *             "at": "2026-12-30T11:35:44+00:00",
                      *             "attachments": []
                      *           }
                      *         ]

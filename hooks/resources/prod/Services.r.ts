@@ -17,6 +17,7 @@
  *   useUploadServiceFiles()           multipart, several files
  *   useSaveServiceLogin() / useDeleteServiceLogin()   the FTA (EmaraTax) login
  *   useDownloadServiceFile()          a document or deliverable → share sheet
+ *   useVerifyPayment()                confirms a card payment after the checkout page (see CardPayment.r.ts)
  *   usePayOrder() / useCancelOrder()  pay again (new checkout_url) or cancel a pending order
  *
  *   useCancelPlan()                   stops the monthly or yearly plan at the end of its period
@@ -45,7 +46,7 @@ const servicesKey = () => $api.queryOptions("get", "/services").queryKey;
 const vatKey = () => $api.queryOptions("get", "/vat/calculations").queryKey;
 
 /** Refreshes everything a service write can change. */
-function useRefresh() {
+export function useRefresh() {
   const queryClient = useQueryClient();
   return (id?: string) =>
     Promise.all([
@@ -237,6 +238,12 @@ export function useDeleteServiceLogin() {
 /** A new payment link for an order that has not been paid. */
 export function usePayOrder() {
   return $api.useMutation("post", "/services/orders/{order}/pay");
+}
+/** Asks the backend (and Stripe) whether the card payment went through; records it. */
+export function useVerifyPayment() {
+  return $api.useMutation("post", "/services/orders/{order}/verify-payment", {
+    meta: { skipGlobalError: true },
+  });
 }
 export function useCancelOrder() {
   const refresh = useRefresh();

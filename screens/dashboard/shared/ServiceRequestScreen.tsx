@@ -25,32 +25,17 @@ import { TAB_BAR_CLEARANCE } from "@/components/navigation/tabbar";
 import { useServiceRequest } from "@/hooks/resources/prod/Services.r";
 import { useTheme } from "@/theme";
 import { useLocalSearchParams } from "expo-router";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { RefreshControl } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-const POLL_LIMIT_MS = 2 * 60 * 1000;
 
 export default function ServiceRequestScreen() {
   const { theme, spacing } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [pollingSince, setPollingSince] = useState<number | null>(null);
-  const { data, isPending, isError, refetch, isRefetching } = useServiceRequest(id, {
-    poll: pollingSince !== null,
-  });
+  const { data, isPending, isError, refetch, isRefetching } = useServiceRequest(id);
 
-  const paid = data?.request.order?.status !== "pending_payment";
-  useEffect(() => {
-    if (pollingSince === null) return;
-    if (paid) {
-      setPollingSince(null);
-      return;
-    }
-    const t = setTimeout(() => setPollingSince(null), POLL_LIMIT_MS - (Date.now() - pollingSince));
-    return () => clearTimeout(t);
-  }, [pollingSince, paid]);
 
   if (isPending) return <ScreenLoading />;
   if (isError || !data) {
@@ -87,18 +72,18 @@ export default function ServiceRequestScreen() {
     >
       <HeaderSection request={request} />
       <Stepper steps={request.steps} completed={request.status === "completed"} />
-      <OffersSection request={request} onPaying={() => setPollingSince(Date.now())} />
+      <OffersSection request={request} />
       <PaymentSection
         request={request}
         canPay={can_manage}
         cardPayment={card_payment}
-        onPaying={() => setPollingSince(Date.now())}
+       
       />
       <PlanSection
         request={request}
         canPay={can_manage}
         cardPayment={card_payment}
-        onPaying={() => setPollingSince(Date.now())}
+       
       />
       <DocumentsAlert request={request} />
       <LoginSection request={request} />

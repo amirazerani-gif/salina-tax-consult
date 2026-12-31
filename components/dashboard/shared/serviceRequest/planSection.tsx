@@ -11,8 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { TextArea } from "@/components/ui/textArea";
 import { toast } from "@/components/ui/toast";
-import { useCancelPlan, usePayOrder, type ServiceRequest } from "@/hooks/resources/prod/Services.r";
-import { openCheckout } from "@/lib/checkout";
+import { useCancelPlan, type ServiceRequest } from "@/hooks/resources/prod/Services.r";
+import { useCardPayment } from "@/hooks/resources/prod/CardPayment.r";
 import { formatDate, formatMoney } from "@/lib/format";
 import { CONTROL_BORDER, useTheme } from "@/theme";
 import React, { useState } from "react";
@@ -29,16 +29,14 @@ export function PlanSection({
   request,
   canPay,
   cardPayment,
-  onPaying,
 }: {
   request: ServiceRequest;
   canPay: boolean;
   cardPayment: boolean;
-  onPaying: () => void;
 }) {
   const { theme, spacing } = useTheme();
   const cancel = useCancelPlan();
-  const pay = usePayOrder();
+  const card = useCardPayment();
   const [ask, setAsk] = useState(false);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string>();
@@ -78,18 +76,8 @@ export function PlanSection({
           {canPay && cardPayment ? (
             <Button
               title="Pay renewal"
-              loading={pay.isPending}
-              onPress={() =>
-                pay.mutate(
-                  { params: { path: { order: plan.due?.order_id ?? "" } } },
-                  {
-                    onSuccess: async (res) => {
-                      await openCheckout(res.data.checkout_url);
-                      onPaying();
-                    },
-                  },
-                )
-              }
+              loading={card.paying}
+              onPress={() => void card.pay(plan.due?.order_id ?? "", request.id)}
             />
           ) : request.payment_instructions ? (
             <Text size="sm" dim>

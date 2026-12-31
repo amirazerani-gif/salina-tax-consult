@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { toast } from "@/components/ui/toast";
 import { useAcceptOffer, type ServiceRequest } from "@/hooks/resources/prod/Services.r";
-import { openCheckout } from "@/lib/checkout";
+import { useCardPayment } from "@/hooks/resources/prod/CardPayment.r";
 import { formatMoney } from "@/lib/format";
 import { useTheme } from "@/theme";
 import React from "react";
@@ -23,13 +23,12 @@ type Offer = ServiceRequest["offers"][number];
 
 export function OffersSection({
   request,
-  onPaying,
 }: {
   request: ServiceRequest;
-  onPaying: () => void;
 }) {
   const { theme, spacing, radius } = useTheme();
   const accept = useAcceptOffer();
+  const card = useCardPayment();
   const accepted = request.offers.find((o) => o.status === "accepted");
   const choosing = request.status === "awaiting_offers";
   if (!request.quote || (!accepted && !choosing)) return null;
@@ -44,9 +43,8 @@ export function OffersSection({
       {
         onSuccess: async (res) => {
           toast.success(res.message ?? "Offer accepted");
-          if (res.data.checkout_url) {
-            await openCheckout(res.data.checkout_url);
-            onPaying();
+          if (res.data.checkout_url && res.data.order) {
+            await card.checkout(res.data.checkout_url, res.data.order.id, request.id);
           }
         },
       },

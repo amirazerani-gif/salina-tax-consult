@@ -13,10 +13,9 @@ import { Card } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
 import {
   useCancelOrder,
-  usePayOrder,
   type ServiceOrder,
 } from "@/hooks/resources/prod/Services.r";
-import { openCheckout } from "@/lib/checkout";
+import { useCardPayment } from "@/hooks/resources/prod/CardPayment.r";
 import { formatDate, formatNumber } from "@/lib/format";
 import { useTheme } from "@/theme";
 import React, { useState } from "react";
@@ -37,7 +36,7 @@ export function OrderRow({
   canPay: boolean;
 }) {
   const { spacing } = useTheme();
-  const pay = usePayOrder();
+  const card = useCardPayment();
   const cancel = useCancelOrder();
   const [ask, setAsk] = useState(false);
   const pending = item.status === "pending_payment";
@@ -69,13 +68,8 @@ export function OrderRow({
             title="Pay now"
             size="sm"
             fullWidth={false}
-            loading={pay.isPending}
-            onPress={() =>
-              pay.mutate(
-                { params: { path: { order: item.id } } },
-                { onSuccess: (res) => void openCheckout(res.data.checkout_url) },
-              )
-            }
+            loading={card.paying}
+            onPress={() => void card.pay(item.id)}
           />
           <Button
             title="Cancel order"

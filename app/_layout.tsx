@@ -23,6 +23,7 @@
  * top-level routes as <Stack.Screen /> entries inside the right
  * <Stack.Protected> below.
  */
+import { CheckoutHost } from "@/components/dashboard/shared/checkoutHost";
 import { ToastHost } from "@/components/ui/toast";
 import { ErrorToastListener } from "@/hooks/core/useErrorListener";
 import { queryClient, useAppFocus } from "@/lib/queryClient";
@@ -204,6 +205,7 @@ function RootLayoutNav() {
                 />
               </Stack>
               <ErrorToastListener />
+              <CheckoutHost />
               <ToastHost />
             </ThemeProvider>
           </SafeAreaProvider>

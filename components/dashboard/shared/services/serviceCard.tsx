@@ -12,7 +12,7 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { toast } from "@/components/ui/toast";
 import { useOrderSoftware, type Service } from "@/hooks/resources/prod/Services.r";
-import { openCheckout } from "@/lib/checkout";
+import { useCardPayment } from "@/hooks/resources/prod/CardPayment.r";
 import { dashboardPath } from "@/lib/dashboardPath";
 import { formatMoney } from "@/lib/format";
 import { useTheme } from "@/theme";
@@ -33,6 +33,7 @@ export function ServiceCard({
   const { theme, spacing, radius } = useTheme();
   const router = useRouter();
   const order = useOrderSoftware();
+  const card = useCardPayment();
   const kind = serviceKind(service);
   const free = Number(service.price) === 0;
 
@@ -42,7 +43,7 @@ export function ServiceCard({
       {
         onSuccess: async (res) => {
           toast.success(res.message ?? "Done");
-          if (res.data.checkout_url) await openCheckout(res.data.checkout_url);
+          if (res.data.checkout_url) await card.checkout(res.data.checkout_url, res.data.id);
         },
       },
     );
