@@ -14,13 +14,13 @@
  *
  *   back          show the back button (default true). It goes back in the
  *                 stack, or to `backFallback` when there is nothing to go
- *                 back to (a deep link opened the screen).
+ *                 back to.
  *   backFallback  where back goes with no history (default the public page)
  *   topLink       an optional node at the top right (verify email shows
  *                 "Log out")
  *   footer        content centred under the card ("Don't have an account?")
  */
-import { Logo, COMPANY_NAME } from "@/components/brand/logo";
+import { COMPANY_NAME, Logo } from "@/components/brand/logo";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
