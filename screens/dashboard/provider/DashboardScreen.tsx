@@ -1,5 +1,6 @@
 /** The provider's landing screen: payout notice, job counts, earnings and jobs in hand. */
 import { JobRow } from "@/components/dashboard/provider/jobRow";
+import { PayoutNotice } from "@/components/dashboard/provider/payoutNotice";
 import { ProviderScroll } from "@/components/dashboard/provider/screen";
 import { ScreenHeader } from "@/components/dashboard/shared/screenHeader";
 import { ScreenError, ScreenLoading } from "@/components/dashboard/shared/screenState";
@@ -26,7 +27,7 @@ const EARNINGS = [
 ] as const;
 
 export default function DashboardScreen() {
-  const { theme, spacing } = useTheme();
+  const { spacing } = useTheme();
   const query = useProviderDashboard();
   const data = query.data;
 
@@ -42,11 +43,7 @@ export default function DashboardScreen() {
         description="Your service jobs and earnings."
       />
       {data.payoutDetailsMissing ? (
-        <Card padding={spacing.md} bg={`${theme.warning}1F`} style = {{marginTop: -10}}>
-          <Text size="sm">
-            Add your bank details so we can pay your earnings. For now, add payout details on our website.
-          </Text>
-        </Card>
+        <PayoutNotice style={{ marginTop: -10 }} />
       ) : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
         {STATS.map(([key, label]) => (

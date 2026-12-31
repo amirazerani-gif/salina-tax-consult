@@ -47,6 +47,10 @@ export default function ProviderLayout() {
       <Tabs.Screen name="marketJob/[id]" options={{ title: "Job offer" }} />
       <Tabs.Screen name="job/[id]" options={{ title: "Job" }} />
       <Tabs.Screen name="jobCalculation/[id]" options={{ title: "VAT calculation" }} />
+      <Tabs.Screen name="services" options={{ title: "My services" }} />
+      <Tabs.Screen name="earnings" options={{ title: "Earnings" }} />
+      <Tabs.Screen name="providerProfile" options={{ title: "Provider profile" }} />
+      <Tabs.Screen name="registration" options={{ title: "Registration" }} />
       <Tabs.Screen name="notifications" options={{ title: "Notifications" }} />
       <Tabs.Screen name="profile" options={{ title: "Settings" }} />
     </Tabs>

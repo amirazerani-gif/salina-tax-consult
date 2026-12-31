@@ -7,13 +7,14 @@ import { isApiError } from "@/api/errors";
 import { AuthScreen } from "@/components/auth/authScreen";
 import { FormError } from "@/components/auth/formError";
 import { PasswordRules } from "@/components/auth/passwordRules";
+import { CategoriesField } from "@/components/auth/providerRegister/categoriesField";
+import { ProfessionalFields } from "@/components/auth/providerRegister/professionalFields";
 import { DocumentsField, emptyDocument, type DocumentRow } from "@/components/auth/providerRegister/documentsField";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input, type InputProps } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Text } from "@/components/ui/text";
-import { TextArea } from "@/components/ui/textArea";
 import { useMeta } from "@/hooks/resources/prod/Meta.r";
 import { useProviderOptions, useProviderRegister } from "@/hooks/resources/prod/Provider.r";
 import { useTheme } from "@/theme";
@@ -71,37 +72,8 @@ export default function ProviderRegisterScreen() {
           <PasswordRules password={values.password ?? ""} rules={meta?.password_rules} />
 
           <Text semibold size="lg">Professional details</Text>
-          {field("business_name", "Business or company name (if you have one)")}
-          {field("country", "Country")}
-          <Select
-            label="Emirate (if in the UAE)"
-            value={values.emirate || null}
-            clearable
-            placeholder="Not in the UAE"
-            options={options.emirates.map((e) => ({ value: e, label: e }))}
-            onChange={set("emirate")}
-            error={errors.emirate}
-          />
-          {field("address", "Address")}
-          <TextArea label="Professional qualifications" placeholder="e.g. ACCA, CA, FTA-registered tax agent" {...bind("qualifications")} />
-          <TextArea label="Tax and accounting experience" {...bind("vat_experience")} />
-          {field("years_experience", "Years of experience", { keyboardType: "number-pad" })}
-          {field("company_trn", "Company TRN (if any)", { keyboardType: "number-pad" })}
-          {field("license_details", "Licence or professional registration (if any)", { placeholder: "Authority, number and expiry date" })}
-
-          <Text semibold>Services you offer</Text>
-          {Object.entries(options.categories).map(([key, label]) => (
-            <Checkbox
-              key={key}
-              label={label}
-              checked={categories.includes(key)}
-              onChange={(on) =>
-                setCategories((c) => (on ? [...c, key] : c.filter((k) => k !== key)))
-              }
-            />
-          ))}
-          <FormError message={errors.service_categories ?? null} />
-          <TextArea label="About you (optional)" {...bind("profile_description")} />
+          <ProfessionalFields values={values} set={set} errors={errors} emirates={options.emirates} />
+          <CategoriesField options={options.categories} value={categories} onChange={setCategories} error={errors.service_categories} />
           <DocumentsField
             value={documents}
             onChange={setDocuments}

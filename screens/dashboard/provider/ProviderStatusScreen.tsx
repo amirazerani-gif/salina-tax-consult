@@ -1,7 +1,7 @@
-/** Shown to a provider who is not approved yet: the status and staff's reason. */
+/** Shown to a provider who is not approved yet: the registration, with resubmit when asked. */
+import { RegistrationView } from "@/components/dashboard/provider/registration/registrationView";
 import { AuthScreen } from "@/components/auth/authScreen";
 import { Button } from "@/components/ui/button";
-import { Text } from "@/components/ui/text";
 import { useLogout } from "@/hooks/resources/prod/Auth.r";
 import { useProviderRegistration } from "@/hooks/resources/prod/Provider.r";
 import { useMe } from "@/hooks/resources/prod/User.r";
@@ -13,7 +13,6 @@ export default function ProviderStatusScreen() {
   const { data: me, refetch, isRefetching } = useMe();
   const registration = useProviderRegistration();
   const logout = useLogout();
-  const reason = registration.data?.status_reason;
 
   return (
     <AuthScreen
@@ -21,10 +20,7 @@ export default function ProviderStatusScreen() {
       subtitle="You can use the marketplace once our team has approved your registration."
       back={false}
     >
-      {reason ? <Text>{reason}</Text> : null}
-      {registration.data?.can_resubmit ? (
-        <Text dim>Update and resubmit your registration on our website.</Text>
-      ) : null}
+      {registration.data ? <RegistrationView registration={registration.data} /> : null}
       <Button
         title="Check again"
         loading={isRefetching}

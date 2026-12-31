@@ -226,3 +226,128 @@ export function useDownloadJobFile(job: string) {
 export function useOpenCustomerLogin() {
   return $api.useMutation("post", "/provider/jobs/{job}/login", { gcTime: 0 });
 }
+
+// ─── My services ──────────────────────────────────────────────
+
+export type ProviderService = ResItem<"/provider/services">;
+export type ServiceBody = JsonBody<"/provider/services", "post">;
+
+const servicesKey = () => $api.queryOptions("get", "/provider/services").queryKey;
+
+export const useProviderServices = () =>
+  $api.useQuery("get", "/provider/services", undefined, { meta: { reportErrors: true } });
+
+/** Create when there is no id, otherwise update. */
+export function useSaveService() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id?: string; body: ServiceBody }) =>
+      id
+        ? client.PUT("/provider/services/{service}", { params: { path: { service: id } }, body })
+        : client.POST("/provider/services", { body }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: servicesKey() }),
+    meta: { skipGlobalError: true },
+  });
+}
+
+export function useRemoveService() {
+  const queryClient = useQueryClient();
+  return $api.useMutation("delete", "/provider/services/{service}", {
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: servicesKey() }),
+  });
+}
+
+// ─── Earnings and profile ─────────────────────────────────────
+
+export const useProviderEarnings = () =>
+  $api.useInfiniteQuery(
+    "get",
+    "/provider/earnings",
+    { params: { query: {} as never } },
+    {
+      pageParamName: "page",
+      initialPageParam: 1,
+      getNextPageParam: nextLaravelPage,
+      select: (data) => ({ items: data.pages.flatMap((p) => p.data), meta: data.pages[0]?.meta }),
+      meta: { reportErrors: true },
+    },
+  );
+
+const profileKey = () => $api.queryOptions("get", "/provider/profile").queryKey;
+
+export const useProviderProfile = () =>
+  $api.useQuery("get", "/provider/profile", undefined, {
+    select: (res) => res.data,
+    meta: { reportErrors: true },
+  });
+
+export function useSaveProfile() {
+  const queryClient = useQueryClient();
+  return $api.useMutation("put", "/provider/profile", {
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: profileKey() }),
+    meta: { skipGlobalError: true },
+  });
+}
+
+/** Also refreshes the dashboard and earnings, which show the "add payout details" notice. */
+export function useSavePayout() {
+  const queryClient = useQueryClient();
+  return $api.useMutation("put", "/provider/profile/payout", {
+    onSuccess: () =>
+      Promise.all(
+        [
+          profileKey(),
+          $api.queryOptions("get", "/provider/dashboard").queryKey,
+          $api.queryOptions("get", "/provider/earnings").queryKey,
+        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      ),
+    meta: { skipGlobalError: true },
+  });
+}
+
+// ─── Registration (view, documents, resubmit) ─────────────────
+
+export type Registration = ResData<"/provider/registration">["profile"];
+
+const registrationKey = () => $api.queryOptions("get", "/provider/registration").queryKey;
+
+export function useResubmitRegistration() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ fields, categories, documents }: ProviderSignUp) => {
+      const form = new FormData();
+      Object.entries(fields).forEach(([k, v]) => v && form.append(k, v));
+      categories.forEach((c) => form.append("service_categories[]", c));
+      documents.forEach((d, i) => {
+        form.append(`documents[${i}][kind]`, d.kind);
+        form.append(`documents[${i}][file]`, filePart(d.file));
+      });
+      await client.POST("/provider/registration", {
+        body: form as never,
+        bodySerializer: (body) => body as never,
+      });
+    },
+    // Every query: the status in /me decides which screens are open.
+    onSuccess: () => queryClient.invalidateQueries(),
+    meta: { skipGlobalError: true },
+  });
+}
+
+export function useRemoveRegistrationDocument() {
+  const queryClient = useQueryClient();
+  return $api.useMutation("delete", "/provider/registration/documents/{document}", {
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: registrationKey() }),
+  });
+}
+
+export function useDownloadRegistrationDocument() {
+  return useMutation({
+    mutationFn: async ({ id, name }: { id: string; name: string }) => {
+      const { data } = await client.GET("/provider/registration/documents/{document}", {
+        params: { path: { document: id } },
+        parseAs: "arrayBuffer",
+      });
+      await saveAndShare(data as unknown as ArrayBuffer, name);
+    },
+  });
+}
