@@ -1,6 +1,6 @@
 /** One customer: profile, actions, shared documents, their requests and your invoices. */
 import { RequestModal } from "@/components/dashboard/provider/customers/requestModal";
-import { InvoiceRow } from "@/components/dashboard/provider/invoices/invoiceRow";
+import { InvoiceRow } from "@/components/dashboard/shared/providerInvoices/invoiceRow";
 import { ProviderScroll } from "@/components/dashboard/provider/screen";
 import { ScreenError, ScreenLoading } from "@/components/dashboard/shared/screenState";
 import { InfoRow, SectionCard } from "@/components/dashboard/shared/sectionCard";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
 import { useCustomer, useDownloadSharedFile } from "@/hooks/resources/prod/ProviderCustomers.r";
-import { useOpenConversation } from "@/hooks/resources/prod/ProviderMessages.r";
+import { useOpenConversation } from "@/hooks/resources/prod/Messages.r";
 import { dashboardPath } from "@/lib/dashboardPath";
 import { formatBytes, formatDate, formatMoney } from "@/lib/format";
 import { useTheme } from "@/theme";

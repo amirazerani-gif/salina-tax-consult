@@ -1,13 +1,14 @@
-/** Conversations with customers; start one by choosing a customer. */
+/** Conversations: a provider picks a customer to message, a customer messages their provider. */
 import { NoCustomersNotice } from "@/components/dashboard/provider/noCustomersNotice";
 import { ProviderScroll } from "@/components/dashboard/provider/screen";
 import { ScreenError, ScreenLoading } from "@/components/dashboard/shared/screenState";
 import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Text } from "@/components/ui/text";
-import { useConversations, useOpenConversation } from "@/hooks/resources/prod/ProviderMessages.r";
+import { useConversations, useOpenConversation } from "@/hooks/resources/prod/Messages.r";
 import { dashboardPath } from "@/lib/dashboardPath";
 import { formatDateTime } from "@/lib/format";
 import { useTheme } from "@/theme";
@@ -18,7 +19,7 @@ import { Pressable, View } from "react-native";
 export default function MessagesScreen() {
   const { theme, spacing } = useTheme();
   const [search, setSearch] = useState("");
-  const query = useConversations(search.trim() || undefined);
+  const { side, provider, customer, query } = useConversations(search.trim() || undefined);
   const open = useOpenConversation();
   const chat = (id: string) => router.push({ pathname: dashboardPath("chat/[id]"), params: { id } });
 
@@ -26,11 +27,24 @@ export default function MessagesScreen() {
   if (query.isError && !query.data) {
     return <ScreenError message="We couldn't load your messages" loading={query.isRefetching} onRetry={() => void query.refetch()} />;
   }
-  const customers = query.data?.meta.customers;
+  const customers = side === "provider" ? provider.data?.meta.customers : undefined;
+  const canStart =
+    side === "customer" &&
+    !search &&
+    !!customer.data?.meta.can_send &&
+    !!customer.data.meta.has_provider &&
+    !customer.data.data.some((c) => c.context_type === "general");
 
   return (
     <ProviderScroll query={query}>
       {customers && !customers.length ? <NoCustomersNotice /> : null}
+      {canStart ? (
+        <Button
+          title="Message your provider"
+          loading={open.isPending}
+          onPress={() => open.mutate({ body: { context_type: "general" } }, { onSuccess: (res) => chat(res.data.id) })}
+        />
+      ) : null}
       <Input placeholder="Search messages and files" value={search} onChangeText={setSearch} />
       {customers?.length ? (
         <Select

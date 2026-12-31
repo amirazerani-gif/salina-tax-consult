@@ -12,6 +12,7 @@
  *
  * The role check lives one level up, in app/(dashboard)/_layout.tsx.
  */
+import { useMessagePolling } from "@/hooks/resources/prod/Messages.r";
 import { AppHeader } from "@/components/navigation/header";
 import { AppTabBar } from "@/components/navigation/tabbar";
 import { DRAWER_CONFIG } from "@/lib/constants/DRAWER_CONFIG";
@@ -19,6 +20,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 
 export default function AccountantLayout() {
+  useMessagePolling();
   return (
     <Tabs
       backBehavior="history"
@@ -84,6 +86,11 @@ export default function AccountantLayout() {
       <Tabs.Screen name="taxReturn/[id]" options={{ title: "Tax return" }} />
       <Tabs.Screen name="requestService/[id]" options={{ title: "Request a service" }} />
       <Tabs.Screen name="serviceRequest/[id]" options={{ title: "Service request" }} />
+      <Tabs.Screen name="messages" options={{ title: "Messages" }} />
+      <Tabs.Screen name="chat/[id]" options={{ title: "Chat" }} />
+      <Tabs.Screen name="myProvider" options={{ title: "My provider" }} />
+      <Tabs.Screen name="providerInvoices" options={{ title: "Provider invoices" }} />
+      <Tabs.Screen name="providerInvoice/[id]" options={{ title: "Provider invoice" }} />
     </Tabs>
   );
 }

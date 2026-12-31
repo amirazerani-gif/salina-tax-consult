@@ -28,11 +28,29 @@ export type DrawerNavItem = {
   exact?: boolean;
   /** false: the screen does not exist yet; the row is shown as "Soon". */
   ready?: boolean;
+  /** Only for companies a provider invited. */
+  needsProvider?: boolean;
 };
 
 export type DrawerSection = { title: string; items: DrawerNavItem[] };
 
 const OWNER = "/(dashboard)/owner" as const;
+
+const providerRows = (group: string): DrawerNavItem[] =>
+  (
+    [
+      ["myProvider", "My provider", "person-circle-outline"],
+      ["messages", "Messages", "chatbubbles-outline"],
+      ["providerInvoices", "Provider invoices", "receipt-outline"],
+    ] as const
+  ).map(([path, title, icon]) => ({
+    key: path,
+    title,
+    icon,
+    href: `/(dashboard)/${group}/${path}` as Href,
+    activePath: `/${group}/${path}`,
+    needsProvider: true,
+  }));
 
 /**
  * The menu of the roles that share the same screens: Overview, Invoicing and
@@ -121,6 +139,7 @@ function roleMenu(
               },
             ]
           : []),
+        ...providerRows(group),
       ],
     },
     {
@@ -253,6 +272,7 @@ export const DRAWER_CONFIG = {
           href: `${OWNER}/corporateTax`,
           activePath: "/owner/corporateTax",
         },
+        ...providerRows("owner"),
       ],
     },
     {

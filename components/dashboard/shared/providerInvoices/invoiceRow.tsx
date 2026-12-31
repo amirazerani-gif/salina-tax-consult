@@ -17,16 +17,17 @@ export function invoiceTone(invoice: { status: Row["status"]; payment_status: Ro
   return "warning" as const;
 }
 
-export function InvoiceRow({ invoice }: { invoice: Row }) {
+/** `received`: the customer's side, which names the provider and opens its own route. */
+export function InvoiceRow({ invoice, received }: { invoice: Row & { provider?: string }; received?: boolean }) {
   const { spacing } = useTheme();
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: dashboardPath("invoice/[id]"), params: { id: invoice.id } })}>
+    <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: dashboardPath(received ? "providerInvoice/[id]" : "invoice/[id]"), params: { id: invoice.id } })}>
       <Card padding={spacing.md} style={{ gap: spacing.xs }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", gap: spacing.sm }}>
           <Text semibold style={{ flex: 1 }}>{invoice.number ?? "Draft"}</Text>
           <Text semibold>{formatMoney(invoice.total, invoice.currency)}</Text>
         </View>
-        <Text size="sm" dim>{invoice.customer}</Text>
+        <Text size="sm" dim>{received ? invoice.provider : invoice.customer}</Text>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <Badge label={invoice.status_label} tone={invoiceTone(invoice)} />
           <Text size="xs" dim>

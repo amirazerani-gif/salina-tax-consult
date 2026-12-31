@@ -21,6 +21,7 @@
  * It only navigates and renders. Sizing and animation belong to the tab bar;
  * content that overflows scrolls.
  */
+import { useHasProvider } from "@/hooks/resources/prod/Messages.r";
 import { OrganizationSwitcher } from "@/components/navigation/organizationSwitcher";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -57,6 +58,7 @@ export function DrawerContent({ links, sections, settingsHref, onClose }: Drawer
   const { theme, spacing, radius } = useTheme();
   const pathname = usePathname();
   const { data: me } = useMe();
+  const hasProvider = useHasProvider();
   const { mutate: logout, isPending } = useLogout();
 
   const inProvider = pathname.startsWith("/provider");
@@ -106,7 +108,7 @@ export function DrawerContent({ links, sections, settingsHref, onClose }: Drawer
               <Text size="xs" semibold dim style={{ paddingVertical: spacing.xs }}>
                 {section.title}
               </Text>
-              {section.items.map((item) => {
+              {section.items.filter((i) => !i.needsProvider || hasProvider).map((item) => {
                 const ready = item.ready !== false;
                 const active = ready && isActive(item);
                 const color = active ? theme.primary : theme.textPrimary;

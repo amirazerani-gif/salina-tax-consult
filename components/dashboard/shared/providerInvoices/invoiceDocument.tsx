@@ -1,12 +1,13 @@
 /** The invoice as it reads: seller, buyer, lines and totals. */
 import { InfoRow, SectionCard } from "@/components/dashboard/shared/sectionCard";
 import { Text } from "@/components/ui/text";
+import type { ReceivedInvoice } from "@/hooks/resources/prod/MyProvider.r";
 import type { ProviderInvoice } from "@/hooks/resources/prod/ProviderInvoices.r";
 import { formatDate, formatMoney } from "@/lib/format";
 import React from "react";
 import { View } from "react-native";
 
-export function InvoiceDocument({ invoice }: { invoice: ProviderInvoice }) {
+export function InvoiceDocument({ invoice }: { invoice: ProviderInvoice | ReceivedInvoice }) {
   const money = (v: string) => formatMoney(v, invoice.currency);
   const { seller, buyer } = invoice;
   return (

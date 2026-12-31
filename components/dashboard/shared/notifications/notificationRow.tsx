@@ -29,6 +29,12 @@ function notificationTarget(url: string): Target | null {
   if (invoice) return { pathname: dashboardPath("invoiceDetails/[id]"), id: invoice[1] };
   const received = url.match(/^\/received\/([^/?#]+)/);
   if (received) return { pathname: dashboardPath("receivedDetails/[id]"), id: received[1] };
+  // Customer side of the provider relationship.
+  const chat = url.match(/^\/messages\/([^/?#]+)/);
+  if (chat) return { pathname: dashboardPath("chat/[id]"), id: chat[1] };
+  const bill = url.match(/^\/provider-invoices\/([^/?#]+)/);
+  if (bill) return { pathname: dashboardPath("providerInvoice/[id]"), id: bill[1] };
+  if (/^\/my-provider/.test(url)) return { pathname: dashboardPath("myProvider"), id: "" };
   const own = url.match(/^\/provider\/(customers|messages|invoices)\/([^/?#]+)/);
   if (own) {
     const route = own[1] === "customers" ? "customer/[id]" : own[1] === "messages" ? "chat/[id]" : "invoice/[id]";

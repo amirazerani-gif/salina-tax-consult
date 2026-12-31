@@ -7,7 +7,7 @@ import type { PickedFile } from "@/api/client";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { toast } from "@/components/ui/toast";
-import { useConversations, useSendMessage } from "@/hooks/resources/prod/ProviderMessages.r";
+import { useConversations, useSendMessage } from "@/hooks/resources/prod/Messages.r";
 import { fontFamilyOf, scaledFont, typography, useTheme } from "@/theme";
 import * as DocumentPicker from "expo-document-picker";
 import React, { useState } from "react";
@@ -23,7 +23,7 @@ export function Composer({ conversation }: { conversation: string }) {
   // Padding that makes a single line exactly as tall as the buttons.
   const pad = Math.max(0, (BUTTON - lineHeight) / 2);
   const send = useSendMessage(conversation);
-  const upload = useConversations().data?.meta.upload;
+  const upload = useConversations().query.data?.meta.upload;
   const [body, setBody] = useState("");
   const [files, setFiles] = useState<PickedFile[]>([]);
 

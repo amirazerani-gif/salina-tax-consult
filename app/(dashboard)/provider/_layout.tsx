@@ -1,7 +1,7 @@
 /** The service provider's navigator: Dashboard, Marketplace and My jobs are tabs. */
 import { AppHeader } from "@/components/navigation/header";
 import { AppTabBar } from "@/components/navigation/tabbar";
-import { useMessagePolling } from "@/hooks/resources/prod/ProviderMessages.r";
+import { useMessagePolling } from "@/hooks/resources/prod/Messages.r";
 import { DRAWER_CONFIG } from "@/lib/constants/DRAWER_CONFIG";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";

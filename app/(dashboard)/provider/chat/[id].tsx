@@ -1,1 +1,1 @@
-export { default } from "@/screens/dashboard/provider/ChatScreen";
+export { default } from "@/screens/dashboard/shared/ChatScreen";

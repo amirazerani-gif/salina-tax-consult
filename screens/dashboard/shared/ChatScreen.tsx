@@ -1,10 +1,10 @@
 /** One conversation. Newest at the bottom; new messages arrive through the polling. */
-import { Composer } from "@/components/dashboard/provider/messages/composer";
+import { Composer } from "@/components/dashboard/shared/messages/composer";
 import { ScreenError, ScreenLoading } from "@/components/dashboard/shared/screenState";
 import { TAB_BAR_CLEARANCE } from "@/components/navigation/tabbar";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { useDownloadAttachment, useThread } from "@/hooks/resources/prod/ProviderMessages.r";
+import { useConversations, useDownloadAttachment, useThread } from "@/hooks/resources/prod/Messages.r";
 import { formatDateTime } from "@/lib/format";
 import { useTheme } from "@/theme";
 import { useIsFocused, useLocalSearchParams } from "expo-router";
@@ -32,6 +32,9 @@ function Chat({ id }: { id: string }) {
   const query = useThread(id, useIsFocused());
   const download = useDownloadAttachment(id);
   const thread = query.data;
+  const { side, customer } = useConversations();
+  // Customers without services.manage can read but not write.
+  const canSend = side === "provider" || !!customer.data?.meta.can_send;
 
   if (query.isPending) return <ScreenLoading />;
   if (!thread) {
@@ -85,7 +88,7 @@ function Chat({ id }: { id: string }) {
           );
         }}
       />
-      {thread.open ? <Composer conversation={id} /> : <Text dim style={{ textAlign: "center" }}>This conversation is closed.</Text>}
+      {thread.open && canSend ? <Composer conversation={id} /> : <Text dim style={{ textAlign: "center" }}>{thread.open ? "You can read this conversation but not reply." : "This conversation is closed."}</Text>}
       <Animated.View style={spacer} />
     </View>
   );

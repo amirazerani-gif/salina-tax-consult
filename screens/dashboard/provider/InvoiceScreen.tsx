@@ -1,6 +1,6 @@
 /** One invoice. Drafts can be edited, issued or deleted; issued ones sent, downloaded, paid or cancelled. */
-import { InvoiceDocument } from "@/components/dashboard/provider/invoices/invoiceDocument";
-import { invoiceTone } from "@/components/dashboard/provider/invoices/invoiceRow";
+import { InvoiceDocument } from "@/components/dashboard/shared/providerInvoices/invoiceDocument";
+import { invoiceTone } from "@/components/dashboard/shared/providerInvoices/invoiceRow";
 import { PaymentsSection } from "@/components/dashboard/provider/invoices/paymentsSection";
 import { ProviderScroll } from "@/components/dashboard/provider/screen";
 import { ConfirmModal } from "@/components/dashboard/shared/confirmModal";
@@ -11,7 +11,7 @@ import { Text } from "@/components/ui/text";
 import { TextArea } from "@/components/ui/textArea";
 import { toast } from "@/components/ui/toast";
 import { useDownloadInvoicePdf, useInvoice, useInvoiceActions } from "@/hooks/resources/prod/ProviderInvoices.r";
-import { useOpenConversation } from "@/hooks/resources/prod/ProviderMessages.r";
+import { useOpenConversation } from "@/hooks/resources/prod/Messages.r";
 import { dashboardPath } from "@/lib/dashboardPath";
 import { useTheme } from "@/theme";
 import { router, useLocalSearchParams } from "expo-router";

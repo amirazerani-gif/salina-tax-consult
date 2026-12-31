@@ -1,5 +1,5 @@
 /** Invoices to your own customers: totals, filters and the list. */
-import { InvoiceRow } from "@/components/dashboard/provider/invoices/invoiceRow";
+import { InvoiceRow } from "@/components/dashboard/shared/providerInvoices/invoiceRow";
 import { NoCustomersNotice } from "@/components/dashboard/provider/noCustomersNotice";
 import { ProviderScroll } from "@/components/dashboard/provider/screen";
 import { ScreenHeader } from "@/components/dashboard/shared/screenHeader";

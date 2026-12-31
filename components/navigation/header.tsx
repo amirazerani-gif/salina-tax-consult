@@ -17,13 +17,13 @@
  */
 import { Avatar } from "@/components/ui/avatar";
 import { Text } from "@/components/ui/text";
-import { useUnreadMessages } from "@/hooks/resources/prod/ProviderMessages.r";
+import { useHasProvider, useMessagingSide, useUnreadMessages } from "@/hooks/resources/prod/Messages.r";
 import { useUnreadCount } from "@/hooks/resources/prod/Notifications.r";
 import { useMe } from "@/hooks/resources/prod/User.r";
 import { dashboardPath } from "@/lib/dashboardPath";
 import { useTheme } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { router, useCanGoBack, usePathname } from "expo-router";
+import { router, useCanGoBack } from "expo-router";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -67,8 +67,10 @@ export function AppHeader({ title, back }: AppHeaderProps) {
   const canGoBack = useCanGoBack();
   const showBack = back ?? canGoBack;
   const { data: unread = 0 } = useUnreadCount();
-  // Chat is in the provider dashboard only, for now.
-  const chat = usePathname().startsWith("/provider");
+  // Providers always have chat; a company only when a provider invited it.
+  const side = useMessagingSide();
+  const hasProvider = useHasProvider();
+  const chat = side === "provider" || hasProvider;
   const unreadMessages = useUnreadMessages(chat);
 
   return (

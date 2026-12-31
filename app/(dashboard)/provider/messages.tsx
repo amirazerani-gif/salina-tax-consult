@@ -1,1 +1,1 @@
-export { default } from "@/screens/dashboard/provider/MessagesScreen";
+export { default } from "@/screens/dashboard/shared/MessagesScreen";
