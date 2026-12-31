@@ -1,6 +1,7 @@
 /** The service provider's navigator: Dashboard, Marketplace and My jobs are tabs. */
 import { AppHeader } from "@/components/navigation/header";
 import { AppTabBar } from "@/components/navigation/tabbar";
+import { useMessagePolling } from "@/hooks/resources/prod/ProviderMessages.r";
 import { DRAWER_CONFIG } from "@/lib/constants/DRAWER_CONFIG";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
@@ -13,6 +14,8 @@ const icon =
   );
 
 export default function ProviderLayout() {
+  useMessagePolling();
+
   return (
     <Tabs
       backBehavior="history"
@@ -51,6 +54,13 @@ export default function ProviderLayout() {
       <Tabs.Screen name="earnings" options={{ title: "Earnings" }} />
       <Tabs.Screen name="providerProfile" options={{ title: "Provider profile" }} />
       <Tabs.Screen name="registration" options={{ title: "Registration" }} />
+      <Tabs.Screen name="customers" options={{ title: "My customers" }} />
+      <Tabs.Screen name="customer/[id]" options={{ title: "Customer" }} />
+      <Tabs.Screen name="messages" options={{ title: "Messages" }} />
+      <Tabs.Screen name="chat/[id]" options={{ title: "Chat" }} />
+      <Tabs.Screen name="invoices" options={{ title: "Invoices" }} />
+      <Tabs.Screen name="invoice/[id]" options={{ title: "Invoice" }} />
+      <Tabs.Screen name="invoiceForm" options={{ title: "Invoice" }} />
       <Tabs.Screen name="notifications" options={{ title: "Notifications" }} />
       <Tabs.Screen name="profile" options={{ title: "Settings" }} />
     </Tabs>

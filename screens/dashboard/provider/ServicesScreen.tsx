@@ -1,4 +1,5 @@
 /** My services: the provider's own services and prices; add, edit and remove. */
+import { NoCustomersNotice } from "@/components/dashboard/provider/noCustomersNotice";
 import { ProviderScroll } from "@/components/dashboard/provider/screen";
 import { ServiceForm } from "@/components/dashboard/provider/services/serviceForm";
 import { ConfirmModal } from "@/components/dashboard/shared/confirmModal";
@@ -50,9 +51,7 @@ export default function ServicesScreen() {
         action={<Button title="Add a service" leftIcon="add" fullWidth={false} onPress={() => setEditing(null)} />}
       />
       {meta.customers === 0 ? (
-        <Card padding={spacing.md}>
-          <Text size="sm" dim>You have no linked customers yet, so nobody sees these services for now.</Text>
-        </Card>
+        <NoCustomersNotice />
       ) : null}
       <View style={{ gap: spacing.sm }}>
         {services.length ? null : (

@@ -17,12 +17,13 @@
  */
 import { Avatar } from "@/components/ui/avatar";
 import { Text } from "@/components/ui/text";
+import { useUnreadMessages } from "@/hooks/resources/prod/ProviderMessages.r";
 import { useUnreadCount } from "@/hooks/resources/prod/Notifications.r";
 import { useMe } from "@/hooks/resources/prod/User.r";
 import { dashboardPath } from "@/lib/dashboardPath";
 import { useTheme } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { router, useCanGoBack } from "expo-router";
+import { router, useCanGoBack, usePathname } from "expo-router";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -33,6 +34,32 @@ type AppHeaderProps = {
   back?: boolean;
 };
 
+/** The red count on a header icon; nothing when zero. */
+function CountBadge({ count }: { count: number }) {
+  const { theme } = useTheme();
+  if (count <= 0) return null;
+  return (
+    <View
+      style={{
+        position: "absolute",
+        top: -5,
+        right: -6,
+        minWidth: 16,
+        height: 16,
+        paddingHorizontal: 4,
+        borderRadius: 8,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: theme.error,
+      }}
+    >
+      <Text size="xs" semibold style={{ color: "#fff", fontSize: 10, lineHeight: 12 }}>
+        {count > 99 ? "99+" : count}
+      </Text>
+    </View>
+  );
+}
+
 export function AppHeader({ title, back }: AppHeaderProps) {
   const { theme, spacing } = useTheme();
   const insets = useSafeAreaInsets();
@@ -40,6 +67,9 @@ export function AppHeader({ title, back }: AppHeaderProps) {
   const canGoBack = useCanGoBack();
   const showBack = back ?? canGoBack;
   const { data: unread = 0 } = useUnreadCount();
+  // Chat is in the provider dashboard only, for now.
+  const chat = usePathname().startsWith("/provider");
+  const unreadMessages = useUnreadMessages(chat);
 
   return (
     <View
@@ -74,6 +104,18 @@ export function AppHeader({ title, back }: AppHeaderProps) {
           {title}
         </Text>
 
+        {chat ? (
+          <Pressable
+            onPress={() => router.push(dashboardPath("messages"))}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={unreadMessages > 0 ? `Messages, ${unreadMessages} unread` : "Messages"}
+          >
+            <Ionicons name="chatbubbles-outline" size={22} color={theme.textPrimary} />
+            <CountBadge count={unreadMessages} />
+          </Pressable>
+        ) : null}
+
         {(
           <Pressable
             onPress={() => router.push(dashboardPath("notifications"))}
@@ -88,26 +130,7 @@ export function AppHeader({ title, back }: AppHeaderProps) {
               size={22}
               color={theme.textPrimary}
             />
-            {unread > 0 ? (
-              <View
-                style={{
-                  position: "absolute",
-                  top: -5,
-                  right: -6,
-                  minWidth: 16,
-                  height: 16,
-                  paddingHorizontal: 4,
-                  borderRadius: 8,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: theme.error,
-                }}
-              >
-                <Text size="xs" semibold style={{ color: "#fff", fontSize: 10, lineHeight: 12 }}>
-                  {unread > 99 ? "99+" : unread}
-                </Text>
-              </View>
-            ) : null}
+            <CountBadge count={unread} />
           </Pressable>
         )}
 

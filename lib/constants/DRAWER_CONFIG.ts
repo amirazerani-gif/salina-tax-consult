@@ -157,10 +157,6 @@ const row = (key: string, title: string, icon: IconName, path: string): DrawerNa
   activePath: `/provider${path}`,
   exact: !path,
 });
-const soon = (key: string, title: string, icon: IconName): DrawerNavItem => ({
-  ...row(key, title, icon, `/${key}`),
-  ready: false,
-});
 
 const providerMenu: DrawerSection[] = [
   {
@@ -173,10 +169,10 @@ const providerMenu: DrawerSection[] = [
       row("dashboard", "Provider dashboard", "grid-outline", ""),
       row("marketplace", "Marketplace", "storefront-outline", "/marketplace"),
       row("jobs", "My jobs", "clipboard-outline", "/jobs"),
-      soon("customers", "My customers", "people-outline"),
+      row("customers", "My customers", "people-outline", "/customers"),
       row("services", "My services", "pricetags-outline", "/services"),
-      soon("messages", "Messages", "chatbubbles-outline"),
-      soon("invoices", "Invoices", "receipt-outline"),
+      row("messages", "Messages", "chatbubbles-outline", "/messages"),
+      row("invoices", "Invoices", "receipt-outline", "/invoices"),
       row("earnings", "Earnings", "wallet-outline", "/earnings"),
       row("providerProfile", "Provider profile", "person-outline", "/providerProfile"),
       row("registration", "Registration", "id-card-outline", "/registration"),
