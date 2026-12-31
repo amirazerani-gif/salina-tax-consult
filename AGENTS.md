@@ -77,7 +77,7 @@ Everything example-only lives in folders named `dev`: `screens/dev`, `components
 
 ---
 
-# This app: Salina Tax Consultancy (e-invoicing, UAE)
+# This app: UAE Desk(e-invoicing, UAE)
 
 Built from the starter pack (tag v58.0.0), stripped, then wired to the real backend. The generated types in `api/schema.d.ts` come from the backend spec: do not edit them by hand, and never run `gen:api` without the real `OPENAPI_URL`.
 

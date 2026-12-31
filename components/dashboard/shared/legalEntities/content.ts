@@ -7,7 +7,7 @@ import type { BadgeTone } from "@/components/ui/badge";
 
 export const ASP_NOTICE = {
   title: "Your e-invoicing provider (ASP)",
-  body: "Under UAE rules each business appoints an Accredited Service Provider (ASP) to exchange its e-invoices and report them to the FTA. Salina E-Invoice is your invoicing software; your invoices travel through our accredited partner, which you appoint as your ASP. Once we have checked the appointment with the partner, the legal entity can send live and receive invoices from suppliers.",
+  body: "Under UAE rules each business appoints an Accredited Service Provider (ASP) to exchange its e-invoices and report them to the FTA. UAE Desk is your invoicing software; your invoices travel through our accredited partner, which you appoint as your ASP. Once we have checked the appointment with the partner, the legal entity can send live and receive invoices from suppliers.",
   noPartner:
     "We will tell you the partner's name and how to appoint it before live sending starts.",
   withPartner: (partner: string) =>

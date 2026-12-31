@@ -37,7 +37,7 @@ import { useMutation } from "@tanstack/react-query";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 
-/** Identifies this device to the backend, e.g. "Salina Tax Consultancy ios". */
+/** Identifies this device to the backend, e.g. "UAE Desk ios". */
 const DEVICE_NAME = `${Constants.expoConfig?.name ?? "app"} ${Platform.OS}`;
 
 type WithoutDevice<T> = Omit<T, "device_name">;

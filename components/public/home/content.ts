@@ -9,7 +9,7 @@
 export const HERO = {
   eyebrow: "E-invoicing for businesses registered for VAT in the UAE",
   title: "Issue your tax invoices the way the new UAE rules expect.",
-  body: "Salina Tax Consultancy is where you write invoices and credit notes, send them as e-invoices, and see what happened to each one. It was made for owner-run firms and their accountants, so it does the few things you need and keeps out of the way.",
+  body: "UAE Desk Consultancy is where you write invoices and credit notes, send them as e-invoices, and see what happened to each one. It was made for owner-run firms and their accountants, so it does the few things you need and keeps out of the way.",
   cta: "Register for early access",
   secondary: "What setting up involves",
   /** Shown while GET /meta says the e-invoicing network is not live. */
@@ -109,14 +109,14 @@ export const FAQ = [
   },
   {
     q: "Are you an Accredited Service Provider (ASP)?",
-    a: "No. Salina Tax Consultancy is e-invoicing software. Your invoices are exchanged on the UAE e-invoicing network and reported to the FTA by our accredited partner, an ASP accredited by the UAE Ministry of Finance, which you appoint as your ASP. We guide you through the appointment when you set up your account. Our connection to the partner is not live yet, so for now nothing is sent to the network.",
+    a: "No. UAE Desk is e-invoicing software. Your invoices are exchanged on the UAE e-invoicing network and reported to the FTA by our accredited partner, an ASP accredited by the UAE Ministry of Finance, which you appoint as your ASP. We guide you through the appointment when you set up your account. Our connection to the partner is not live yet, so for now nothing is sent to the network.",
   },
   {
     q: "Can I receive e-invoices from my suppliers?",
     a: "Yes. Invoices addressed to your company arrive in a separate inbox where you and your accountant can review them and mark them as checked.",
   },
   {
-    q: "Does Salina replace my accounting software?",
+    q: "Does UAE Desk replace my accounting software?",
     a: "No. It covers issuing and receiving e-invoices and keeping their records. You can export your data and keep your books where you keep them today.",
   },
   {

@@ -5,6 +5,6 @@
  * screen then shows the server's message in place of the form.
  *
  * The emailed link opens the reset-password screen (deep link
- * salina://reset-password?token=…&email=…).
+ * UAEDesk://reset-password?token=…&email=…).
  */
 export { default } from "@/screens/auth/ForgotPasswordScreen";

@@ -8,7 +8,7 @@
 
 export const palette = {
   // ── Brand ────────────────────────────────────────────────────
-  // Teal, sampled from the Salina web app's buttons and logo mark.
+  // Teal, sampled from the UAE Desk web app's buttons and logo mark.
   primary: "#0B7972",
   primaryLight: "#139087",
   primaryDark: "#075A55",

@@ -42,7 +42,7 @@ export function PublicHeader() {
           accessibilityLabel="Home"
           style={{ flexShrink: 1 }}
         >
-          <Logo size={48} showName={width >= SHOW_NAME_FROM} />
+          <Logo size={120} showName={width >= SHOW_NAME_FROM} />
         </Pressable>
 
         <View
